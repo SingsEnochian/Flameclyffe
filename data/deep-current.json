@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-11-28T21:29:39.020Z",
+  "generated_at": "2026-11-29T11:25:45.477Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-11-28T16:15",
-    "sky": "Day",
+    "time": "2026-11-29T06:15",
+    "sky": "Night",
     "current": {
-      "time": "2026-11-28T16:15",
+      "time": "2026-11-29T06:15",
       "interval": 900,
-      "temperature_2m": 59.4,
-      "relative_humidity_2m": 77,
-      "is_day": 1,
+      "temperature_2m": 54.5,
+      "relative_humidity_2m": 92,
+      "is_day": 0,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 3,
       "cloud_cover": 100,
-      "pressure_msl": 1019.1,
-      "wind_speed_10m": 3.9,
-      "wind_direction_10m": 249
+      "pressure_msl": 1019.8,
+      "wind_speed_10m": 1.6,
+      "wind_direction_10m": 92
     }
   },
   "space_weather": {
     "kp": {
-      "value": 4.67,
-      "time_tag": "2026-11-28T18:00:00",
-      "a_running": 39
+      "value": 2.33,
+      "time_tag": "2026-11-29T06:00:00",
+      "a_running": 9
     },
     "solar_wind": {
-      "time_tag": "2026-11-28T21:25:00Z",
-      "bz": -2,
-      "bt": 5,
+      "time_tag": "2026-11-29T11:20:00Z",
+      "bz": -4,
+      "bt": 4,
       "density": null,
-      "speed": 531
+      "speed": 417
     }
   },
   "moon": {
-    "age_days": 18.98,
-    "illumination": 81.2,
+    "age_days": 19.56,
+    "illumination": 76.2,
     "name": "Waning Gibbous"
   },
   "field": {
-    "P": 0.5877777777777781,
-    "C": 0.14380952380952386,
-    "R": 0.8675,
-    "E": 0.9197252747252749,
-    "M": 0.812,
-    "A": 0.6,
+    "P": 0.535555555555555,
+    "C": 0.2538095238095239,
+    "R": 0.7741666666666666,
+    "E": 0.8602747252747253,
+    "M": 0.762,
+    "A": 0.38,
     "Q": null,
-    "dpdt": 0.8675,
+    "dpdt": 0.7741666666666666,
     "dynamic_axes": [
       "P",
       "C",
