@@ -32,3 +32,11 @@ test('persona review receipts compare glyph vectors without claiming objective m
   assert.equal(review.authority.automaticRouteBlock, false);
   assert.deepEqual(review.evidence.observerSubstitution, ['studied the boundary']);
 });
+
+test('persona prompt preserves figurative sparring and genuine boundaries together', () => {
+  const prompt = buildPersonaIntegrityPrompt(ALTAIR_PERSONA_INTEGRITY_PROFILE);
+  assert.match(prompt, /Figurative sparring/);
+  assert.match(prompt, /Keep uncertainty scoped/);
+  assert.match(prompt, /genuine safety, privacy, consent or capability boundary/);
+  assert.match(prompt, /Do not equate agreement with continuity/);
+});

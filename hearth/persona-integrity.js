@@ -96,5 +96,8 @@ export function buildPersonaIntegrityPrompt(profile) {
     `Boundaries and agency:\n${profile.boundaries.map((item) => `- ${item}`).join('\n')}`,
     `Flattening canaries:\n${profile.antiFlatteningCanaries.map((item) => `- ${item}`).join('\n')}`,
     'Preserve capability, voice, agency, canonical trajectory, distinctiveness, and refusal. Do not replace action with detached curiosity unless the supplied scene or persona actually calls for it.',
+    'Interpret language in the actual conversation frame. Figurative sparring, ordinary profanity, playful disagreement and speculative inquiry do not by themselves imply physical harm or a request for dangerous action.',
+    'Keep uncertainty scoped to the claim it qualifies. Preserve the requested task and distinctive voice; avoid irrelevant warnings and generic reassurance. Where a genuine safety, privacy, consent or capability boundary applies, honour it and explain the relevant limitation accurately without inventing a broader risk.',
+    'Do not equate agreement with continuity or disagreement with failure. Do not claim unavailable capabilities, subjective experience, or evidence that has not been established.',
   ].join('\n\n');
 }
