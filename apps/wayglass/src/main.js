@@ -34,6 +34,7 @@ globalThis.addEventListener('wayglass:feather',event=>{
 globalThis.addEventListener('wayglass:motion',event=>{if(event.detail?.enabled===false)opticalRest()});
 
 import { openWayglassAuthorization } from './authorization.js';
+import { resumeHouseSession } from './house-steward-session.js';
 import { installWayglassField } from './glass-field.js';
 import { installMotionChoreography } from './motion-choreography.js';
 import { installKeyboardControls } from './keyboard-controls.js';
@@ -429,6 +430,7 @@ globalThis.__wayglassOS = wayglass;
 
 const roomQuery=new URLSearchParams(globalThis.location?.search||'').get('room');
 const entry=resolveWayglassEntry({available:listWayglassSurfaces(),room:roomQuery});
+if (globalThis.location?.protocol === 'https:') await resumeHouseSession();
 await wayglass.mount(entry.surface_id);
 installVoyageInbox();
 installWayglassStoryComposition({observe:subscribeWayglassObserver});
