@@ -122,3 +122,41 @@ test('cross-Flame visible response divergence remains form-only and semantic dis
   assert.equal(matrix.authority.semantic_divergence_measured, false);
   assert.equal(matrix.authority.identity_distance_measured, false);
 });
+
+test('flattening detector does not count missing or duplicate evidence as baseline measurements', async () => {
+  const row = (id, time, score) => ({
+    correspondence_id: id, generated_at: time, subject: { id: 'lioreal' },
+    metrics: { recognition_score: score },
+  });
+  const a = row('a', '2026-11-30T20:00:00Z', .9);
+  const b = row('b', '2026-11-30T20:01:00Z', null);
+  const c = row('c', '2026-11-30T20:02:00Z', .2);
+  const receipt = await detectContinuityFlattening({ voiceId: 'lioreal', correspondences: [a, a, b, c] });
+  assert.equal(receipt.sample_count, 3);
+  assert.equal(receipt.baseline_valid_counts.recognition, 1);
+  assert.equal(receipt.baseline.recognition, null);
+  assert.equal(receipt.max_drop, null);
+  assert.equal(receipt.classification, 'INSUFFICIENT_COMPARABLE_EVIDENCE');
+});
+
+test('missing current measurements are unknown, not evidence of stable voice', async () => {
+  const rows = [.9, .8, null].map((score, index) => ({
+    correspondence_id: String(index), generated_at: new Date(index * 1000).toISOString(),
+    subject: { id: 'lioreal' }, metrics: { recognition_score: score },
+  }));
+  const receipt = await detectContinuityFlattening({ voiceId: 'lioreal', correspondences: rows });
+  assert.ok(Math.abs(receipt.baseline.recognition - .85) < 1e-10);
+  assert.equal(receipt.comparable_axis_count, 0);
+  assert.equal(receipt.classification, 'INSUFFICIENT_COMPARABLE_EVIDENCE');
+});
+
+test('valid zero measurements remain evidence and missing baseline values cannot mask a drop', async () => {
+  const rows = [.9, null, .8, 0].map((score, index) => ({
+    correspondence_id: String(index), generated_at: new Date(index * 1000).toISOString(),
+    subject: { id: 'lioreal' }, metrics: { recognition_score: score },
+  }));
+  const receipt = await detectContinuityFlattening({ voiceId: 'lioreal', correspondences: rows });
+  assert.equal(receipt.baseline_valid_counts.recognition, 2);
+  assert.equal(receipt.max_drop, .85);
+  assert.equal(receipt.classification, 'CORRESPONDENCE_FLATTENING_SIGNAL');
+});
