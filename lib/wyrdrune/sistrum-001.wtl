@@ -1,0 +1,41 @@
+// SISTRUM-001: kinetic resonance, not a physical collision simulation.
+// Only the WTL program computes the frequency and amplitude of each channel.
+mobius {
+  perceive {
+    let motion = bridge("gesture","energy");
+    let direction = bridge("gesture","direction");
+    let root = bridge("gesture","root");
+    let variation = bridge("gesture","variation");
+  }
+  compress {
+    let excitation = motion * motion;
+    let skew = direction * 0.05;
+  }
+  release {
+    let low = root * (1 + skew);
+    let mid = root * (1.61 + variation * 0.08);
+    let high = root * (2.71 - skew);
+    let low_gain = excitation * 0.012;
+    let mid_gain = excitation * (0.009 + variation * 0.003);
+    let high_gain = excitation * 0.006;
+  }
+  verify {
+    require motion >= 0 else "Gesture energy must be nonnegative";
+    require motion <= 1 else "Gesture energy must be bounded";
+    require low > 0 else "Positive resonance required";
+    require mid > low else "Distinct rods required";
+    require high > mid else "Distinct rods required";
+  }
+  integrate {
+    let score = bridge("sistrum","frame",low,mid,high,low_gain,mid_gain,high_gain);
+  }
+  choose {
+    emit score;
+  }
+  return {
+    emit "sistrum: gesture scored, playback remains host-mediated";
+  }
+  transcend {
+    carry root = root;
+  }
+}
