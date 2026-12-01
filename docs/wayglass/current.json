@@ -543,5 +543,45 @@
     "next_owner": "One Ship #661 integration",
     "next_action": "Review ten #676-exclusive type-foundry/glyph files and divergent main/router/Workbench semantics; port validated missing functionality once on #661 and update impact map; then reconcile Soma Nova charge/fire and other source candidates.",
     "release_gate": "no merge, owner-only production promotion or PR source deletion from this checkpoint"
+  },
+  "reconciliation_checkpoint_20261201": {
+    "date": "2026-12-01",
+    "mission_issue": 583,
+    "integration_pr": 661,
+    "observed_head": "339879e2055d8f93ed8af66084970cf94274c89a",
+    "canonical_development_head": "8ec20f80bde44f1db93465c9ca67bb0527750832",
+    "train_status": "open-draft-non-mergeable; reconciliation required before promotion",
+    "whole_pizza_glyph_foundry": {
+      "source_pr": 676,
+      "source_head": "76aaba747dd5b087bd242c13befd311bcd4823a5",
+      "selective_integration_commit": "339879e2055d8f93ed8af66084970cf94274c89a",
+      "impact_status": "missing declaration repaired in the existing train",
+      "focused_local_tests": "5 passed, 0 failed",
+      "device_or_font_installation_verified": false
+    },
+    "return_engine_live_probe": {
+      "attempt_id": "return-trial-004-live-probe-20261201",
+      "source_sha": "339879e2055d8f93ed8af66084970cf94274c89a",
+      "crossing": "wayglass:ship -> wayglass:crow",
+      "status": "blocked-before-model",
+      "network_probe_count": 1,
+      "model_call_count": 0,
+      "live_model_verified": false,
+      "blocker": "Wayglass route catalogue returned HTTP 503 before application headers",
+      "request_hash": "1e0157277d0448b28ebeab49cf5247010f393d1535ba9bc19d53dab8baf7054b",
+      "continuity_outcome_hash": "4a3034b708c4aa750fcded3248c17552a6bcfe0fd3a55c840a8f683ec0d7df91",
+      "receipt_hash": "3470d8c3b270fde0b95af398cd09c27797e97333d2b5536decf1acb91e44f006",
+      "evidence_sha256": "49a9c90d713c270a35231a0fe3e3ff8def55bfede8877bf492980b8c0e4ecb4d",
+      "next_independent_action": "Execute the existing authenticated host runner when the route catalogue is reachable; require attributable route, participant, model and response evidence before accepting a selected task"
+    },
+    "exact_head_ci": {
+      "status": "not-observed",
+      "workflow_runs": 0,
+      "check_runs": 0,
+      "note": "Local focused Return tests, glyph-foundry tests and the repaired One Ship validator are not substitutes for exact-head GitHub CI."
+    },
+    "deployment_sha": null,
+    "owner_device_accepted": false,
+    "release_gate": "No merge, deployment or live returning-model claim from this checkpoint"
   }
 }

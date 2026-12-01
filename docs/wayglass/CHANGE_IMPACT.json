@@ -1496,6 +1496,63 @@
         "finish_line": "Exact-head checks and actual mobile/desktop visual review; adaptive membrane and Watercolour integration remain open.",
         "return_marker": "Inspect browser results and live host; no deployment claim."
       }
+    },
+    {
+      "change_id": "whole-pizza-somatic-glyph-foundry-impact-repair-2026-12-01",
+      "changed_paths": [
+        "apps/starwell-server/fontforge/worker.js",
+        "apps/starwell/src/components/glyph-studio/GlyphCanvas.jsx",
+        "apps/starwell/src/components/glyph-studio/GlyphStudio.jsx",
+        "apps/starwell/src/components/glyph-studio/glyphStudioIO.js",
+        "apps/starwell/src/components/glyph-studio/glyphStudioModel.js",
+        "apps/starwell/src/components/glyph-studio/somaticGlyphImport.js",
+        "apps/starwell/test/fontForgeCanonicalOutlines.test.js",
+        "apps/starwell/test/somaticGlyphImport.test.js",
+        "docs/wayglass/WAYGLASS_TYPE_FOUNDRY_V0_1.md",
+        "lib/wyrdrune/somatic-glyph-registry.v0.2.json",
+        "docs/wayglass/current.json"
+      ],
+      "affected_organs": [
+        "Wyrdrune Type Foundry",
+        "STARWELL Glyph Studio",
+        "FontForge worker",
+        "somatic manuscript provenance",
+        "One Ship evidence train"
+      ],
+      "dependent_checks": [
+        "node --test apps/starwell/test/fontForgeCanonicalOutlines.test.js apps/starwell/test/somaticGlyphImport.test.js",
+        "node scripts/verify-one-ship-impact.mjs",
+        "STARWELL test suite",
+        "Wayglass Check",
+        "exact-head CI"
+      ],
+      "provenance": [
+        "Issue #583 and PR #661 One Ship reconciliation train",
+        "Selective source PR #676 at 76aaba747dd5b087bd242c13befd311bcd4823a5",
+        "Integration commit 339879e2055d8f93ed8af66084970cf94274c89a",
+        "Original manuscript SVG outlines remain source-authored data; import and export preserve outline and source references",
+        "Exact-head local validator failure on 2026-12-01 identified nine undeclared implementation/test paths"
+      ],
+      "rollback": [
+        "Revert this metadata repair if the selective glyph-foundry batch is reverted; do not alter the manuscript source or rewrite its provenance"
+      ],
+      "blockers": [
+        "No GitHub workflow or check run was observed for exact head 339879e2055d8f93ed8af66084970cf94274c89a on 2026-12-01",
+        "PR #661 is an open draft and GitHub reports it non-mergeable against the newer canonical base",
+        "No font installation, rendered-device acceptance or deployment is established by source tests"
+      ],
+      "status": "Missing One Ship impact declaration repaired; five focused source tests and local impact validator pass; exact-head CI pending",
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 661,
+        "routing": "existing-train",
+        "duplicate_review": "Reuse PR #676's frozen source candidate and the existing #661 Glyph Studio, FontForge worker and Wyrdrune registry. No second foundry, branch or PR.",
+        "owner_outcome": "Preserve Rowan's authored somatic glyph outlines and source lineage through one canonical import/export path without silent redraw.",
+        "finish_line": "Focused outline/import tests and One Ship validator pass locally; exact-head CI and later rendered-font/device evidence remain explicit gates.",
+        "return_marker": "Impact metadata repaired for the existing selective port. Hold integration, font-installation and device claims until exact-head evidence exists. Next owner: One Ship #661 train."
+      }
     }
   ]
 }
