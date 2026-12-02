@@ -3,12 +3,21 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm,readdir,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {fileURLToPath} from 'node:url';
 import {runEncounter} from './run-loom.mjs';
 import {makeCheckpoint,recoverCheckpoint,digest,commitLoomReturn,persistCheckpoint} from './loom-return.mjs';
 import {createEightfoldLoom} from '../../apps/wayglass/src/eightfold-loom.mjs';
 
 const result={type:'measurement',jobId:'fixture-job',backend:'fixture-qpu',source:'ibm-runtime',counts:{'000':64,'111':64},orderedShots:[...Array(64).fill('000'),...Array(64).fill('111')]};
 async function temporary(fn){const dir=await mkdtemp(join(tmpdir(),'loom-test-'));try{await fn(join(dir,'checkpoint.json'),dir);}finally{await rm(dir,{recursive:true,force:true});}}
+test('Composer preparation cannot overwrite an existing organ checkpoint',()=>temporary(async filename=>{
+  const checkpoint=makeCheckpoint({loom:createEightfoldLoom(),stage:'prepared'});
+  await persistCheckpoint(filename,checkpoint);const original=await readFile(filename,'utf8');
+  await assert.rejects(promisify(execFile)(process.execPath,[fileURLToPath(new URL('./composer-encounter.mjs',import.meta.url)),'prepare',filename,'ibm_kingston']),/already exists/);
+  assert.equal(await readFile(filename,'utf8'),original);
+}));
 test('completion is idempotent across process recovery; preserves ordered shots and next circuit',()=>temporary(async filename=>{
   let calls=0;
   const transport=async(req,emit)=>{calls++;assert.equal(req.mode,'submit');await emit({type:'job',jobId:result.jobId});await emit(result);};

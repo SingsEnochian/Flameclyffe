@@ -123,7 +123,7 @@ directory. Public source contains no raw account metadata or credentials.
 
 ## Observed validation
 
-- Loom/Nursery/cell/native Return suite: **79 passed**.
+- Loom/Nursery/cell/native Return suite: **80 passed**.
 - Python scaffold, QASM, local IBM Sampler, provider and archive transport: **13 passed**.
 - Combined Wayglass suite: **931 passed, 0 failed, 19 pre-existing TODOs** covering
   unsupported WTL language/backend features; these are not claimed complete.
@@ -142,3 +142,17 @@ CI also required a branch-specific architecture/Withness manifest, now present i
 audit identified `cross-spawn` 7.0.6 under [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
 Its single transitive lock entry was advanced to the patched 7.1.2 release; audit
 thresholds and evidence checks were preserved.
+
+
+Final browser-gate repair: local pointer traces showed Chromium delivering clicks to
+the Codex panel instead of its buttons under inherited `preserve-3d`. The panel
+perspective and mineral surfaces remain; child controls now share the panel paint
+plane. The original full browser gate then exposed its own incorrect assumption
+that removing reduced motion automatically restarts motion. It now explicitly uses
+the existing ship toggle, preserving the opt-in accessibility contract. All eight
+original desktop/mobile scenarios pass locally, including glyph passage, pointer
+skip, source preservation, reduced motion and Writing Room continuation. No timing
+assertion was weakened, no retry loop added and no glyph state manufactured.
+
+Composer preparation also rejects an existing checkpoint before writing an intent;
+its preservation regression passes in the 80-test Loom suite.

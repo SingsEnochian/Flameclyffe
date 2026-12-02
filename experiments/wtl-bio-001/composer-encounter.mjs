@@ -19,6 +19,8 @@ if(action==='import'){
   try{
     if(action==='prepare'){
       // Exclusive creation avoids replacing or authorising a second intent.
+      try{await readFile(filename);throw Error('Checkpoint already exists; recover the original encounter');}
+      catch(error){if(error.code!=='ENOENT')throw error;}
       await writeFile(filename+'.intent',value,{flag:'wx',mode:0o600});
       const loom=createEightfoldLoom();const request=loom.prepare();
       const checkpoint=makeCheckpoint({loom,stage:'browser-prepared',backend:value,shots:128,local:false,

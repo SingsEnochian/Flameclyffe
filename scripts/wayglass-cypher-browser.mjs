@@ -234,6 +234,16 @@ async function checkWriting(page,profile){
  const original=await source.inputValue();
  assert.match(original,/mobius/);
  await page.emulateMedia({reducedMotion:'no-preference'});
+ // Codex's accessibility check disabled motion. Removing the OS lock must not
+ // silently re-enable it; use the existing explicit ship control before asking
+ // Writing Room to animate. This is the same contract as First Contact's gate.
+ const motionToggle=page.locator('[data-motion-toggle]');
+ await page.waitForFunction(()=>document.querySelector('[data-motion-toggle]')?.disabled===false);
+ assert.equal(await motionToggle.getAttribute('aria-pressed'),'false','Removing the OS lock must preserve the motion-off choice');
+ await page.locator('.wg-ship-switch').click();
+ await motionToggle.click();
+ await page.locator('.wg-ship-switch').click();
+ await page.waitForFunction(()=>document.documentElement.dataset.wgMotion==='on'&&document.querySelector('#wg-shell-nav')?.hidden===true);
  await page.locator('#wg-wtl-cypher').click();
  const reading=page.locator('#wg-wtl-gloss');
  assert.equal(await reading.isVisible(),true);
@@ -245,7 +255,7 @@ async function checkWriting(page,profile){
  await source.fill(original+'\n');
  assert.equal(await reading.isVisible(),false,'Source changes invalidate stale translation');
  assert.equal(await source.inputValue(),original+'\n');
- receipt.scenarios.push({profile,room:'Writing Room',status:'passed',skip:true,source_invalidation:true});
+ receipt.scenarios.push({profile,room:'Writing Room',status:'passed',skip:true,source_invalidation:true,motion_explicitly_reenabled:true});
 }
 try{
  browser=await chromium.launch({headless:true});
