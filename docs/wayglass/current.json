@@ -215,6 +215,15 @@
         "ordered_observations_preserved": true,
         "unitary_equivalence_verified": true
       }
+    },
+    {
+      "branch": "research/wtl-loom-002",
+      "target": "wayglass/current",
+      "source_base": "baf0a96a04c0f0e6c9f30105e8c020c04bcfc8ca",
+      "status": "priority-zero-material-delivery-verification",
+      "scope": ["shipwide-faeberpunk-material-owner", "bundled-material-fonts", "registered-room-deep-links", "responsive-room-and-permission-label-reflow", "source-staging-served-build-receipts", "all-room-chromium-and-webkit-captures"],
+      "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
+      "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
     }
   ]
 }

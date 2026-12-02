@@ -1,0 +1,109 @@
+/* Shared FAEberpunk material owner. Existing room compositions and local material
+   assets remain authoritative; preference changes reach panels and the GPU field.
+   References: FAEBERPUNK_LIVING_SHIP_EXPERIENCE_V2 and the existing Plumglass optics. */
+html[data-wg-material-architecture="faeberpunk"]{
+  --wg-mat-stone:#110d18;--wg-mat-depth:#291322;--wg-mat-glass:rgba(43,21,43,.91);
+  --wg-mat-fire:rgba(174,99,151,.18);--wg-mat-ink:#f3eada;--wg-mat-muted:#d6c6d5;
+  --wg-mat-opal:#bce4d5;--wg-mat-copper:#ddbf91;--wg-mat-etch:rgba(221,191,145,.34);
+  --wg-mat-panel:radial-gradient(ellipse at 8% 0,var(--wg-mat-fire),transparent 65%),linear-gradient(145deg,var(--wg-mat-glass),var(--wg-mat-stone));
+  --fae-obsidian:var(--wg-mat-stone);--fae-ink:var(--wg-mat-ink);--fae-etch:var(--wg-mat-etch);
+  --fae2-glass:var(--wg-mat-glass);--fae2-recess:var(--wg-mat-stone);
+  --fae2-text:var(--wg-mat-ink);--fae2-muted:var(--wg-mat-muted);--fae2-etch:var(--wg-mat-etch);
+  --material-deep-void:var(--wg-mat-stone);--material-copper-edge:var(--wg-mat-copper);
+}
+html[data-wg-living-theme="obsidian-weave"]{--wg-mat-stone:#090e14;--wg-mat-depth:#172a31;--wg-mat-glass:rgba(13,29,37,.94);--wg-mat-fire:rgba(104,176,180,.17)}
+html[data-wg-living-theme="stonewood"]{--wg-mat-stone:#141411;--wg-mat-depth:#31352a;--wg-mat-glass:rgba(37,42,30,.94);--wg-mat-fire:rgba(165,154,92,.18);--wg-mat-opal:#d2d6af}
+html[data-wg-living-theme="aetherglass"]{--wg-mat-stone:#0b1421;--wg-mat-depth:#26364e;--wg-mat-glass:rgba(27,43,63,.91);--wg-mat-fire:rgba(124,171,218,.18);--wg-mat-opal:#c3e4f0}
+html[data-wg-living-theme="living-pigment"]{--wg-mat-stone:#0b1619;--wg-mat-depth:#193e3d;--wg-mat-glass:rgba(17,47,48,.91);--wg-mat-fire:rgba(103,183,153,.19)}
+html[data-wg-living-theme="starweather"]{--wg-mat-stone:#111023;--wg-mat-depth:#292744;--wg-mat-glass:rgba(31,30,55,.94);--wg-mat-fire:rgba(154,142,208,.2);--wg-mat-opal:#d8d5ee}
+html[data-wg-material-architecture] body{
+  background-color:var(--wg-mat-stone);
+  background-image:radial-gradient(ellipse at 72% 12%,var(--wg-mat-fire),transparent 65%),linear-gradient(155deg,var(--wg-mat-stone),var(--wg-mat-depth));
+}
+html[data-wg-material-architecture] .wg-surface{grid-template-columns:minmax(0,1fr);min-width:0}
+html[data-wg-material-architecture] .wg-surface>*{min-width:0;max-width:100%}
+html[data-wg-material-architecture] :is(.wg-surface>.glass-panel,.wg-helm,.wg-shell-nav:not([hidden])){
+  border-color:var(--wg-mat-etch);color:var(--wg-mat-ink);
+  background:radial-gradient(ellipse at 8% 0,var(--wg-mat-fire),transparent 65%),linear-gradient(145deg,var(--wg-mat-glass),var(--wg-mat-stone));
+  box-shadow:inset 0 1px rgba(246,232,205,.17),inset 0 -1px rgba(0,0,0,.65),0 18px 54px rgba(0,0,0,.4);
+}
+html[data-wg-material-architecture] .wg-surface>.glass-panel::before{
+  background-image:url('./materials/opal-membrane.svg');opacity:.12;pointer-events:none;
+}
+html[data-wg-material-architecture] .wg-surface .eyebrow{color:var(--wg-mat-copper)}
+html[data-wg-material-architecture] .wg-surface .lede{color:var(--wg-mat-muted)}
+/* The ornamental sigil is retired; the working Wyrdrune/Möbius conduit remains. */
+html[data-wg-material-architecture] .wg-codex-sigil{display:none}
+/* Shrink actual grid tracks instead of hiding overflowing content. */
+html[data-wg-material-architecture] .wg-surface :is(pre,textarea,input,select){min-width:0;max-width:100%}
+html[data-wg-material-architecture] .wg-surface pre{overflow-x:auto}
+html[data-wg-material-architecture] .wg-surface :is(p,li,dd,label,summary){overflow-wrap:anywhere}
+html[data-wg-material-architecture] .wg-writing-workspace{grid-template-columns:minmax(0,2.1fr) minmax(0,.94fr)}
+html[data-wg-material-architecture] .wg-writing-workspace>*{min-width:0}
+html[data-wg-material-architecture] .wg-helm{
+  display:grid;grid-template-columns:minmax(140px,1fr) minmax(120px,1fr) minmax(260px,1.4fr) minmax(150px,220px) auto auto;
+  align-items:center;gap:12px;padding:14px 18px;transform-style:flat;
+}
+html[data-wg-material-architecture] .wg-helm>*{min-width:0;max-width:100%}
+html[data-wg-material-architecture] .wg-helm-loci{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:static;transform:none}
+html[data-wg-material-architecture] .wg-locus{min-width:44px;min-height:44px;padding:6px;white-space:normal}
+html[data-wg-material-architecture] .wg-living-theme{width:100%;min-height:44px;font-size:.8rem;letter-spacing:0}
+html[data-wg-material-architecture] .wg-helm-readout{min-width:0}
+html[data-wg-material-architecture] .wg-helm-room{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}
+html[data-wg-material-architecture] .wg-helm-route{white-space:normal;line-height:1.4}
+html[data-wg-material-architecture] .wg-helm-nav{margin:0;min-height:44px}
+html[data-wg-material-architecture] .wg-helm-feather{min-height:44px}
+html[data-wg-material-architecture] .wg-voyage-inbox:not([open])>:not(summary){display:none}
+/* A flex label's anonymous text can overflow after its checkbox. Explicit
+   shrinkable tracks preserve the entire permission text and its clickable label. */
+html[data-wg-material-architecture] .wg-surface label:has(>input:is([type=checkbox],[type=radio]):first-child){
+  display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:44px;
+}
+html[data-wg-material-architecture] .wg-surface input:is([type=checkbox],[type=radio]){width:22px;height:22px;max-width:22px;min-width:22px}
+/* Utilities occupy actual layout space, rather than covering manuscript or
+   instruments with fixed floating chips. The existing inbox owns its contents. */
+.wg-utility-dock{width:min(1440px,calc(100% - 28px));margin:12px auto;display:flex;justify-content:flex-end;align-items:start;gap:10px;flex-wrap:wrap}
+html[data-wg-material-architecture] .wg-utility-dock :is(.wg-ship-switch,.wg-voyage-inbox){position:static;inset:auto;transform:none;min-height:44px;margin:0}
+html[data-wg-material-architecture] .wg-utility-dock .wg-ship-switch{width:auto;height:auto;min-width:44px;padding:10px 15px;font-size:.8rem;display:inline-flex;align-items:center}
+html[data-wg-material-architecture] .wg-utility-dock .wg-ship-switch::before{content:none}
+html[data-wg-material-architecture] .wg-utility-dock .wg-voyage-inbox{max-width:100%;max-height:none}
+html[data-wg-material-architecture] .wg-utility-dock .wg-voyage-inbox[open]{flex:1 1 100%;width:100%}
+html[data-wg-material-architecture] body{padding-bottom:24px}
+@media(min-width:1110px){
+ html[data-wg-material-architecture] .wc-surface,
+ html[data-wg-material-architecture] .wc-surface .wc-composition{min-height:max(600px,calc(100svh - var(--wg-chrome-space,200px)))}
+ html[data-wg-material-architecture] .wc-surface .wc-stage{height:max(600px,calc(100svh - var(--wg-chrome-space,200px)));min-height:600px}
+ html[data-wg-material-architecture] .wc-surface>.wc-head{background:none;border:0;box-shadow:none}
+ html[data-wg-material-architecture] .wc-surface .wc-head h1{font-size:clamp(2.4rem,4vw,4.7rem);max-width:100%;overflow-wrap:normal}
+ html[data-wg-material-architecture] .wc-surface .wc-faepunk-touch{left:68%;width:min(380px,30vw);bottom:32px}
+}
+@media(max-width:1190px){
+ html[data-wg-material-architecture] .wg-helm{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto}
+ html[data-wg-material-architecture] .wg-helm-loci{grid-column:1/-1;grid-row:2}
+ html[data-wg-material-architecture] .wg-living-theme{grid-column:2;grid-row:1}
+ html[data-wg-material-architecture] .wg-helm-readout{grid-column:1/-1;grid-row:3}
+ html[data-wg-material-architecture] .wg-writing-workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+ html[data-wg-material-architecture] .wg-helm{gap:8px;padding:12px;position:relative;top:auto;grid-template-columns:minmax(0,1fr) auto auto}
+ html[data-wg-material-architecture] .wg-living-theme{grid-column:1/-1;grid-row:3}
+ html[data-wg-material-architecture] .wg-helm-readout{grid-row:4}
+ html[data-wg-material-architecture] .wg-helm-feather{grid-column:2;grid-row:1}
+ html[data-wg-material-architecture] .wg-helm-nav{grid-column:3;grid-row:1}
+ html[data-wg-material-architecture] .wg-helm-identity{grid-column:1;grid-row:1}
+ html[data-wg-material-architecture] .wg-helm-title span{display:none}
+ html[data-wg-material-architecture] .wg-locus{font-size:.66rem}
+ html[data-wg-material-architecture] .wg-surface-head{grid-template-columns:minmax(0,1fr)}
+ html{scroll-padding-top:16px}
+}
+@media(pointer:coarse){
+ html[data-wg-material-architecture] .wg-surface :is(button,select,summary,a.glass-chip){min-height:44px}
+ html[data-wg-material-architecture] .wg-surface input:not([type=checkbox]):not([type=radio]):not([type=hidden]){min-height:44px}
+ html[data-wg-material-architecture] .wg-surface a[href]{min-height:44px;display:inline-flex;align-items:center}
+}
+@media(prefers-reduced-transparency:reduce){
+ html[data-wg-material-architecture] :is(.glass-panel,.wg-helm,.wg-shell-nav){background:var(--wg-mat-stone);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media(forced-colors:active){
+ html[data-wg-material-architecture] :is(.glass-panel,.wg-helm,.wg-shell-nav){background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none}
+}

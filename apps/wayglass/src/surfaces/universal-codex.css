@@ -112,13 +112,13 @@
 }
 .wg-codex .wg-codex-worktable > .glass-panel{
   position:relative;z-index:2;min-height:680px;
-  background:linear-gradient(90deg,rgba(5,16,19,.78),rgba(6,24,27,.34)) !important;
+  background:var(--wg-mat-panel,linear-gradient(90deg,rgba(5,16,19,.78),rgba(6,24,27,.34))) !important;
   border:0;border-radius:0;box-shadow:none;
   padding:clamp(24px,3.1vw,43px);
 }
 .wg-codex .wg-codex-worktable > .wg-codex-reading{
   padding-inline-start:clamp(36px,5vw,74px);
-  background:linear-gradient(90deg,rgba(6,25,26,.3),rgba(9,20,27,.75)) !important;
+  background:var(--wg-mat-panel,linear-gradient(90deg,rgba(6,25,26,.3),rgba(9,20,27,.75))) !important;
 }
 .wg-codex .wg-codex-worktable > .wg-codex-editor{
   padding-inline-end:clamp(36px,5vw,74px);
@@ -194,7 +194,7 @@
    grid-template-columns:minmax(0,1fr);border-radius:44px 44px 65px 65px;
  }
  .wg-codex .wg-codex-worktable > .glass-panel{
-   min-height:0;padding:clamp(20px,4vw,36px);background:rgba(9,24,27,.5) !important;
+   min-height:0;padding:clamp(20px,4vw,36px);background:var(--wg-mat-panel,rgba(9,24,27,.5)) !important;
  }
  .wg-codex .wg-codex-worktable > .wg-codex-editor{grid-row:1;padding-bottom:28px}
  .wg-codex .wg-codex-worktable > .wg-codex-reading{grid-row:3;padding-top:28px}

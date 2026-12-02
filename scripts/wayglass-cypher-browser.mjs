@@ -77,7 +77,11 @@ async function pigmentPixel(page){
 const interruptedDream='mobius {\n  perceive {\n    participant: Rowan\n  }\n  choose {\n    emit "The spin catches';
 async function pauseAnimationClock(page){
  const now=await page.evaluate(()=>Date.now());
- await page.clock.pauseAt(new Date(now+1000));
+ // pauseAt must target the future when its command reaches the browser. A busy
+ // runner can consume a one-second lead between these two protocol commands.
+ // This jump precedes the tested gesture; its animation still advances only
+ // through the exact runFor intervals asserted below.
+ await page.clock.pauseAt(new Date(now+60_000));
 }
 async function checkWatercolourChat(page,profile){
  await openWatercolourChat(page);

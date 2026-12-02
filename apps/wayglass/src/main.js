@@ -9,6 +9,11 @@ import './faeberpunk-immersive.css';
 import './watercolor-live-field.css';
 import './wyrdrune-cypher-material.css';
 import './runic-light.css';
+import './faeberpunk-materials.css';
+import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme,installMaterialLayout} from './living-material-theme.js';
+
+document.documentElement.dataset.wgMaterialArchitecture='faeberpunk';
+document.documentElement.dataset.wgLivingTheme=readLivingMaterialTheme();
 
 // Shared optical state, not an independent ritual executor.
 const opticalRoot=document.documentElement;
@@ -305,19 +310,24 @@ helmNav.textContent='⌘  Ship map';helmNav.setAttribute('aria-controls',shell.i
 const livingThemeSelect=document.createElement('select');
 livingThemeSelect.className='glass-chip wg-living-theme';
 livingThemeSelect.setAttribute('aria-label','Wayglass living material theme');
-const livingThemeNames={'mythogenesis':'Mythogenesis · Plumglass','obsidian-weave':'Obsidian Weave','stonewood':'Stonewood','aetherglass':'Aetherglass','living-pigment':'Living Pigment','starweather':'Starweather'};
+const livingThemeNames=LIVING_MATERIAL_THEMES;
 for(const [value,label] of Object.entries(livingThemeNames)){const option=document.createElement('option');option.value=value;option.textContent=label;livingThemeSelect.append(option);}
-let savedLivingTheme='mythogenesis';
-try{const saved=localStorage.getItem('wayglass.livingTheme');if(Object.hasOwn(livingThemeNames,saved))savedLivingTheme=saved;}catch{}
-livingThemeSelect.value=savedLivingTheme;
-function applyLivingTheme(){const theme=livingThemeSelect.value;document.documentElement.dataset.wgLivingTheme=theme;try{localStorage.setItem('wayglass.livingTheme',theme);}catch{}globalThis.dispatchEvent(new CustomEvent('wayglass:living-theme',{detail:{theme}}));}
+livingThemeSelect.value=readLivingMaterialTheme();
+function applyLivingTheme(){applyLivingMaterialTheme(livingThemeSelect.value);}
 livingThemeSelect.addEventListener('change',applyLivingTheme);
 helm.append(helmIdentity,helmReadout,locusNav,livingThemeSelect,featherButton,helmNav);
 applyLivingTheme();
-root.before(helm);root.after(shell,switcher);
+const utilityDock=document.createElement('nav');utilityDock.className='wg-utility-dock';
+utilityDock.setAttribute('aria-label','Ship tools and voyage messages');utilityDock.append(switcher);
+root.before(helm,utilityDock);root.after(shell);
 const motion=installMotionChoreography({root:document.documentElement,controlsHost:shell,contentRoot:root});
 function setDeckOpen(open,{focus=false}={}){
   shell.hidden=!open;
+  if(open){
+    const edge=Math.max(helm.getBoundingClientRect().bottom,utilityDock.getBoundingClientRect().bottom);
+    const top=Math.max(12,Math.min(edge+8,(globalThis.innerHeight||800)-180));
+    shell.style.top=top+'px';shell.style.maxHeight='calc(100dvh - '+(top+12)+'px)';
+  }
   for(const control of [switcher,helmNav])control.setAttribute('aria-expanded',String(open));
   switcher.textContent=open?'Close ship map':'Explore Wayglass';
   if(open&&focus)deckSearch.focus();
@@ -432,5 +442,6 @@ const roomQuery=new URLSearchParams(globalThis.location?.search||'').get('room')
 const entry=resolveWayglassEntry({available:listWayglassSurfaces(),room:roomQuery});
 if (globalThis.location?.protocol === 'https:') await resumeHouseSession();
 await wayglass.mount(entry.surface_id);
-installVoyageInbox();
+installVoyageInbox(utilityDock);
+installMaterialLayout({helm,dock:utilityDock});
 installWayglassStoryComposition({observe:subscribeWayglassObserver});
