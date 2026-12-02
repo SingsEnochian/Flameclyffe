@@ -159,8 +159,7 @@ async function checkCodex(page,profile){
  await page.screenshot({path:resolve(output,profile+'-cypher-preclick.png'),fullPage:true});
  assert.equal(hit.same,true,'Codex reading control is covered by another ship layer: '+JSON.stringify(hit));
  // Control browser time for the actual animation, not its assertions.
- const clockStart=new Date();
- await page.clock.install({time:clockStart});
+ const clockStart=new Date(await page.evaluate(()=>Date.now()));
  await page.clock.pauseAt(new Date(clockStart.getTime()+1000));
  await button.click();
  await page.clock.runFor(120);
@@ -287,6 +286,8 @@ try{
    await route.continue();
   });
   const page=await context.newPage();
+  // Install before application timers; the Codex check pauses it later.
+  await page.clock.install();
   page.on('pageerror',error=>receipt.page_errors.push(String(error.stack||error)));
   await page.goto(origin,{waitUntil:'networkidle'});
   await checkWatercolour(page,profile);

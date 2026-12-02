@@ -153,6 +153,9 @@ the existing ship toggle, preserving the opt-in accessibility contract. All eigh
 original desktop/mobile scenarios pass locally, including glyph passage, pointer
 skip, source preservation, reduced motion and Writing Room continuation. No timing
 assertion was weakened, no retry loop added and no glyph state manufactured.
+The concurrent browser-test contribution is preserved: Playwright controls the
+actual animation clock and checks the full-rune frame directly. Clock installation
+now precedes application timers, while the passage check pauses and advances it.
 
 Composer preparation also rejects an existing checkpoint before writing an intent;
 its preservation regression passes in the 80-test Loom suite.
