@@ -24,11 +24,22 @@ export function createEightfoldLoom({seed=7,width=3,config={},observe=recordWayg
     if(!pending)pending={cycle:history.length+1,qasm:qasm()};
     return clone(pending);
   }
+  // External circuits retain their own provenance, never a generated intent.
+  function prepareExternal({qasm:externalQasm,archiveSha256,jobId}={}) {
+    if(paused)throw Error('Feather: loom paused');
+    if(pending||jobs.has(jobId)||typeof jobId!=='string'||!jobId||
+      typeof externalQasm!=='string'||!externalQasm.trim()||
+      !/^[a-f0-9]{64}$/.test(archiveSha256||''))throw Error('Invalid external encounter');
+    pending={cycle:history.length+1,qasm:externalQasm,external:{archiveSha256,jobId}};
+    return clone(pending);
+  }
   function accept(measurement) {
     if(paused)throw Error('Feather: loom paused');
     const {cycle,jobId,backend,counts,source,orderedShots}=clone(measurement);
     if(!pending||cycle!==pending.cycle||typeof jobId!=='string'||!jobId||jobs.has(jobId)||
       typeof backend!=='string'||!backend||!['ibm-runtime','imported','local-control'].includes(source))throw Error('Unmatched measurement receipt');
+    if(pending.external&&(source!=='imported'||jobId!==pending.external.jobId||!orderedShots||
+      measurement.transport?.archiveSha256!==pending.external.archiveSha256))throw Error('External provenance mismatch');
     const entries=Object.entries(counts||{}),total=entries.reduce((s,[,v])=>s+v,0);
     if(!Number.isSafeInteger(total)||total<=0||entries.some(([k,v])=>k.length!==width||!/^[01]+$/.test(k)||!Number.isSafeInteger(v)||v<0))throw Error('Invalid counts');
     if(orderedShots!==undefined) {
@@ -76,8 +87,8 @@ export function createEightfoldLoom({seed=7,width=3,config={},observe=recordWayg
     return clone(receipt);
   }
   const snapshot=()=>clone({schema:LOOM_SCHEMA,seed,width,config,history,pending,paused});
-  return Object.freeze({prepare,accept,snapshot,
-    run:async transport=>{const p=prepare();return accept({...await transport(p),cycle:p.cycle});},
+  return Object.freeze({prepare,prepareExternal,accept,snapshot,
+    run:async transport=>{if(pending?.external)throw Error('External encounter is replay only');const p=prepare();return accept({...await transport(p),cycle:p.cycle});},
     feather:()=>{paused=true;},resume:()=>{paused=false;}});
 }
 
@@ -85,11 +96,11 @@ export function restoreEightfoldLoom(snapshot,{observe=()=>{}}={}) {
   if(snapshot?.schema!==LOOM_SCHEMA||!Array.isArray(snapshot.history))throw Error('Unsupported loom snapshot; explicit legacy migration required');
   const loom=createEightfoldLoom({...snapshot,observe});
   for(const r of snapshot.history) {
-    const p=loom.prepare();if(p.qasm!==r.quantum.qasm||p.cycle!==r.quantum.cycle)throw Error('Circuit replay mismatch');
+    const p=r.quantum.external?loom.prepareExternal({qasm:r.quantum.qasm,...r.quantum.external}):loom.prepare();if(p.qasm!==r.quantum.qasm||p.cycle!==r.quantum.cycle)throw Error('Circuit replay mismatch');
     const replay=loom.accept(r.quantum);
     if(JSON.stringify(replay)!==JSON.stringify(r))throw Error('Developmental state replay mismatch');
   }
-  if(snapshot.pending){const p=loom.prepare();if(JSON.stringify(p)!==JSON.stringify(snapshot.pending))throw Error('Pending circuit replay mismatch');}
+  if(snapshot.pending){const p=snapshot.pending.external?loom.prepareExternal({qasm:snapshot.pending.qasm,...snapshot.pending.external}):loom.prepare();if(JSON.stringify(p)!==JSON.stringify(snapshot.pending))throw Error('Pending circuit replay mismatch');}
   if(snapshot.paused)loom.feather();
   return loom;
 }
