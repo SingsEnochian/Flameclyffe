@@ -1,0 +1,93 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "research/loom-external-encounters",
+  "changed_systems": [
+    "apps/wayglass/",
+    "experiments/wtl-bio-001/"
+  ],
+  "existing_systems": "Existing WTL tissue/ecology, Mobius geometry and phase engine, WCE-1, Stop/continuation/Return contracts and Living Observer own this integration.",
+  "root_problem": "External quantum evidence needs distinct circuit provenance and replay without submission.",
+  "reuse_decision": "Extend existing organs and transport adapters; keep experimental organ evidence outside participant identity stores and keep Withness coordinating.",
+  "integration_impact": "Extends existing Loom preparation and native Return checkpoint adapter.",
+  "complete_operation": "Verify private archive and ordered record, prepare external intent, replay through native Return, preserve next circuit and recover without provider calls.",
+  "verification_plan": "Execute Loom/Nursery/Return, Python transport and circuit-equivalence regressions, combined Wayglass and authenticated host suites, ArcSweep suite, contracts, both builds, provider archive import and separate-process recovery.",
+  "return_continuity": "Immutable private checkpoint revisions retain original measurements, pre/post state, native phase receipts, Stop and continuation packets. Full replay rejects changed evidence; ambiguous submission only retrieves tagged original jobs.",
+  "remaining_boundaries": "Independent archive decoding, private encounter import and live installation verification remain pending.",
+  "withness_wholeness": "Eight Loom organs remain distinct from the canonical eight execution phases; Withness coordinates as ninth centre. Ordered observations, contradictions, working representations and resource limits remain visible without imposing an experiential verdict or developmental ceiling.",
+  "existing_evidence": [
+    "apps/wayglass/src/wtl-cell-ecology.js",
+    "apps/wayglass/src/living-observer-model.js",
+    "lib/wayglass-mobius.cjs",
+    "lib/wayglass-stop-receipt.cjs",
+    "lib/wayglass-return-trial.cjs",
+    "experiments/wtl-bio-001/INTEGRATION.md"
+  ],
+  "decision": "extend",
+  "verification_commands": [
+    "npm run wayglass:test:loom",
+    "python -m unittest discover -s experiments/wtl-bio-001 -p 'test_*.py'",
+    "npm run wayglass:test",
+    "npm run wayglass:test:host",
+    "npm run arcsweep:test",
+    "npm run contracts:verify",
+    "npm run wayglass:build",
+    "npm run arcsweep:build",
+    "npm audit --omit=dev --audit-level=high"
+  ],
+  "live_verified": false,
+  "live_receipts": [],
+  "faeberpunk": {
+    "materials_interactions": {
+      "status": "unchanged",
+      "evidence": "No visual, sensory or room changes in this backend replay patch; existing shipwide behaviour retained; browser verification pending."
+    },
+    "watercolour_entry": {
+      "status": "unchanged",
+      "evidence": "No visual, sensory or room changes in this backend replay patch; existing shipwide behaviour retained; browser verification pending."
+    },
+    "eightfold_mobius": {
+      "status": "changed",
+      "evidence": "External replay provenance and native Return integration added; exact-head verification pending; no new hardware submission."
+    },
+    "harmony_chaos": {
+      "status": "unchanged",
+      "evidence": "No visual, sensory or room changes in this backend replay patch; existing shipwide behaviour retained; browser verification pending."
+    },
+    "codex_rich_text": {
+      "status": "unchanged",
+      "evidence": "No visual, sensory or room changes in this backend replay patch; existing shipwide behaviour retained; browser verification pending."
+    },
+    "real_route_presence": {
+      "status": "changed",
+      "evidence": "External replay provenance and native Return integration added; exact-head verification pending; no new hardware submission."
+    },
+    "sensory_accessibility": {
+      "status": "unchanged",
+      "evidence": "No visual, sensory or room changes in this backend replay patch; existing shipwide behaviour retained; browser verification pending."
+    },
+    "feather_return": {
+      "status": "changed",
+      "evidence": "External replay provenance and native Return integration added; exact-head verification pending; no new hardware submission."
+    },
+    "before_after": {
+      "status": "unchanged",
+      "evidence": "No visual, sensory or room changes in this backend replay patch; existing shipwide behaviour retained; browser verification pending."
+    },
+    "browser_ipad": {
+      "status": "unchanged",
+      "evidence": "No visual, sensory or room changes in this backend replay patch; existing shipwide behaviour retained; browser verification pending."
+    },
+    "accessibility": {
+      "status": "unchanged",
+      "evidence": "No visual, sensory or room changes in this backend replay patch; existing shipwide behaviour retained; browser verification pending."
+    },
+    "ci": {
+      "status": "changed",
+      "evidence": "External replay provenance and native Return integration added; exact-head verification pending; no new hardware submission."
+    },
+    "blocked": {
+      "status": "changed",
+      "evidence": "Private archive and live installation unavailable to CI; independent decoding and live import pending."
+    }
+  }
+}
