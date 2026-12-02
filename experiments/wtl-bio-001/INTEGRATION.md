@@ -136,3 +136,9 @@ run exposed the same Windows CRLF conversion in byte-pinned canon source receipt
 the exact committed bytes and unchanged pins were restored. A narrow Git attribute
 prevents recurrence, and a source-structure test now accepts Windows line endings.
 No live application deployment or production promotion is claimed.
+
+CI also required a branch-specific architecture/Withness manifest, now present in
+`.wayglass/preflights/research-wtl-bio-001.json`. The existing production dependency
+audit identified `cross-spawn` 7.0.6 under [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+Its single transitive lock entry was advanced to the patched 7.1.2 release; audit
+thresholds and evidence checks were preserved.
