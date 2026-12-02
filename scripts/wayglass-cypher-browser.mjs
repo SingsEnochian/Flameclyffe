@@ -158,8 +158,12 @@ async function checkCodex(page,profile){
  receipt['hit_'+profile]=hit;
  await page.screenshot({path:resolve(output,profile+'-cypher-preclick.png'),fullPage:true});
  assert.equal(hit.same,true,'Codex reading control is covered by another ship layer: '+JSON.stringify(hit));
+ // Control browser time for the actual animation, not its assertions.
+ const clockStart=new Date();
+ await page.clock.install({time:clockStart});
+ await page.clock.pauseAt(new Date(clockStart.getTime()+1000));
  await button.click();
- await page.waitForTimeout(120);
+ await page.clock.runFor(120);
  const observed=await page.evaluate(()=>({
    cypher:document.querySelector('[data-codex-english]')?.getAttribute('data-cypher-state'),
    status:document.querySelector('[data-codex-status]')?.textContent,
@@ -183,17 +187,13 @@ async function checkCodex(page,profile){
  }));
  assert.match(material.background,/labradorite|data:image|url\(/);
  assert.equal(material.busy,'true');
- // The first full-rune frame lands no earlier than ~14 × 95ms after a line
- // starts, and lines are staggered. A starved CI runner delayed every timer
- // past 7.5s once (run 44319875713) while the same check passed elsewhere, so
- // allow the animation real time. The assertion itself is unchanged: glyphs
- // must visibly appear before English.
- await page.waitForFunction(()=>document.querySelector(
-  '[data-codex-english] [data-cypher-visual-phase="full-runes"]'
- ),null,{timeout:20000});
+ // At slow pace, frame 14 enters the full-rune interval.
+ await page.clock.runFor(1300);
+ assert.ok(await page.locator('[data-codex-english] [data-cypher-visual-phase="full-runes"]').count(),'Full-rune phase must be present at the controlled frame');
  const runeSample=await page.locator('[data-codex-english] [data-cypher-visual-phase="full-runes"]').first().innerText();
  assert.match(runeSample,/[ᚠ-ᛟ⋈◇⊕⟁⌘]/u,'Ritual passage must visibly become glyphs, not merely ordinary text with a glow');
  await page.screenshot({path:resolve(output,profile+'-cypher-runes.png'),fullPage:true});
+ await page.clock.resume();
  await page.locator('[data-codex-skip]').click();
  assert.equal(await reading.getAttribute('data-cypher-state'),'english');
  const coded=reading.locator('.wg-cypher-line');
