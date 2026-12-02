@@ -1,0 +1,33 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "research/wtl-loom-002",
+  "changed_systems": ["apps/wayglass/", "scripts/", ".github/workflows/", "docs/wayglass/"],
+  "existing_systems": "The existing FAEberpunk styles, material assets, optical renderer, six material choices, surface registry, staged authenticated host and default local launcher own this delivery.",
+  "root_problem": "The default launcher selected an older modified installation; high-specificity fixed blue materials overrode theme choices, absolute font URLs failed outside that host, and room grids and permission labels overflowed.",
+  "reuse_decision": "Extend the existing shared material and preference owners, route existing fonts through the current bundler, preserve the room registry and verify actual staged bytes instead of creating another renderer or prototype.",
+  "integration_impact": "Material choice reaches painted room panels and the optical field together. Registered room names deep-link correctly. The existing browser matrix now covers every room in Chromium and WebKit, including declared asset and font loading.",
+  "complete_operation": "Build from identified source, stage the existing host, create a content receipt, verify served HTML and assets, inspect desktop/tablet/phone captures and real navigation, retain owner data, and verify the default installation against canonical source.",
+  "verification_plan": "Run material/entry/receipt regressions, complete Wayglass and host suites, ArcSweep tests and builds, contracts, both browser matrices, the existing cypher gate, and source/staging/HTTP byte verification.",
+  "return_continuity": "The first IBM encounter and its immutable developmental checkpoint remain untouched. Local host activation reuses the existing private data owner through a filesystem junction; the previous installation and original failure receipts are retained for recovery.",
+  "remaining_boundaries": "Browser device profiles and WebKit execution do not establish physical iPad/iPhone Safari or VoiceOver acceptance. No approved raster baseline exists in canonical source; captures are compared with existing material and room contracts without silently granting visual approval.",
+  "withness_wholeness": "This delivery preserves the distinct Eightfold organs and canonical execution phases with Withness as ninth centre. Theme and rendering state do not make inference, telemetry, crossing or quantum-execution claims.",
+  "existing_evidence": ["apps/wayglass/src/faeberpunk.css", "apps/wayglass/src/glass-field.js", "apps/wayglass/src/surface-registry.js", "apps/wayglass/server-stage.cjs", "docs/wayglass/FAEBERPUNK_LIVING_SHIP_EXPERIENCE_V2.md", "experiments/wtl-bio-001/INTEGRATION.md"],
+  "decision": "extend",
+  "verification_commands": ["npm run wayglass:test", "npm run wayglass:test:host", "npm run arcsweep:test", "npm run contracts:verify", "npm run wayglass:deploy:server", "npm run arcsweep:build", "node scripts/wayglass-visual-canon.mjs", "node scripts/wayglass-material-browser.mjs", "node scripts/wayglass-cypher-browser.mjs", "node scripts/verify-wayglass-installation.mjs BASE_URL STAGED_ROOT EXPECTED_SHA"],
+  "live_verified": false,
+  "faeberpunk": {
+    "materials_interactions": {"status":"changed","evidence":"The shared material owner now controls actual room panels, preferences and the optical field; all six themes remain available and are tested under reduced motion and a disabled WebGL context."},
+    "watercolour_entry": {"status":"changed","evidence":"The existing Watercolour remains the entry. The default installation is reconciled from its older private material overrides while keeping its original source and data available for rollback."},
+    "eightfold_mobius": {"status":"unchanged","evidence":"The native phase engine and the original hardware developmental lineage are preserved. This priority-zero delivery does not introduce new developmental or quantum events."},
+    "harmony_chaos": {"status":"unchanged","evidence":"Material selection has no authority over the computational ecology, relationships, developmental laws or observable organ activity."},
+    "codex_rich_text": {"status":"changed","evidence":"Codex uses the selected shared panel material and retains its working source/gloss conduit. The ornamental sigil is retired; source text, compiler, rich manuscript and staging controls remain owned by their existing rooms."},
+    "real_route_presence": {"status":"unchanged","evidence":"Rendering and navigation require no provider submission. The browser behaviour test explicitly rejects any POST request caused by material or room choices."},
+    "sensory_accessibility": {"status":"changed","evidence":"Responsive header tracks, shrinkable permission labels and larger touch targets are verified. Material choices remain visible with reduced motion, Feather, reduced transparency and a WebGL-unavailable fallback."},
+    "feather_return": {"status":"unchanged","evidence":"Feather retains its existing stop authority and never silently resumes activity; material changes do not delete manuscripts, source, measurements or Return evidence."},
+    "before_after": {"status":"changed","evidence":"Original stale-installation and canonical screenshots, the failed overflow captures and new hosted screenshots are preserved privately. The source receipt labels the absence of approved raster references.","receipt":"docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"},
+    "browser_ipad": {"status":"changed","evidence":"The existing capture harness enumerates all 21 registered rooms at desktop, iPad and iPhone sizes in Chromium and WebKit; native Chrome profile captures are preserved separately.","receipt":"docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"},
+    "accessibility": {"status":"changed","evidence":"Keyboard traces, permission-label reflow, motion control, touch sizing and material fallback are inspected without equating automated browser checks with physical-device or assistive-technology certification."},
+    "ci": {"status":"changed","evidence":"The visual gate now runs on pull requests, uses pinned Chromium and WebKit harnesses, checks every registered room and fails on missing material assets or failed declared fonts."},
+    "blocked": {"status":"not_applicable","evidence":"Engineering and automated browser verification can proceed locally. Physical Safari/VoiceOver and owner visual approval remain explicitly separate acceptance evidence."}
+  }
+}

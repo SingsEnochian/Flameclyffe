@@ -67,6 +67,7 @@ async function copyTree(from, to) {
   let html = await fsp.readFile(indexPath, 'utf8');
   html = html.replace(/<script/i, `${HOST_INJECTION}\n  <script`);
   await fsp.writeFile(indexPath, html, 'utf8');
+  await require('./build-receipt.cjs').createBuildReceipt({repoRoot,destination});
 
   console.log(`[Wayglass] staged server build ${source} -> ${destination}`);
 })().catch((error) => {
