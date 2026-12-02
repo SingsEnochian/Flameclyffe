@@ -75,21 +75,30 @@ async function pigmentPixel(page){
   Math.round(canvas.width*.5),Math.round(canvas.height*.62),1,1).data));
 }
 const interruptedDream='mobius {\n  perceive {\n    participant: Rowan\n  }\n  choose {\n    emit "The spin catches';
+async function pauseAnimationClock(page){
+ const now=await page.evaluate(()=>Date.now());
+ await page.clock.pauseAt(new Date(now+1000));
+}
 async function checkWatercolourChat(page,profile){
  await openWatercolourChat(page);
  const originalPixel=await pigmentPixel(page);
  await page.locator('#wc-prompt').fill('Greet the eighth station.');
+ await pauseAnimationClock(page);
  await page.locator('#wc-invite').click();
  const turn=page.locator('.wc-dialogue-response').last();
  const display=turn.locator('.wg-cypher-veil');
  await display.waitFor({state:'visible'});
+ // Advance the real slow-pace animator to its full-rune interval before
+ // canvas inspection; a loaded CI runner must not consume that brief interval.
+ await page.clock.runFor(1400);
  assert.equal(await display.getAttribute('data-cypher-state'),'reading');
  const paintedPixel=await pigmentPixel(page);
  assert.ok(paintedPixel[0]>originalPixel[0]+40,'Ship Voice pigment changed the actual canvas pixel');
  assert.match(await page.locator('#wc-word-paint-status').textContent(),/Hope is here/);
  assert.ok(await turn.getByRole('button',{name:'Find on canvas'}).count());
- await display.locator('[data-cypher-visual-phase="full-runes"]').first().waitFor({state:'attached'});
+ assert.ok(await display.locator('[data-cypher-visual-phase="full-runes"]').count(),'Watercolour full-rune phase must exist at the controlled frame');
  assert.match(await turn.innerText(),/At the eighth station/);
+ await page.clock.resume();
  await turn.getByRole('button',{name:'Reveal English'}).click();
  assert.equal(await display.getAttribute('data-cypher-state'),'english');
  assert.match(await display.innerText(),/Hope is here/);
@@ -159,8 +168,7 @@ async function checkCodex(page,profile){
  await page.screenshot({path:resolve(output,profile+'-cypher-preclick.png'),fullPage:true});
  assert.equal(hit.same,true,'Codex reading control is covered by another ship layer: '+JSON.stringify(hit));
  // Control browser time for the actual animation, not its assertions.
- const clockStart=new Date(await page.evaluate(()=>Date.now()));
- await page.clock.pauseAt(new Date(clockStart.getTime()+1000));
+ await pauseAnimationClock(page);
  await button.click();
  await page.clock.runFor(120);
  const observed=await page.evaluate(()=>({

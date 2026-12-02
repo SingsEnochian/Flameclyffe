@@ -156,6 +156,9 @@ assertion was weakened, no retry loop added and no glyph state manufactured.
 The concurrent browser-test contribution is preserved: Playwright controls the
 actual animation clock and checks the full-rune frame directly. Clock installation
 now precedes application timers, while the passage check pauses and advances it.
+The Watercolour chat check uses the same controlled frame before its canvas
+inspection; CI had otherwise elapsed past the brief glyph interval during that
+inspection. The canvas, glyph and source-preservation assertions remain intact.
 
 Composer preparation also rejects an existing checkpoint before writing an intent;
 its preservation regression passes in the 80-test Loom suite.
