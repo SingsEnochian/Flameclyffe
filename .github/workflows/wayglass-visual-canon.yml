@@ -30,14 +30,16 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
-      - run: npm install --no-save --package-lock=false playwright@1.62.1 pngjs@7.0.0
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm install --prefix "$RUNNER_TEMP/wayglass-visual-browser" --no-save --package-lock=false playwright@1.62.1 pngjs@7.0.0
+      - run: node "$RUNNER_TEMP/wayglass-visual-browser/node_modules/playwright/cli.js" install --with-deps ${{ matrix.engine }}
       - run: npm run wayglass:build
       - name: Capture visual evidence
         shell: bash
         env:
           WAYGLASS_VISUAL_ENGINE: ${{ matrix.engine }}
           WAYGLASS_VISUAL_ALL_ROOMS: '1'
+          WAYGLASS_PLAYWRIGHT_MODULE: ${{ runner.temp }}/wayglass-visual-browser/node_modules/playwright/index.mjs
+          WAYGLASS_PNGJS_MODULE: ${{ runner.temp }}/wayglass-visual-browser/node_modules/pngjs/lib/png.js
         run: |
           npm run wayglass:preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/wayglass-preview.log 2>&1 &
           trap 'kill $! 2>/dev/null || true' EXIT
@@ -46,7 +48,7 @@ jobs:
             sleep 1
           done
           node scripts/wayglass-visual-canon.mjs
-          WAYGLASS_PLAYWRIGHT_MODULE="$GITHUB_WORKSPACE/node_modules/playwright/index.mjs" node scripts/wayglass-material-browser.mjs
+          node scripts/wayglass-material-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

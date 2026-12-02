@@ -44,12 +44,22 @@ target sizes and obscured controls remain available for inspection. The material
 behaviour check exercises all six painted variations, persistence, real room
 navigation, Feather and a WebGL-unavailable fallback; none may submit provider work.
 Its receipt has a separate filename so it cannot replace the room capture receipt.
+Every declared font is explicitly loaded before capture, with timed polling that
+does not depend on a 3D compositor's animation frames. Failed captures include
+their stage and font states. The Linux WebKit run exposed readiness timeouts in
+the Nursery and Lift; those failures remain in the evidence archive.
+CI installs its browser harness outside the application dependency tree. Installing
+it with `npm install --no-save` at the root had changed 46 existing dependencies
+after `npm ci`, so that run did not preserve the locked application environment.
 
 The existing Living Cypher browser gate still tests the real timed animation,
 Watercolour pigment response, Codex and manuscript recovery. Its clock pause now
 allows a minute of protocol scheduling lead before the tested gesture; the exact
 animation intervals and assertions are unchanged. The one-second lead failed on
 a busy runner before it reached the browser. That failure is retained.
+Writing's intermediate is now observed at a controlled browser-clock frame too.
+The gate records the active scenario and uses bounded waits, so a missed animation
+phase cannot leave a whole CI job waiting without an attributable failure.
 
 Visual comparison uses the established composition and material references in
 [FAEberpunk Living Ship Experience V2](FAEBERPUNK_LIVING_SHIP_EXPERIENCE_V2.md),

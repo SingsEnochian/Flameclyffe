@@ -42,12 +42,19 @@ try {
         errors.push('Failed visual resource: '+resource.pathname+' ('+response.status()+')');
     });
     const url=new URL(origin);url.searchParams.set('room',route);
+    let captureStage='navigation';
     try {
     await page.goto(url.href,{waitUntil:'domcontentloaded'});
     await page.locator('html[data-wayglass-surface="wayglass:'+room+'"]').waitFor({timeout:20000});
-    // Bound asset readiness so a broken font loader produces a receipt instead
-    // of hanging the entire room matrix indefinitely.
-    await page.waitForFunction(()=>document.fonts.status==='loaded',null,{timeout:20000});
+    captureStage='material-fonts';
+    // Load every declared face explicitly, including those unused in this room.
+    // Asset readiness must not depend on a 3D compositor scheduling a new frame.
+    await page.waitForFunction(async()=>{
+      const faces=[...document.fonts];
+      await Promise.all(faces.map(face=>face.load()));
+      return faces.length>0&&faces.every(face=>face.status==='loaded');
+    },null,{polling:100,timeout:20000});
+    captureStage='layout';
     const ux=await page.evaluate(()=>{
       const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none';};
       const controls=[...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"]')].filter(visible);
@@ -80,6 +87,7 @@ try {
     if(ux.materialArchitecture!=='faeberpunk'||!ux.materialPanel)errors.push('Shared native material architecture is missing');
     for(const font of ux.fonts)if(font.status==='error')errors.push('Declared material font failed to load: '+font.family);
     const keyboard=[];
+    captureStage='keyboard';
     for(let i=0;i<8;i++){
       await page.keyboard.press('Tab');
       keyboard.push(await page.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return {tag:e.tagName,name:e.getAttribute('aria-label')||e.textContent?.trim().slice(0,100)||'',inViewport:r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth};}));
@@ -88,6 +96,7 @@ try {
     await page.evaluate(()=>document.activeElement?.blur());
     const surface=await page.locator('html').getAttribute('data-wayglass-surface');
     const name=device+'-'+room+'.png';
+    captureStage='screenshot';
     const png=await page.screenshot({path:output+'/'+name,animations:'disabled',caret:'hide'});
     const approved=baseline+'/'+name;
     const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -117,8 +126,11 @@ try {
     console.log(JSON.stringify({engine,device,room,status,errors}));
     } catch(error) {
       failed=true;
-      receipts.push({device,room,status:'capture-failed',errors:[...errors,String(error)]});
-      console.log(JSON.stringify({engine,device,room,status:'capture-failed',error:String(error)}));
+      const diagnostics=await page.evaluate(()=>({fontSet:document.fonts.status,
+        fonts:[...document.fonts].map(f=>({family:f.family,status:f.status})),
+        surface:document.documentElement.dataset.wayglassSurface})).catch(()=>null);
+      receipts.push({device,room,status:'capture-failed',captureStage,diagnostics,errors:[...errors,String(error)]});
+      console.log(JSON.stringify({engine,device,room,status:'capture-failed',captureStage,diagnostics,error:String(error)}));
       await page.screenshot({path:output+'/'+device+'-'+room+'-failure.png'}).catch(()=>{});
     } finally {await page.close();}
    }

@@ -31,7 +31,7 @@ await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0
 const origin='http://127.0.0.1:'+server.address().port;
 const receipt={schema:'wayglass.cypher-browser/v1',source_sha:process.env.GITHUB_SHA||null,
   live_model_inference:false,production_deployment:false,status:'running',scenarios:[],page_errors:[]};
-let browser;
+let browser,activePage;
 async function shipRoom(page,id){
  const ship=page.locator('.wg-ship-switch');
  await ship.click();
@@ -255,17 +255,20 @@ async function checkWriting(page,profile){
  await motionToggle.click();
  await page.locator('.wg-ship-switch').click();
  await page.waitForFunction(()=>document.documentElement.dataset.wgMotion==='on'&&document.querySelector('#wg-shell-nav')?.hidden===true);
+ await pauseAnimationClock(page);
  await page.locator('#wg-wtl-cypher').click();
+ await page.clock.runFor(120);
  const reading=page.locator('#wg-wtl-gloss');
  assert.equal(await reading.isVisible(),true);
  assert.equal(await reading.getAttribute('aria-live'),'off');
- await page.waitForFunction(()=>document.querySelector('#wg-wtl-gloss')?.getAttribute('data-cypher-state')==='reading');
+ assert.equal(await reading.getAttribute('data-cypher-state'),'reading','Writing must expose its real intermediate at the controlled frame');
  await page.locator('#wg-wtl-cypher-skip').click();
  assert.equal(await reading.getAttribute('data-cypher-state'),'english');
  assert.equal(await reading.locator('.wg-cypher-line').first().getAttribute('lang'),'en-GB');
  await source.fill(original+'\n');
  assert.equal(await reading.isVisible(),false,'Source changes invalidate stale translation');
  assert.equal(await source.inputValue(),original+'\n');
+ await page.clock.resume();
  receipt.scenarios.push({profile,room:'Writing Room',status:'passed',skip:true,source_invalidation:true,motion_explicitly_reenabled:true});
 }
 try{
@@ -274,6 +277,7 @@ try{
   const context=await browser.newContext(profile==='desktop'
    ?{viewport:{width:1440,height:960},reducedMotion:'no-preference'}
    :{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+  context.setDefaultTimeout(20000);
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(url.origin!==origin){await route.abort('blockedbyclient');return;}
@@ -298,19 +302,26 @@ try{
    await route.continue();
   });
   const page=await context.newPage();
+  activePage=page;
   // Install before application timers; the Codex check pauses it later.
   await page.clock.install();
   page.on('pageerror',error=>receipt.page_errors.push(String(error.stack||error)));
   await page.goto(origin,{waitUntil:'networkidle'});
-  await checkWatercolour(page,profile);
-  await checkWatercolourChat(page,profile);
-  await checkCodex(page,profile);
-  await checkWriting(page,profile);
+  for(const check of [checkWatercolour,checkWatercolourChat,checkCodex,checkWriting]){
+   receipt.active_step={profile,check:check.name};
+   console.log(JSON.stringify({status:'checking',...receipt.active_step}));
+   await check(page,profile);
+   console.log(JSON.stringify({status:'passed',...receipt.active_step}));
+  }
   await context.close();
+  activePage=null;
  }
  assert.deepEqual(receipt.page_errors,[],'No unhandled browser errors');
  receipt.status='passed';
-}catch(error){receipt.status='failed';receipt.failure=String(error.stack||error);process.exitCode=1;}
+}catch(error){
+ receipt.status='failed';receipt.failure=String(error.stack||error);process.exitCode=1;
+ await activePage?.screenshot({path:resolve(output,'failure.png'),fullPage:true,timeout:5000}).catch(()=>{});
+}
 finally{
  await writeFile(resolve(output,'receipt.json'),JSON.stringify(receipt,null,2));
  await browser?.close();
