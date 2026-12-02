@@ -71,3 +71,7 @@ there. Do not continue an older dated branch as a separate current version.
 `main` remains the release branch until reviewed promotion. Preserve source
 branches, private runtime state and unresolved imports. Never force-push or
 replace current files with older whole-file copies to resolve a conflict.
+
+## One Ship Return Protocol — 2 December 2026
+
+Every Wayglass development session, including automated and descendant-agent work, begins and ends with PR reconciliation. Before editing, fetch canonical remote HEAD, enumerate open PRs (all pages), inspect relevant exact-head CI, identify overlapping work and reuse the existing integration train #661 and portfolio #583. Record source heads, dependencies and adoption status. Do not open redundant PRs. During work, reconcile concurrent changes without overwriting newer code or private state. Before Return, inspect all PRs again, reconcile authorised compatible changes, run relevant exact-head tests, and record integration SHAs, failures, blockers and next owner. Close superseded PRs only after verified adoption or explicit disposition; preserve source history. Never merge failing or unresolved changes merely to reduce the PR count. Target wayglass/current, not main. Propagate this protocol to all child agents. A session with no repository access must report that limitation, not claim reconciliation.
