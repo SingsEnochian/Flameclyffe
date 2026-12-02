@@ -12,6 +12,17 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
   if(!Number.isFinite(mutationRate)||mutationRate<0||mutationRate>1) throw Error('Invalid mutation rate');
   if(!Number.isSafeInteger(renewalAge)||renewalAge<3||renewalAge>10000) throw Error('Invalid renewal age');
   const tissue=createCellTissue({maxCells});
+  const exchanges=[];
+  // Attributed observations reach each cell through the existing tissue owner.
+  function exchange(inputs) {
+    const before=tissue.snapshot();
+    if(before.paused)throw Error('Feather: tissue paused');
+    if(!Array.isArray(inputs)||new Set(inputs.map(x=>x.id)).size!==inputs.length||inputs.some(x=>
+      !before.cells.some(c=>c.id===x.id)||!Number.isFinite(x.value)||x.value<0||x.value>1||
+      !Number.isFinite(x.neural)||Math.abs(x.neural)>1||!Number.isSafeInteger(x.cycle)||x.cycle<1))throw Error('Invalid cell exchange');
+    for(const input of inputs){tissue.measure(input.id,input);exchanges.push(structuredClone(input));}
+    return structuredClone(inputs);
+  }
   const positions=new Map(),adaptation=new Map(),traits=new Map(),mutations=[],utterances=[],lexicons=new Map(),birthTicks=new Map(),retirements=[],wyrdruneExpressions=[],constructions=[],programs=[],projectDecisions=[],programLineages=[],programLibrary=new Map(),harmonicDialogues=[];
   // An open combinatorial grammar, not a library of finished phrases.
   const vocabulary={
@@ -95,7 +106,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       }
     }
     tissue.tick();
-    if(generation%5===0&&programs.length<128){
+    if(generation%5===0){
       const authors=tissue.snapshot().cells;
       if(authors.length){
         const author=authors[generation%authors.length],genes=traits.get(author.id);
@@ -114,7 +125,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       }
     }
     // Neighbour listening: a bounded call and harmonic reply, with a reproducible score.
-    if(generation%4===0&&harmonicDialogues.length<128){
+    if(generation%4===0){
       const singers=tissue.snapshot().cells.filter(cell=>neighbours(cell.id).length>0);
       if(singers.length){
         const singer=singers[generation%singers.length],listenerId=neighbours(singer.id)[0];
@@ -132,7 +143,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
     }
     // Project Genesis: competing executable candidates, neighbour reviews and
     // deterministic selection. Scores describe algorithmic choices, not sentience.
-    if(generation%15===0&&projectDecisions.length<32){
+    if(generation%15===0){
       const candidates=tissue.snapshot().cells.filter(cell=>neighbours(cell.id).length>0).slice(0,8);
       const proposals=candidates.map(cell=>{
         const genes=traits.get(cell.id),source=authorCellProgram(cell,genes,generation);
@@ -176,7 +187,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
     }
     // Sandbox construction: cell-authored, bounded symbolic structures only.
     // No host filesystem, network, code execution or runtime modification.
-    if(generation%6===0&&constructions.length<128){
+    if(generation%6===0){
       const builders=tissue.snapshot().cells.filter(cell=>neighbours(cell.id).length>0);
       if(builders.length){
         const builder=builders[generation%builders.length],nearby=neighbours(builder.id);
@@ -256,7 +267,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
   }
   function snapshot(){
     const core=tissue.snapshot();
-    return {...core,generation,positions:Object.fromEntries(positions),
+    return {...core,generation,exchanges:structuredClone(exchanges),positions:Object.fromEntries(positions),
       adaptation:Object.fromEntries(adaptation),traits:Object.fromEntries(traits),mutations:mutations.map(m=>({...m})),
       retirements:retirements.map(r=>({...r,traits:{...r.traits},lastPhrases:[...r.lastPhrases]})),utterances:utterances.map(u=>({...u})),lexicons:Object.fromEntries([...lexicons].map(([id,phrases])=>[id,[...phrases]])),
       neighbourhoods:Object.fromEntries([...positions.keys()].map(id=>[id,neighbours(id)])),
@@ -268,5 +279,5 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       programs:programs.map(p=>({...p,result:{...p.result,output:p.result.output.map(x=>({...x}))},provenance:{...p.provenance}})),
       constructions:constructions.map(p=>({...p,builders:[...p.builders],specification:{...p.specification,effects:[...p.specification.effects]},provenance:{...p.provenance}}))};
   }
-  return Object.freeze({plant,step,neighbours,transform,snapshot,feather:tissue.feather,resume:tissue.resume});
+  return Object.freeze({plant,step,exchange,neighbours,transform,snapshot,feather:tissue.feather,resume:tissue.resume});
 }

@@ -46,6 +46,11 @@ class LivingScaffoldTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     m.quantum_bits({"counts": counts})
 
+    def test_ordered_measurements_are_not_shuffled(self):
+        self.assertEqual(m.quantum_bits({"counts": {"01": 1, "10": 1}, "orderedShots": ["10", "01"]}), [1, 0, 0, 1])
+        with self.assertRaises(ValueError):
+            m.quantum_bits({"counts": {"01": 1, "10": 1}, "orderedShots": ["01", "01"]})
+
     def test_paired_trials(self):
         result = m.experiment([0, 1], seeds=3, steps=20)
         self.assertEqual(len(result["paired_trials"]), 3)

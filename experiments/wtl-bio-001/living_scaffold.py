@@ -50,9 +50,22 @@ def quantum_bits(payload: dict) -> list[int]:
             raise ValueError("Maximum 100,000 shots")
     if not samples:
         raise ValueError("No measured shots")
-    rng = random.Random(int(payload.get("seed", 42)))
-    rng.shuffle(samples)
-    # Flatten chronologically sampled shots into stimulation bits.
+    if "orderedShots" in payload:
+        ordered = payload["orderedShots"]
+        if not isinstance(ordered, list) or len(ordered) != len(samples):
+            raise ValueError("Ordered observation total differs from counts")
+        tally = {}
+        for shot in ordered:
+            if not isinstance(shot, str) or len(shot) != width or any(ch not in "01" for ch in shot):
+                raise ValueError("Invalid ordered observation")
+            tally[shot] = tally.get(shot, 0) + 1
+        if any(tally.get(k, 0) != v for k, v in counts.items()) or any(k not in counts for k in tally):
+            raise ValueError("Ordered observations differ from counts")
+        samples = ordered
+    else:
+        rng = random.Random(int(payload.get("seed", 42)))
+        rng.shuffle(samples)
+    # Count-only input has synthetic order. Never call it measured chronology.
     return [int(ch) for shot in samples for ch in shot]
 
 

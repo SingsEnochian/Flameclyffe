@@ -191,6 +191,30 @@
         "continuous-addressed-sound-regions-and-declared-affinity"
       ],
       "note": "Preserves canonical First Contact/Astra routes. PR570 is superseded by the canonical-based integration review because its branch requires linear history; source branches are preserved. No deployed host SHA, installed Windows build or live participant invocation established."
+    },
+    {
+      "branch": "research/wtl-bio-001",
+      "target": "wayglass/current",
+      "source_prs": [
+        692
+      ],
+      "source_base": "8ec20f80bde44f1db93465c9ca67bb0527750832",
+      "status": "hardware-local-runtime-and-cold-return-verified",
+      "scope": [
+        "eightfold-loom-native-mobius-return",
+        "per-cell-measurement-and-circuit-reciprocity",
+        "living-observer-receipts",
+        "ibm-sampler-transport-and-ambiguous-submission-recovery"
+      ],
+      "note": "Eight Loom organs remain distinct from canonical execution phases; Withness coordinates. Existing Windows Qiskit account store was empty; no credentials created. Hardware used the owner-signed-in IBM session. Full original private evidence and cold Return preserved. No production deployment claimed; GitHub PR #692 records canonical merge status.",
+      "hardware": {
+        "job_id": "dc7rl25pv6mc73bt0ic0",
+        "backend": "ibm_kingston",
+        "shots": 128,
+        "transport": "existing-owner-session-ibm-composer-executor",
+        "ordered_observations_preserved": true,
+        "unitary_equivalence_verified": true
+      }
     }
   ]
 }

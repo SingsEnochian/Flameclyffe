@@ -1,0 +1,33 @@
+name: Eightfold Loom
+on:
+  pull_request:
+    paths:
+      - 'apps/wayglass/src/**'
+      - 'apps/wayglass/test/wtl-cell-*.test.js'
+      - 'experiments/wtl-bio-001/**'
+      - 'lib/wayglass-*'
+      - 'lib/wyrdrune/canonical.cjs'
+      - '.github/workflows/eightfold-loom.yml'
+  push:
+    branches: ['wayglass/current', 'research/wtl-bio-001']
+permissions:
+  contents: read
+jobs:
+  local-roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r experiments/wtl-bio-001/requirements.txt
+      - run: npm run wayglass:test:loom
+      - run: python -m unittest discover -s experiments/wtl-bio-001 -p 'test_*.py'
+      - name: Local control and independent process recovery (no provider account)
+        run: |
+          node experiments/wtl-bio-001/run-loom.mjs local-control "$RUNNER_TEMP/loom.json" 128 --local
+          node experiments/wtl-bio-001/run-loom.mjs local-control "$RUNNER_TEMP/loom.json" 128 --local
