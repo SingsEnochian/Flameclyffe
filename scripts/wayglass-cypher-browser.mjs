@@ -277,7 +277,10 @@ try{
   const context=await browser.newContext(profile==='desktop'
    ?{viewport:{width:1440,height:960},reducedMotion:'no-preference'}
    :{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
-  context.setDefaultTimeout(20000);
+  // Software-rendered Linux CI needs more than the initial diagnostic 20s
+  // allowance for some drawer clicks after reload. Keep actions bounded while
+  // preserving every rendering, source, motion and persistence assertion.
+  context.setDefaultTimeout(60000);
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(url.origin!==origin){await route.abort('blockedbyclient');return;}
