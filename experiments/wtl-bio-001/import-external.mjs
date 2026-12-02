@@ -6,7 +6,9 @@ import {digest,makeCheckpoint,recoverCheckpoint,persistCheckpoint,lockCheckpoint
 
 export async function importExternal({filename,archive,record}) {
  const archiveSha256=createHash('sha256').update(await readFile(archive)).digest('hex');
- const {width,qasm,jobId,backend,counts,orderedShots}=record;
+ const {jobId,backend,counts,orderedShots}=record;
+ const width=record.width??record.qubits,qasm=record.qasm??record.transpiledQasm;
+ if(!Number.isSafeInteger(width)||typeof qasm!=='string')throw Error('Missing circuit or register width');
  if(record.archiveSha256!==archiveSha256||!Array.isArray(orderedShots)||!orderedShots.length)throw Error('Original archive or ordered evidence mismatch');
  const unlock=await lockCheckpoint(filename);
  try {
@@ -17,7 +19,7 @@ export async function importExternal({filename,archive,record}) {
   if(saved){const recovered=recoverCheckpoint(saved);if(saved.stage==='completed')return {status:'already-completed',checkpoint:saved,recovery:recovered.recovery};}
   const loom=saved?recoverCheckpoint(saved).loom:createEightfoldLoom({width});
   const p=saved?loom.prepare():loom.prepareExternal({qasm,archiveSha256,jobId});
-  const measurement={cycle:p.cycle,jobId,backend,source:'imported',counts,orderedShots,transport:{archiveSha256,evidenceDigest}};
+  const measurement={cycle:p.cycle,jobId,backend,source:'imported',counts,orderedShots,transport:{archiveSha256,evidenceDigest,verification:'archive-digest-and-record-consistency; independent decoding required',originalCircuitKind:record.transpiledQasm?'transpiled':'declared'}};
   const runtime={stage:'measured',backend,shots:orderedShots.length,local:false,jobId,measurement,evidenceDigest,submissionTransport:'external-replay',observer:[]};
   await persistCheckpoint(filename,makeCheckpoint({loom,...runtime}));
   // Native Return stages the candidate; only the complete receipt is persisted.
