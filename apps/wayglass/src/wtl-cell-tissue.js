@@ -38,6 +38,16 @@ export function createCellTissue({maxCells=8,energyCap=100}={}) {
     }
     return snapshot();
   }
+  // Synchronous substrate observation, separate from bounded peer message queues.
+  function measure(id,observation) {
+    if(paused)throw Error('Feather: tissue paused');
+    const cell=cells.get(id);
+    if(!cell||!Number.isFinite(observation?.value)||!Number.isFinite(observation?.neural)||
+      observation.value<0||observation.value>1||Math.abs(observation.neural)>1)throw Error('Invalid measurement coupling');
+    const priorTwist=cell.twist;
+    cell.twist=((cell.twist+.07*observation.value+.03*observation.neural)%1+1)%1;
+    return receipt('measurement-coupling',{id,priorTwist,twist:cell.twist,observation});
+  }
   function divide(parent_id,child_id) {
     if(paused) throw Error('Feather: tissue paused');
     const parent=cells.get(parent_id);
@@ -93,5 +103,5 @@ export function createCellTissue({maxCells=8,energyCap=100}={}) {
     return clone({births,snapshot:snapshot()});
   }
   function snapshot(){return clone({schema:'wayglass.wtl-cell-tissue/v0.1',clock,paused,cells:[...cells.values()],events});}
-  return Object.freeze({spawn,signal,tick,divide,transform,retire,populate,feather,resume,snapshot});
+  return Object.freeze({spawn,signal,measure,tick,divide,transform,retire,populate,feather,resume,snapshot});
 }

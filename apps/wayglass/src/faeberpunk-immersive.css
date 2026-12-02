@@ -220,11 +220,16 @@ html[data-wayglass-surface="wayglass:living-watercolor"] #app{
   border-radius:30px 14px 14px 32px;
   transform:perspective(1700px) rotateY(1.1deg);
   transform-origin:right center;
+  /* Keep controls on their panel's paint plane. Inherited preserve-3d makes
+     Chromium hit the panel instead of its buttons after scrolling. The panel's
+     own perspective, mineral faces and spatial book geometry remain intact. */
+  transform-style:flat;
 }
 .wg-codex .wg-codex-reading{
   border-radius:14px 32px 32px 14px;
   transform:perspective(1700px) rotateY(-1.1deg);
   transform-origin:left center;
+  transform-style:flat;
 }
 .wg-codex .wg-codex-worktable{gap:15px;position:relative}
 .wg-codex .wg-codex-worktable::after{

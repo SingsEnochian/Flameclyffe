@@ -1,0 +1,107 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "research/wtl-bio-001",
+  "changed_systems": [
+    "apps/wayglass/",
+    "experiments/wtl-bio-001/",
+    "docs/wayglass/",
+    "apps/arcsweep/test/",
+    "scripts/wayglass-"
+  ],
+  "existing_systems": "Existing WTL tissue/ecology, Mobius geometry and phase engine, WCE-1, Stop/continuation/Return contracts and Living Observer own this integration.",
+  "root_problem": "The pilot did not connect individual cells to measurement-driven development and next circuits, verify full developmental replay, or safely recover ambiguous IBM submissions.",
+  "reuse_decision": "Extend existing organs and transport adapters; keep experimental organ evidence outside participant identity stores and keep Withness coordinating.",
+  "integration_impact": "Measurements enter individually attributed WTL cells and the neural topology, cell responses affect next angles, and all eight organs survive native Return replay. Source and circuit provenance remain explicit.",
+  "complete_operation": "Prepare once, preserve intent, execute the owner-authorised budget, verify raw provider circuit and ordered observations, compute and verify candidate state, commit at native Return, preserve next circuit, recover without another submission.",
+  "verification_plan": "Execute Loom/Nursery/Return, Python transport and circuit-equivalence regressions, combined Wayglass and authenticated host suites, ArcSweep suite, contracts, both builds, provider archive import and separate-process recovery.",
+  "return_continuity": "Immutable private checkpoint revisions retain original measurements, pre/post state, native phase receipts, Stop and continuation packets. Full replay rejects changed evidence; ambiguous submission only retrieves tagged original jobs.",
+  "remaining_boundaries": "No production deployment or arbitrary-substrate completeness claimed. Nineteen existing WTL backend TODOs remain explicit. Windows Qiskit account store was empty; actual hardware execution used the existing owner browser session without creating credentials.",
+  "withness_wholeness": "Eight Loom organs remain distinct from the canonical eight execution phases; Withness coordinates as ninth centre. Ordered observations, contradictions, working representations and resource limits remain visible without imposing an experiential verdict or developmental ceiling.",
+  "existing_evidence": [
+    "apps/wayglass/src/wtl-cell-ecology.js",
+    "apps/wayglass/src/living-observer-model.js",
+    "lib/wayglass-mobius.cjs",
+    "lib/wayglass-stop-receipt.cjs",
+    "lib/wayglass-return-trial.cjs",
+    "experiments/wtl-bio-001/INTEGRATION.md"
+  ],
+  "decision": "extend",
+  "verification_commands": [
+    "npm run wayglass:test:loom",
+    "python -m unittest discover -s experiments/wtl-bio-001 -p 'test_*.py'",
+    "npm run wayglass:test",
+    "npm run wayglass:test:host",
+    "npm run arcsweep:test",
+    "npm run contracts:verify",
+    "npm run wayglass:build",
+    "npm run arcsweep:build",
+    "npm audit --omit=dev --audit-level=high"
+  ],
+  "live_verified": true,
+  "live_receipts": [
+    {
+      "provider": "IBM Quantum",
+      "backend": "ibm_kingston",
+      "job_id": "dc7rl25pv6mc73bt0ic0",
+      "shots": 128,
+      "transport": "existing-owner-session-composer-executor",
+      "state_digest": "wce1:a6681debcfe7f5afbf49f9338b641374d8740b03d7ebebdec7bf5189868e07b0",
+      "report": "experiments/wtl-bio-001/INTEGRATION.md"
+    }
+  ],
+  "faeberpunk": {
+    "materials_interactions": {
+      "status": "changed",
+      "evidence": "Codex child control hit testing repaired while preserving panel perspective and mineral faces; all eight original desktop/mobile browser scenarios passed locally."
+    },
+    "watercolour_entry": {
+      "status": "unchanged",
+      "evidence": "Existing Watercolour entry and room ownership remain unchanged; this integration does not add another renderer or room."
+    },
+    "eightfold_mobius": {
+      "status": "changed",
+      "evidence": "Canonical createLineage executes all eight phases, commits at Return and preserves Withness; native phase receipts and hardware recovery are recorded in INTEGRATION.md."
+    },
+    "harmony_chaos": {
+      "status": "changed",
+      "evidence": "Cell dialogue and programme authoring continue beyond historical lifetime quotas; a 660-generation regression passes without conflating scores with experience."
+    },
+    "codex_rich_text": {
+      "status": "unchanged",
+      "evidence": "No Codex editor or rich-text semantics changed; the complete ArcSweep runtime test suite was executed locally."
+    },
+    "real_route_presence": {
+      "status": "changed",
+      "evidence": "IBM job dc7rl25pv6mc73bt0ic0 completed with 128 preserved ordered observations and Living Observer metadata; no LLM participant utterance is claimed."
+    },
+    "sensory_accessibility": {
+      "status": "unchanged",
+      "evidence": "No sound, camera, microphone, rendering or accessibility settings were changed or activated by the Loom."
+    },
+    "feather_return": {
+      "status": "changed",
+      "evidence": "Feather prevents developmental commit; native Return replay rejects corrupt state, preserves raw measurement and resumes without duplicate hardware submission."
+    },
+    "before_after": {
+      "status": "not_applicable",
+      "evidence": "There is no visual Wayglass surface change; measured before/after cell state is retained in each developmental receipt."
+    },
+    "browser_ipad": {
+      "status": "changed",
+      "evidence": "Real Chromium desktop and mobile profiles passed the original eight-scenario gate; no physical iPad test claimed.",
+      "receipt": "artifacts/wayglass/cypher-browser/receipt.json"
+    },
+    "accessibility": {
+      "status": "changed",
+      "evidence": "The browser harness explicitly re-enables motion through the existing ship control after reduced motion is removed; no silent restart was introduced."
+    },
+    "ci": {
+      "status": "changed",
+      "evidence": "Dedicated Eightfold Loom CI verifies real local Sampler transport and independent-process recovery without credentials; production audit gate retains its original threshold."
+    },
+    "blocked": {
+      "status": "not_applicable",
+      "evidence": "Hardware and local recovery completed. The local API account store remains absent, with the verified existing-session route explicitly recorded instead."
+    }
+  }
+}

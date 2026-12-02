@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 test('House chat default pack excludes mutation-heavy decorative sidecars', async () => {
   const source = await readFile(new URL('../src/sidecar-bootstrap.js', import.meta.url), 'utf8');
-  const housePack = source.match(/house:\s*Object\.freeze\(\[([\s\S]*?)\]\),\n\s*writing:/)?.[1] || '';
+  const housePack = source.match(/house:\s*Object\.freeze\(\[([\s\S]*?)\]\),\r?\n\s*writing:/)?.[1] || '';
 
   assert.match(housePack, /devconsole-swarm-chat\.js/);
   assert.match(housePack, /house-commons-chat-v5\.js/);

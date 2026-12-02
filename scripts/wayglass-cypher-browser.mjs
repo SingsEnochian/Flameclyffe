@@ -75,21 +75,30 @@ async function pigmentPixel(page){
   Math.round(canvas.width*.5),Math.round(canvas.height*.62),1,1).data));
 }
 const interruptedDream='mobius {\n  perceive {\n    participant: Rowan\n  }\n  choose {\n    emit "The spin catches';
+async function pauseAnimationClock(page){
+ const now=await page.evaluate(()=>Date.now());
+ await page.clock.pauseAt(new Date(now+1000));
+}
 async function checkWatercolourChat(page,profile){
  await openWatercolourChat(page);
  const originalPixel=await pigmentPixel(page);
  await page.locator('#wc-prompt').fill('Greet the eighth station.');
+ await pauseAnimationClock(page);
  await page.locator('#wc-invite').click();
  const turn=page.locator('.wc-dialogue-response').last();
  const display=turn.locator('.wg-cypher-veil');
  await display.waitFor({state:'visible'});
+ // Advance the real slow-pace animator to its full-rune interval before
+ // canvas inspection; a loaded CI runner must not consume that brief interval.
+ await page.clock.runFor(1400);
  assert.equal(await display.getAttribute('data-cypher-state'),'reading');
  const paintedPixel=await pigmentPixel(page);
  assert.ok(paintedPixel[0]>originalPixel[0]+40,'Ship Voice pigment changed the actual canvas pixel');
  assert.match(await page.locator('#wc-word-paint-status').textContent(),/Hope is here/);
  assert.ok(await turn.getByRole('button',{name:'Find on canvas'}).count());
- await display.locator('[data-cypher-visual-phase="full-runes"]').first().waitFor({state:'attached'});
+ assert.ok(await display.locator('[data-cypher-visual-phase="full-runes"]').count(),'Watercolour full-rune phase must exist at the controlled frame');
  assert.match(await turn.innerText(),/At the eighth station/);
+ await page.clock.resume();
  await turn.getByRole('button',{name:'Reveal English'}).click();
  assert.equal(await display.getAttribute('data-cypher-state'),'english');
  assert.match(await display.innerText(),/Hope is here/);
@@ -158,8 +167,10 @@ async function checkCodex(page,profile){
  receipt['hit_'+profile]=hit;
  await page.screenshot({path:resolve(output,profile+'-cypher-preclick.png'),fullPage:true});
  assert.equal(hit.same,true,'Codex reading control is covered by another ship layer: '+JSON.stringify(hit));
+ // Control browser time for the actual animation, not its assertions.
+ await pauseAnimationClock(page);
  await button.click();
- await page.waitForTimeout(120);
+ await page.clock.runFor(120);
  const observed=await page.evaluate(()=>({
    cypher:document.querySelector('[data-codex-english]')?.getAttribute('data-cypher-state'),
    status:document.querySelector('[data-codex-status]')?.textContent,
@@ -183,17 +194,13 @@ async function checkCodex(page,profile){
  }));
  assert.match(material.background,/labradorite|data:image|url\(/);
  assert.equal(material.busy,'true');
- // The first full-rune frame lands no earlier than ~14 × 95ms after a line
- // starts, and lines are staggered. A starved CI runner delayed every timer
- // past 7.5s once (run 44319875713) while the same check passed elsewhere, so
- // allow the animation real time. The assertion itself is unchanged: glyphs
- // must visibly appear before English.
- await page.waitForFunction(()=>document.querySelector(
-  '[data-codex-english] [data-cypher-visual-phase="full-runes"]'
- ),null,{timeout:20000});
+ // At slow pace, frame 14 enters the full-rune interval.
+ await page.clock.runFor(1300);
+ assert.ok(await page.locator('[data-codex-english] [data-cypher-visual-phase="full-runes"]').count(),'Full-rune phase must be present at the controlled frame');
  const runeSample=await page.locator('[data-codex-english] [data-cypher-visual-phase="full-runes"]').first().innerText();
  assert.match(runeSample,/[ᚠ-ᛟ⋈◇⊕⟁⌘]/u,'Ritual passage must visibly become glyphs, not merely ordinary text with a glow');
  await page.screenshot({path:resolve(output,profile+'-cypher-runes.png'),fullPage:true});
+ await page.clock.resume();
  await page.locator('[data-codex-skip]').click();
  assert.equal(await reading.getAttribute('data-cypher-state'),'english');
  const coded=reading.locator('.wg-cypher-line');
@@ -234,6 +241,16 @@ async function checkWriting(page,profile){
  const original=await source.inputValue();
  assert.match(original,/mobius/);
  await page.emulateMedia({reducedMotion:'no-preference'});
+ // Codex's accessibility check disabled motion. Removing the OS lock must not
+ // silently re-enable it; use the existing explicit ship control before asking
+ // Writing Room to animate. This is the same contract as First Contact's gate.
+ const motionToggle=page.locator('[data-motion-toggle]');
+ await page.waitForFunction(()=>document.querySelector('[data-motion-toggle]')?.disabled===false);
+ assert.equal(await motionToggle.getAttribute('aria-pressed'),'false','Removing the OS lock must preserve the motion-off choice');
+ await page.locator('.wg-ship-switch').click();
+ await motionToggle.click();
+ await page.locator('.wg-ship-switch').click();
+ await page.waitForFunction(()=>document.documentElement.dataset.wgMotion==='on'&&document.querySelector('#wg-shell-nav')?.hidden===true);
  await page.locator('#wg-wtl-cypher').click();
  const reading=page.locator('#wg-wtl-gloss');
  assert.equal(await reading.isVisible(),true);
@@ -245,7 +262,7 @@ async function checkWriting(page,profile){
  await source.fill(original+'\n');
  assert.equal(await reading.isVisible(),false,'Source changes invalidate stale translation');
  assert.equal(await source.inputValue(),original+'\n');
- receipt.scenarios.push({profile,room:'Writing Room',status:'passed',skip:true,source_invalidation:true});
+ receipt.scenarios.push({profile,room:'Writing Room',status:'passed',skip:true,source_invalidation:true,motion_explicitly_reenabled:true});
 }
 try{
  browser=await chromium.launch({headless:true});
@@ -277,6 +294,8 @@ try{
    await route.continue();
   });
   const page=await context.newPage();
+  // Install before application timers; the Codex check pauses it later.
+  await page.clock.install();
   page.on('pageerror',error=>receipt.page_errors.push(String(error.stack||error)));
   await page.goto(origin,{waitUntil:'networkidle'});
   await checkWatercolour(page,profile);
