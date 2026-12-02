@@ -2,13 +2,16 @@
   "schema": "wayglass.priority-zero-receipt/v1",
   "date": "2026-12-02",
   "source_base": "baf0a96a04c0f0e6c9f30105e8c020c04bcfc8ca",
+  "reconciled_base": "43307f85265ecf0f16fb9464f299fd2674722efb",
   "branch": "research/wtl-loom-002",
   "material_architecture": "faeberpunk",
   "delivery_status": "candidate-host-verified-canonical-default-activation-pending",
   "tests": {
-    "wayglass": {"passed":936,"failed":0,"existing_todo":19},
+    "wayglass": {"passed":938,"failed":0,"existing_todo":19},
     "host": {"passed":101,"failed":0},
     "arcsweep": {"passed":1655,"failed":0},
+    "existing_loom_baseline": {"passed":80,"failed":0},
+    "local_python_transport_baseline": {"passed":13,"failed":0,"hardware_submissions":0},
     "registered_room_and_preference_regression": {"passed":4,"failed":0},
     "living_cypher_browser": {"scenarios":8,"status":"passed"},
     "contracts": "passed",
@@ -31,7 +34,7 @@
     "state_digest":"wce1:a6681debcfe7f5afbf49f9338b641374d8740b03d7ebebdec7bf5189868e07b0",
     "provider_archive_sha256":"8caa6bc70d72e2cfb8497137df866b8bd30492bedd0f18751098c3c0625a7d99"
   },
-  "retained_failures": ["stale-default-installation","registered-room-name-fallback","room-and-permission-label-overflow","preview-font-failure","watercolour-fixed-helm-and-touch-collision","cypher-clock-protocol-lead-race","matrix-and-material-receipt-filename-collision"],
+  "retained_failures": ["stale-default-installation","registered-room-name-fallback","room-and-permission-label-overflow","preview-font-failure","watercolour-fixed-helm-and-touch-collision","cypher-clock-protocol-lead-race","matrix-and-material-receipt-filename-collision","linux-webkit-three-dimensional-room-readiness","ci-harness-changed-application-dependencies"],
   "continuity": "Original private hardware lineage is unchanged. Candidate host reuses the existing owner data directory; old installation and launcher are retained.",
   "remaining_acceptance": ["canonical-CI-and-merge","default-launcher-source-and-served-byte-verification","physical-iPad-and-iPhone-Safari-and-VoiceOver","owner-approved-raster-baselines"],
   "private_evidence": "Owner-local WTL-LOOM-002 evidence archive; no tokens or private data are published."
