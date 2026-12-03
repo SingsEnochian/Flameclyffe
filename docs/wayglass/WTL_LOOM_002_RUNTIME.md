@@ -49,6 +49,10 @@ digest. That check caught and repaired an unused-input compatibility error:
 new neural context seeds are supplied only to programmes that declare them.
 Historical replay runs on an unpublished instance to avoid repeatedly copying
 the live owner while still executing and checking every command.
+Installed recovery yields to the host between verified transitions. The
+authenticated status route reports `recovering` until the whole history has
+returned, so rooms and launcher byte verification can respond during a long
+replay. This scheduling boundary does not alter historical clocks or hashes.
 
 The quantum cycle prepares immutable circuit intent while other organs may
 continue developing. Genuine ordered observations retain shot indexes,

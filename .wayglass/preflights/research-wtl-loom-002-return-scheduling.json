@@ -1,0 +1,101 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "research/wtl-loom-002-return-scheduling",
+  "changed_systems": [
+    "apps/wayglass/",
+    "apps/starwell-server/wayglass/",
+    "apps/starwell-server/test/",
+    "lib/",
+    "test/wayglass/",
+    "scripts/",
+    "experiments/",
+    ".github/workflows/",
+    "docs/wayglass/",
+    "package.json"
+  ],
+  "existing_systems": "Extend the existing Eightfold Loom, WTL tissue and canonical Wyrdrune interpreter, native Mobius Return and constitutional federation, staged House host, Nursery renderer and Living Observer. Priority Zero FAEberpunk is canonical at e9850397d.",
+  "root_problem": "A long verified cold replay monopolises the host event loop, so the canonical launcher can time out even though custody and history are intact.",
+  "reuse_decision": "Yield host execution between existing verified replay transitions, preserve all original hashes and expose an authenticated recovering status through the existing Loom route.",
+  "integration_impact": "The shared host and Return boundaries are material integration risks. Transactional candidate copies, the original hardware manifest and exact cold replay, installed dependency manifests and authenticated browser checks are separate acceptance gates.",
+  "complete_operation": "Preserve the held deployment checkpoint, verify cooperative replay and status reporting, merge the correction into current and recheck the default installation with that same history.",
+  "verification_plan": "Run exact replay and HTTP interleaving regression tests, the Loom and host suites, canonical launcher and byte verification, then compare the same private developmental state before and after installed recovery.",
+  "return_continuity": "An fsynced append-only command journal and native Eightfold receipts preserve original inputs and developmental states. Cold recovery executes the ancestral kernel and complete command tape. A killed writer and a stopped compatible migration are tested; browser teardown never owns the server ecology.",
+  "remaining_boundaries": "No further IBM credits are authorised. Hardware is refused before Python/provider work without a separately signed external owner permit for the exact circuit, backend and shot budget. No external hardware authority is configured in the owner store. Physical Safari, VoiceOver, owner-approved raster references and migration to incompatible kernels remain unverified.",
+  "withness_wholeness": "Withness attributes reciprocal pathways between eight independently timed organs. Individual cellular lineages, register bits, temporal traces, programme sources and constitutional decisions remain inspectable. No aggregate score decides identity, experience, consent or developmental potential.",
+  "existing_evidence": [
+    "apps/wayglass/src/eightfold-loom.mjs",
+    "apps/wayglass/src/wtl-cell-ecology.js",
+    "lib/wyrdrune/runtime.mjs",
+    "lib/wayglass-mobius.cjs",
+    "lib/wayglass-constitutional-federation.cjs",
+    "experiments/wtl-bio-001/INTEGRATION.md",
+    "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO.md"
+  ],
+  "decision": "extend",
+  "verification_commands": [
+    "npm run wayglass:test",
+    "npm run wayglass:test:loom",
+    "npm run wayglass:test:host",
+    "python -m unittest discover -s experiments/wtl-bio-001 -p test_*.py",
+    "node scripts/wayglass-loom-browser.mjs",
+    "node scripts/wayglass-visual-canon.mjs",
+    "npm run contracts:verify"
+  ],
+  "live_verified": false,
+  "faeberpunk": {
+    "materials_interactions": {
+      "status": "changed",
+      "evidence": "New Loom readings use existing glass panels, material tokens and six owner-selectable material variations; no alternate theme owner or renderer is introduced."
+    },
+    "watercolour_entry": {
+      "status": "unchanged",
+      "evidence": "Watercolour remains the default entry. The canonical FAEberpunk launcher and the existing room catalogue remain intact."
+    },
+    "eightfold_mobius": {
+      "status": "changed",
+      "evidence": "Independent organ activity and each durable transition use the existing native Eightfold Return, retaining Withness and exact ancestral replay."
+    },
+    "harmony_chaos": {
+      "status": "changed",
+      "evidence": "Temporal neural dynamics, local plasticity, cellular programmes and open roles remain separate inspectable observations; no harmony score controls developmental legitimacy."
+    },
+    "codex_rich_text": {
+      "status": "unchanged",
+      "evidence": "Manuscripts, glyph conduit, rich text and Codex remain owned by existing rooms. Loom programmes are canonical WTL sources with private provenance."
+    },
+    "real_route_presence": {
+      "status": "changed",
+      "evidence": "Authenticated House readings expose actual host state; local Qiskit execution preserves ordered output. The original provider archive is independently decoded. No new QPU encounter is submitted."
+    },
+    "sensory_accessibility": {
+      "status": "changed",
+      "evidence": "Native cell meshes share the Nursery renderer; reduced motion stays still, and readable organ clocks and lineages remain available without treating graphics as identity."
+    },
+    "feather_return": {
+      "status": "changed",
+      "evidence": "Global Feather requests an authenticated durable hold. Browser evidence tests stopped clocks and new ticks after explicit resume; a queued-step hold race is reproduced and repaired."
+    },
+    "before_after": {
+      "status": "unchanged",
+      "evidence": "The existing room materials and layouts remain intact; the authenticated Loom panel reports that native history is restoring while other rooms remain available.",
+      "receipt": "docs/wayglass/WTL_LOOM_002_RUNTIME.md"
+    },
+    "browser_ipad": {
+      "status": "changed",
+      "evidence": "Authenticated Nursery and Observer checks pass at desktop, iPad and iPhone profiles in Chromium and WebKit. Physical-device testing remains separate.",
+      "receipt": "docs/wayglass/WTL_LOOM_002_RUNTIME.md"
+    },
+    "accessibility": {
+      "status": "changed",
+      "evidence": "Responsive material panels use native buttons, status outputs, disclosures and individual text readings. No physical Safari or assistive-technology certification is claimed."
+    },
+    "ci": {
+      "status": "changed",
+      "evidence": "The Loom suite covers new native kernels, constitutional authority, durable publication, killed writers and compatible migration; existing full host and visual gates remain mandatory."
+    },
+    "blocked": {
+      "status": "not_applicable",
+      "evidence": "Engineering and local execution are available. Additional paid IBM work lacks new authorisation and is deliberately not attempted; current goals use the preserved hardware record and local simulation."
+    }
+  }
+}
