@@ -326,7 +326,8 @@ const motion=installMotionChoreography({root:document.documentElement,controlsHo
 function setDeckOpen(open,{focus=false}={}){
   shell.hidden=!open;
   if(open){
-    const edge=Math.max(helm.getBoundingClientRect().bottom,utilityDock.getBoundingClientRect().bottom);
+    const helmRect=helm.getBoundingClientRect(),contentRect=root.getBoundingClientRect();
+    const edge=helmRect.right<=contentRect.left+1?utilityDock.getBoundingClientRect().bottom:Math.max(helmRect.bottom,utilityDock.getBoundingClientRect().bottom);
     const top=Math.max(12,Math.min(edge+8,(globalThis.innerHeight||800)-180));
     shell.style.top=top+'px';shell.style.maxHeight='calc(100dvh - '+(top+12)+'px)';
   }

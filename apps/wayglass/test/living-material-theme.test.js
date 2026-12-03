@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme} from '../src/living-material-theme.js';
+import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme,installMaterialLayout} from '../src/living-material-theme.js';
 import {resolveWayglassEntry,WAYGLASS_ENTRY_SURFACE} from '../src/wayglass-entry.js';
 
 test('a fresh, unavailable or invalid preference loads the native material default',()=>{
@@ -8,6 +8,15 @@ test('a fresh, unavailable or invalid preference loads the native material defau
   assert.equal(readLivingMaterialTheme({get localStorage(){throw Error('blocked');}}),'mythogenesis');
   for(const value of ['__proto__','constructor','old-missing-skin'])
     assert.equal(readLivingMaterialTheme({localStorage:{getItem:()=>value}}),'mythogenesis');
+});
+test('a docked side keel reserves width while only overhead tools reduce the membrane height',()=>{
+ const values=[];let measure,aside=true;
+ const helm={offsetHeight:650,getBoundingClientRect:()=>({right:170})},dock={offsetHeight:50};
+ const root={style:{setProperty:(key,value)=>values.push([key,value])}};
+ const scope={document:{querySelector:()=>({getBoundingClientRect:()=>({left:aside?186:10})})},
+  ResizeObserver:class{constructor(callback){measure=callback;}observe(){}disconnect(){}},addEventListener(){},removeEventListener(){}};
+ const dispose=installMaterialLayout({helm,dock,root,scope});assert.equal(values.at(-1)[1],'114px');
+ aside=false;measure();assert.equal(values.at(-1)[1],'764px');dispose();
 });
 test('every retained material choice reaches the room architecture and optical event together',()=>{
   let stored;const events=[];const root={dataset:{}};

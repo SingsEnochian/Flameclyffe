@@ -68,8 +68,26 @@ html[data-wg-material-architecture] .wg-utility-dock .wg-ship-switch{width:auto;
 html[data-wg-material-architecture] .wg-utility-dock .wg-ship-switch::before{content:none}
 html[data-wg-material-architecture] .wg-utility-dock .wg-voyage-inbox{max-width:100%;max-height:none}
 html[data-wg-material-architecture] .wg-utility-dock .wg-voyage-inbox[open]{flex:1 1 100%;width:100%}
+html[data-wg-material-architecture] body:has(>.wg-shell-nav:not([hidden])) .wg-utility-dock .wg-voyage-inbox{visibility:hidden}
 html[data-wg-material-architecture] body{padding-bottom:24px}
 @media(min-width:1110px){
+ /* The Door keeps its vertical copper keel in a reserved layout column.
+    It shares native materials with the ship without covering the membrane. */
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] body{
+   display:grid;grid-template-columns:164px minmax(0,1fr);column-gap:12px;padding-inline:10px;align-items:start;
+ }
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] .wg-helm{
+   grid-column:1;grid-row:1/span 2;grid-template-columns:minmax(0,1fr);position:sticky;top:12px;
+   width:100%;margin:12px 0;padding:14px 12px;gap:12px;align-self:start;
+ }
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] .wg-helm>*{grid-column:1;grid-row:auto}
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] .wg-helm-identity{flex-direction:column;align-items:start}
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] .wg-helm-title span{white-space:normal}
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] .wg-helm-readout{padding-left:0;border-left:0}
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] .wg-helm-loci{grid-template-columns:minmax(0,1fr)}
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] .wg-living-theme{white-space:nowrap;line-height:1.2;font-size:.7rem;padding-inline:8px 22px;text-overflow:ellipsis}
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] .wg-utility-dock{grid-column:2;grid-row:1;width:100%;margin:12px 0}
+ html[data-wayglass-surface="wayglass:living-watercolor"][data-wg-material-architecture] #app{grid-column:2;grid-row:2;width:100%;margin:0;min-width:0}
  html[data-wg-material-architecture] .wc-surface,
  html[data-wg-material-architecture] .wc-surface .wc-composition{min-height:max(600px,calc(100svh - var(--wg-chrome-space,200px)))}
  html[data-wg-material-architecture] .wc-surface .wc-stage{height:max(600px,calc(100svh - var(--wg-chrome-space,200px)));min-height:600px}

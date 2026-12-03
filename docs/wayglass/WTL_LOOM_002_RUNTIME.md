@@ -75,6 +75,11 @@ resume. Authenticated desktop, iPad and iPhone profile checks pass in Chromium
 and WebKit. The first WebKit candidate port was blocked by WebKit itself; its
 network diagnosis and failed captures are preserved. Physical Safari,
 VoiceOver and owner-approved raster reference comparisons remain unverified.
+The full First Contact gate also caught a pre-existing Door composition and
+inbox integration mismatch. Desktop Watercolour now keeps its vertical keel in
+a reserved layout column. Opening the atlas hides the docked inbox from hit
+testing while retaining its draft node and text. Fourteen captured-host browser
+scenarios verify the resulting painting, navigation, attribution and recovery.
 
 Run `npm run wayglass:test:loom`, `npm run wayglass:test`, and
 `npm run wayglass:test:host`. `npm run wayglass:loom -- adopt OWNER_DIRECTORY
