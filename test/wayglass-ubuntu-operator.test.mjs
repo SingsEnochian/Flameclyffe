@@ -128,3 +128,11 @@ test('queue blocks interrupted mutation rather than replaying',async t=>{
  const out=await workOnce({directory,run:()=>assert.fail('replayed')});
  assert.equal(out.status,'blocked');
 });
+
+test('operator inventory uses the actual organ registries',async()=>{
+ const inventory=await executeAction('organs');
+ assert.equal(inventory.registered.length,9);
+ assert.equal(inventory.developmental.length,8);
+ assert.ok(inventory.registered.every(o=>o.declaredCapabilities.length>0));
+ assert.ok(inventory.registered.some(o=>o.operatorRelatedActions.length===0));
+});
