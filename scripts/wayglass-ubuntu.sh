@@ -7,10 +7,14 @@ cd "$ROOT"
 export PORT=3000
 export HEARTHGATE_DATA_DIR="${HEARTHGATE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/wayglass/hearthgate}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wayglass"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/wayglass/ubuntu.env"
 HOST="$ROOT/apps/starwell-server"
 BASE=http://127.0.0.1:3000
 mkdir -p "$HEARTHGATE_DATA_DIR" "$STATE"
 export WAYGLASS_LOOM_DIRECTORY="${WAYGLASS_LOOM_DIRECTORY:-$HEARTHGATE_DATA_DIR/eightfold-loom}"
+export WAYGLASS_RARITY_MCP_STORE="${WAYGLASS_RARITY_MCP_STORE:-$HEARTHGATE_DATA_DIR/wayglass-rarity-mcp-conversations.json}"
+export WAYGLASS_WORKSPACE_DIR="${WAYGLASS_WORKSPACE_DIR:-$HEARTHGATE_DATA_DIR/wayglass-workspace-projects}"
+export WAYGLASS_RARITY_ACCESS_FILE="${WAYGLASS_RARITY_ACCESS_FILE:-$HEARTHGATE_DATA_DIR/wayglass-rarity-access.local.txt}"
 # Initialise only known public seed files, never overwrite owner state.
 for seed in rooms.json bridges.json signals.json; do
   if [[ ! -e "$HEARTHGATE_DATA_DIR/$seed" && -f "$HOST/data/$seed" ]]; then cp -n "$HOST/data/$seed" "$HEARTHGATE_DATA_DIR/$seed"; fi
@@ -51,7 +55,7 @@ start(){
   if curl -s --max-time 2 "$BASE/" >/dev/null; then die 'Port 3000 already responds. Stop the other instance; this launcher never kills it.'; fi
   printf 'Wayglass: %s/wayglass/\nArcSweep: %s/arcsweep/\nData: %s\n' "$BASE" "$BASE" "$HEARTHGATE_DATA_DIR"
   cd "$HOST"
-  exec node server-secure.js
+  exec node --env-file-if-exists="$CONFIG" server-secure.js
 }
 doctor(){
   printf 'OS: '; uname -sm
@@ -84,7 +88,7 @@ service_install(){
   local dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
   mkdir -p "$dir"
   # Avoid systemd specifier/quoting ambiguities in user paths.
-  for value in "$ROOT" "$HEARTHGATE_DATA_DIR" "$WAYGLASS_LOOM_DIRECTORY" "$(command -v node)" "$(command -v npm)"; do
+  for value in "$ROOT" "$HEARTHGATE_DATA_DIR" "$WAYGLASS_LOOM_DIRECTORY" "$WAYGLASS_RARITY_MCP_STORE" "$WAYGLASS_WORKSPACE_DIR" "$WAYGLASS_RARITY_ACCESS_FILE" "$CONFIG" "$(command -v node)" "$(command -v npm)"; do
     [[ "$value" =~ ^[a-zA-Z0-9_./@+-]+$ ]] || die 'Service paths need simple characters; foreground start works with spaces.'
   done
   cat > "$dir/wayglass-ubuntu.service" <<UNIT
@@ -97,7 +101,10 @@ WorkingDirectory=$ROOT/apps/starwell-server
 Environment=PORT=3000
 Environment=HEARTHGATE_DATA_DIR=$HEARTHGATE_DATA_DIR
 Environment=WAYGLASS_LOOM_DIRECTORY=$WAYGLASS_LOOM_DIRECTORY
-ExecStart=$(command -v node) $ROOT/apps/starwell-server/server-secure.js
+Environment=WAYGLASS_RARITY_MCP_STORE=$WAYGLASS_RARITY_MCP_STORE
+Environment=WAYGLASS_WORKSPACE_DIR=$WAYGLASS_WORKSPACE_DIR
+Environment=WAYGLASS_RARITY_ACCESS_FILE=$WAYGLASS_RARITY_ACCESS_FILE
+ExecStart=$(command -v node) --env-file-if-exists=$CONFIG $ROOT/apps/starwell-server/server-secure.js
 Restart=on-failure
 RestartSec=5
 UMask=0077
@@ -115,9 +122,10 @@ case "${1:-help}" in
   smoke) smoke ;;
   preflight) check_node; npm run contracts:verify; npm run wayglass:test:loom; npm run wayglass:test:host; npm run wayglass:test; npm run arcsweep:test; build ;;
   anchor|rest) anchor ;;
+  operate) shift; check_node; exec node --env-file-if-exists="$CONFIG" scripts/wayglass-operator.mjs "$@" ;;
   service-install) service_install ;;
   service-start) systemctl --user start wayglass-ubuntu.service ;;
   service-stop) systemctl --user stop wayglass-ubuntu.service ;;
   logs) journalctl --user -u wayglass-ubuntu.service -n 100 --no-pager ;;
-  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|service-install|service-start|service-stop|logs}' ;;
+  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|service-install|service-start|service-stop|logs}' ;;
 esac
