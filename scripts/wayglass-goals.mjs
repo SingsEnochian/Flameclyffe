@@ -40,7 +40,7 @@ export async function workOnce({directory=defaultDir,run=runVoyage,print=console
   const dir=join(directory,job.id),path=join(dir,'job.json');
   const checkpoint=await read(join(dir,'operator-return.json'));
   const update=async(status,extra={})=>{Object.assign(job,{status,updated:new Date().toISOString()},extra);await save(path,job);return job;};
-  if(checkpoint?.closed)return update(checkpoint.finished?'completed':'exhausted');
+  if(checkpoint?.closed)return update(checkpoint.finished?(checkpoint.history?.some(x=>!x.outcome?.ok)?'completed-with-errors':'completed'):'exhausted');
   if(checkpoint?.pending)return update('blocked',{reason:'Unrecorded action outcome; inspect the voyage before any replay'});
   if(job.attempts>=4)return update('blocked',{reason:'Retry budget reached'});
   await update('running',{attempts:job.attempts+1});
@@ -48,7 +48,7 @@ export async function workOnce({directory=defaultDir,run=runVoyage,print=console
    const args=checkpoint?['--resume']:['--pause-after','2',...(job.allowLoomControl?['--loom-control']:[]),'--',job.goal];
    if(checkpoint)args.push('--pause-after','2');
    const result=await run({args,directory:dir,print});
-   return update(result.finished?'completed':result.paused?'queued':'exhausted',{run:result.run,steps:result.history.length});
+   return update(result.finished?(result.history.some(x=>!x.outcome?.ok)?'completed-with-errors':'completed'):result.paused?'queued':'exhausted',{run:result.run,steps:result.history.length});
   }catch(e){
    const latest=await read(join(dir,'operator-return.json'));
    const recoverable=!latest?.pending&&/No approved local model/.test(String(e.message));
