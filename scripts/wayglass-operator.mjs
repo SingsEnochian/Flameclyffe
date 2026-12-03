@@ -202,7 +202,7 @@ export async function runVoyage({args,env=process.env,directory=state,fetchImpl=
       if(item.type==='decision'&&item.action!=='finish')ck.pending={step:item.step,action:item.action};
       if(item.type==='outcome'){ck.history.push({action:item.action,outcome:item.outcome});ck.pending=null;}
       if(item.type==='model-used')ck.model=item.model;
-      if(item.type==='return')ck.closed=!item.paused;
+      if(item.type==='return'){ck.closed=!item.paused;ck.finished=item.finished===true;}
       await saveCheckpoint(path,ck);
       const event={run:ck.run,at:new Date().toISOString(),...item};
       await appendFile(join(directory,'operator.jsonl'),JSON.stringify(event)+'\n',{mode:0o600});
