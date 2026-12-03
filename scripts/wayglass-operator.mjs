@@ -14,6 +14,9 @@ const actions=Object.freeze({
   anchor:{kind:'command',arg:'anchor',description:'Write a durable local return receipt'},
   kernel:{kind:'get',path:'/kernel',description:'Inspect the existing Eightfold kernel'},
   routes:{kind:'get',path:'/routes',description:'Inspect configured provider routes'},
+  rarity:{kind:'rarity',description:'Inspect the existing authenticated Rarity MCP tool catalogue'},
+  doubleMobius:{kind:'get',path:'/kernel/double-mobius',description:'Inspect Gateway and Return Engine geometry'},
+  characters:{kind:'get',path:'/characters',description:'Inspect existing Constellation seats'},
   continuity:{kind:'get',path:'/wyrdrune/living-learning/continuity',description:'Inspect living-learning continuity'},
   loom:{kind:'get',path:'/loom/status',description:'Inspect developmental organs'},
   checkpoint:{kind:'get',path:'/loom/checkpoint',description:'Create the existing Loom checkpoint'},
@@ -39,6 +42,12 @@ export async function executeAction(name,{fetchImpl=globalThis.fetch,command=run
   const a=actions[name];
   if(a.kind==='finish')return {ok:true,finished:true};
   if(a.kind==='command')return command(a.arg);
+  if(a.kind==='rarity'){
+    const rarity=process.env.WAYGLASS_RARITY_ACCESS_TOKEN;
+    if(!rarity)return {ok:false,status:'Rarity bearer not configured for local probe'};
+    const res=await fetchImpl('http://127.0.0.1:3000/mcp',{headers:{authorization:'Bearer '+rarity},signal:AbortSignal.timeout(10000)});
+    const data=await res.json();return {ok:res.ok,status:res.status,tools:Array.isArray(data.tools)?data.tools:[]};
+  }
   const res=await fetchImpl(base+a.path,{headers:token?{authorization:'Bearer '+token}:{},signal:AbortSignal.timeout(15000)});
   const raw=await res.text();
   // Record outcome metadata; do not place private organ state or credentials in the model prompt.
