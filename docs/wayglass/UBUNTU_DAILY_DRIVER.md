@@ -77,3 +77,27 @@ The next model gets the same goal and existing operator action receipts, not the
 ### Use the same Wayglass from iPhone
 
 Keep the host bound to loopback. An owner-only private HTTPS ingress is a prerequisite; do not expose the raw port or enable a public tunnel. Once the ingress is in place, open the same private URL in both browsers and verify access is denied to anyone outside the owner scope. Use Writing Room's **Save checkpoint** on one device and **Recover checkpoint** on the other with its storage ID, world and participant. Unsaved drafts and the local operator journal do not sync to the iPhone. Do not call it a shared voyage until a save/recover round trip works in both directions.
+
+### Persistent tending and live organ control
+
+The Ubuntu operator now observes the eight Loom clocks, held/running state, journal sequence and scheduler error flag rather than only listing response keys.
+
+To perform one scheduled tending step manually, with the host and local Ollama already running:
+```bash
+bash scripts/wayglass-ubuntu.sh tending-once
+```
+To enable the local systemd user timer:
+```bash
+bash scripts/wayglass-ubuntu.sh tending-install
+bash scripts/wayglass-ubuntu.sh tending-start
+bash scripts/wayglass-ubuntu.sh tending-status
+```
+The first tick occurs about one minute after activation, then ten minutes after the previous tick ends. This is local software scheduling; the host and Ollama must be running, and the user service manager must remain active. Tending uses one action per tick, its own persistent return checkpoint and the same exclusion lock as manual voyages. If a provider is offline, it defers. If a prior dispatch is uncertain, it pauses for reconciliation. Disable future ticks with `tending-stop`; an already-running action can finish. The local journal lives under the operator state directory in `tending/`.
+
+A manual voyage may also control the actual Loom through the authenticated host:
+```bash
+bash scripts/wayglass-ubuntu.sh operate --loom-control "Hold the developmental Loom and save its return checkpoint."
+```
+A new, explicitly authorised voyage can request resume. Scheduled tending has observation/checkpoint authority only and cannot override a Loom hold. An existing voyage cannot acquire Loom control during resume. These operations are deliberately tied to the existing Loom runtime rather than a replacement state machine. An adopted private Loom origin and configured House credential are still required for a real Loom command. A failed or unavailable host response is recorded as such.
+
+The timer does not imply that every browser organ has a headless adapter, that the live Ollama model is installed, or that cross-device sync and cloud recovery have been completed. The Ubuntu verification lane covers the software and adapter tests; run the owner-machine acceptance checks with the installed model and private state before declaring a live deployment complete.
