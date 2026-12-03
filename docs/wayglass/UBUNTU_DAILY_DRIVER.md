@@ -101,3 +101,26 @@ bash scripts/wayglass-ubuntu.sh operate --loom-control "Hold the developmental L
 A new, explicitly authorised voyage can request resume. Scheduled tending has observation/checkpoint authority only and cannot override a Loom hold. An existing voyage cannot acquire Loom control during resume. These operations are deliberately tied to the existing Loom runtime rather than a replacement state machine. An adopted private Loom origin and configured House credential are still required for a real Loom command. A failed or unavailable host response is recorded as such.
 
 The timer does not imply that every browser organ has a headless adapter, that the live Ollama model is installed, or that cross-device sync and cloud recovery have been completed. The Ubuntu verification lane covers the software and adapter tests; run the owner-machine acceptance checks with the installed model and private state before declaring a live deployment complete.
+
+### Durable autonomous goals
+
+The operator can discover the nine registered donor organs and eight developmental organs directly from the existing registries. Inventory is not live health; use the Loom and host probes separately. Browser-only capabilities are identified rather than simulated by the host.
+
+Submit an objective and run a worker pulse:
+```bash
+bash scripts/wayglass-ubuntu.sh goal submit -- "Inspect organs, check host readiness and write a return anchor."
+bash scripts/wayglass-ubuntu.sh goal work
+bash scripts/wayglass-ubuntu.sh goal status
+```
+Each queued goal has its own private directory and Return checkpoint under ~/.local/state/wayglass/goals. A worker processes up to two actions per pulse, with a total six-action budget and four worker attempts. It resumes saved history, never replays a recorded action, and blocks if an interrupted action has an unknown outcome. A local model failure can wait for another pulse. Completed means the model elected to finish; completed-with-errors means one or more actions failed, and exhausted means the step budget ended before a finish decision. These are not independent proof that the natural-language objective was satisfied.
+
+For independent execution, after the host and Ollama are running:
+```bash
+bash scripts/wayglass-ubuntu.sh goal-service-install
+bash scripts/wayglass-ubuntu.sh goal-service-start
+```
+The optional systemd user timer pulses every minute after the preceding worker finishes. Stop new pulses with goal-service-stop; an active slice can finish. The service is not enabled automatically at login. Without systemd, use goal work manually. A stale worker or voyage lock after a crash requires checking the old PID and checkpoint before removing it.
+
+For a goal explicitly authorised to hold or resume the existing Loom scheduler, add --loom-control before the goal. This authority is persisted at submission and cannot be expanded on resume. The actual authenticated POST /loom/command endpoint is used; the Loom must already have a verified ancestral origin and House credential. The operator never creates a replacement origin.
+
+The CI host round trip uses real Hearthgate HTTP, real shell smoke and anchor commands, and deterministic model decisions. It is separate from an actual Ollama inference test on your machine.
