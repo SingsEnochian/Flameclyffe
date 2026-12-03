@@ -330,7 +330,7 @@ export async function mountLivingWatercolorSurface(root) {
   }
   function frame(ts) {
     animationId=0;
-    if(stopped||reduced||globalThis.document?.hidden)return;
+    if(stopped||reduced||globalThis.document?.hidden||root.closest('.spatial-window')?.hidden)return;
     if(!paused&&!reduced){
       // Breathing is an original *visual* field, never an invented agent or route event.
       // Only the sourced bus below increments the work counter.
@@ -996,7 +996,7 @@ export async function mountLivingWatercolorSurface(root) {
   else if(continuity.snapshot().turns.length)feedback.textContent='Saved conversation restored · '+continuity.snapshot().turns.length+' turns.';
   const onMotionPreference=()=>{
     reduced=focusMode()||(motionQuery?.matches??false);
-    if(reduced||globalThis.document?.hidden){
+    if(reduced||globalThis.document?.hidden||root.closest('.spatial-window')?.hidden){
       globalThis.cancelAnimationFrame?.(animationId);animationId=0;lastFrame=0;
       paint();
     }else if(!animationId&&!stopped){
@@ -1009,7 +1009,9 @@ export async function mountLivingWatercolorSurface(root) {
   cleanups.push(()=>motionQuery?.removeEventListener?.('change',onMotionPreference));
   globalThis.document?.addEventListener?.('visibilitychange',onMotionPreference);
   cleanups.push(()=>globalThis.document?.removeEventListener?.('visibilitychange',onMotionPreference));
-  if(!reduced&&!globalThis.document?.hidden)animationId=globalThis.requestAnimationFrame(frame);
+  globalThis.addEventListener?.('wayglass:spatial-visibility',onMotionPreference);
+  cleanups.push(()=>globalThis.removeEventListener?.('wayglass:spatial-visibility',onMotionPreference));
+  if(!reduced&&!globalThis.document?.hidden&&!root.closest('.spatial-window')?.hidden)animationId=globalThis.requestAnimationFrame(frame);
   else feedback.textContent='Reduced motion enabled. Sourced activity appears as static pigment; ambient movement is off.';
   return {
     destroy(){

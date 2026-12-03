@@ -221,6 +221,8 @@ const browserEmbodiment = Object.freeze({
 // The registry owns cleanup. Serialize requests so a quick room change cannot
 // leave an earlier async surface subscribed after another room has mounted.
 let mountQueue=Promise.resolve();
+let spatialDesktop=null;
+let spatialActiveRoot=root;
 const spelling=createWayglassSpellingController({document});
 const surfaces=listWayglassSurfaces();
 const shell=document.createElement('nav');
@@ -371,16 +373,16 @@ subscribeWayglassObserver(record=>{
   routeLabel.textContent='ROUTE / '+record.status.toUpperCase()+(record.route_id?' · '+record.route_id:'');
   helm.dataset.routeState=record.status;
 });
-function mountSurface(surfaceId){
+function mountSurface(surfaceId,target=root){
   const request=mountQueue.then(async()=>{
-    const result=await mountWayglassSurface(surfaceId,root);
+    const result=await mountWayglassSurface(surfaceId,target);
     fullSpectrum.setScope({room:surfaceId});
     fullSpectrum.capture({kind:'world',strength:.55,motion:.32,continuity:.82,intent:.65,
       source_ref:'wayglass:room-crossing'});
-    spelling.apply(root);
-    motion?.arrive(root);
+    spelling.apply(target);
+    motion?.arrive(target);
     document.documentElement.dataset.wayglassSurface=surfaceId;
-    globalThis.dispatchEvent(new CustomEvent('wayglass:surface-mounted',{detail:{surfaceId}}));
+    globalThis.dispatchEvent(new CustomEvent('wayglass:surface-mounted',{detail:{surfaceId,root:target}}));
     roomLabel.textContent=shipDeckDestinationLabel(surfaceId,surfaces);
     const activeLocus=faeberpunkLocusForRoom(surfaceId);
     for(const button of locusNav.querySelectorAll('[data-locus-room]')){
@@ -395,13 +397,13 @@ function mountSurface(surfaceId){
   });
   mountQueue=request.catch(()=>{});return request;
 }
-function closeSurface(){
-  const request=mountQueue.then(()=>{unmountWayglassSurface(root);document.documentElement.dataset.wayglassSurface='';});
+function closeSurface(target=root){
+  const request=mountQueue.then(()=>{unmountWayglassSurface(target);if(target===root)document.documentElement.dataset.wayglassSurface='';});
   mountQueue=request.catch(()=>{});return request;
 }
 function navigateAndFocus(surfaceId){
-  void mountSurface(surfaceId).then(()=>{
-    const heading=root.querySelector('h1');
+  void (spatialDesktop?spatialDesktop.navigate(surfaceId):mountSurface(surfaceId)).then(()=>{
+    const heading=spatialActiveRoot.querySelector('h1');
     if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
   });
 }
@@ -417,7 +419,7 @@ const wayglass = Object.freeze({
   surfaces: listWayglassSurfaces,
   organs: listWayglassOrgans,
   quadGestalt: readLatestQuadGestalt,
-  mount: mountSurface,
+  mount: surfaceId=>spatialDesktop?spatialDesktop.navigate(surfaceId):mountSurface(surfaceId),
   connectBluebird: () => openWayglassAuthorization(),
   enter: ({ embodiment: entryEmbodiment = {}, ...entry } = {}) => enterWayglassWorld({
     ...entry,
@@ -462,4 +464,5 @@ await wayglass.mount(entry.surface_id);
 installVoyageInbox(utilityDock);
 installMaterialLayout({helm,dock:utilityDock});
 installWayglassStoryComposition({observe:subscribeWayglassObserver});
-if(spatialMode)installSpatialDesktop({root,surfaces,mount:mountSurface,close:closeSurface,sound:wayglassSomaticSound});
+if(spatialMode)spatialDesktop=installSpatialDesktop({root,surfaces,mount:mountSurface,close:closeSurface,
+  sound:wayglassSomaticSound,onFocus:activeRoot=>{spatialActiveRoot=activeRoot||root;}});
