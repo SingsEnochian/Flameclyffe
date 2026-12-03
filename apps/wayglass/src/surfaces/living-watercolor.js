@@ -67,7 +67,8 @@ export async function mountLivingWatercolorSurface(root) {
   paused=featherStopped;
   if(featherStopped&&!wayglassSomaticSound.snapshot().feather_stopped)wayglassSomaticSound.feather();
   const motionQuery=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let reduced=motionQuery?.matches??false;
+  const focusMode=()=>globalThis.document?.documentElement?.dataset.wayglassRuntimeProfile==='focus';
+  let reduced=focusMode()||(motionQuery?.matches??false);
   root.innerHTML=[
     '<section class="wg-surface wc-surface" data-surface="living-watercolor">',
       '<header class="wg-surface-head glass-panel wc-head">',
@@ -328,7 +329,8 @@ export async function mountLivingWatercolorSurface(root) {
     }
   }
   function frame(ts) {
-    if(stopped)return;
+    animationId=0;
+    if(stopped||reduced||globalThis.document?.hidden)return;
     if(!paused&&!reduced){
       // Breathing is an original *visual* field, never an invented agent or route event.
       // Only the sourced bus below increments the work counter.
@@ -993,8 +995,8 @@ export async function mountLivingWatercolorSurface(root) {
   if(localSaveWarning)feedback.textContent='Saved conversation was not auto-opened: '+localSaveWarning;
   else if(continuity.snapshot().turns.length)feedback.textContent='Saved conversation restored · '+continuity.snapshot().turns.length+' turns.';
   const onMotionPreference=()=>{
-    reduced=motionQuery?.matches??false;
-    if(reduced){
+    reduced=focusMode()||(motionQuery?.matches??false);
+    if(reduced||globalThis.document?.hidden){
       globalThis.cancelAnimationFrame?.(animationId);animationId=0;lastFrame=0;
       paint();
     }else if(!animationId&&!stopped){
@@ -1005,7 +1007,9 @@ export async function mountLivingWatercolorSurface(root) {
   };
   motionQuery?.addEventListener?.('change',onMotionPreference);
   cleanups.push(()=>motionQuery?.removeEventListener?.('change',onMotionPreference));
-  if(!reduced)animationId=globalThis.requestAnimationFrame(frame);
+  globalThis.document?.addEventListener?.('visibilitychange',onMotionPreference);
+  cleanups.push(()=>globalThis.document?.removeEventListener?.('visibilitychange',onMotionPreference));
+  if(!reduced&&!globalThis.document?.hidden)animationId=globalThis.requestAnimationFrame(frame);
   else feedback.textContent='Reduced motion enabled. Sourced activity appears as static pigment; ambient movement is off.';
   return {
     destroy(){
