@@ -3,6 +3,7 @@ export const LOOM_READING='wayglass:loom-reading';
 export async function readLoom({fetchImpl=globalThis.fetch,signal}={}){
  const response=await fetchImpl('/api/v1/wayglass/loom/status',{credentials:'same-origin',cache:'no-store',signal});
  const packet=await response.json();if(!response.ok)throw Error(packet.error||'Loom reading unavailable');
+ if(response.status===202&&packet.status==='recovering')throw Error('Native Return is restoring the developmental history. The other rooms remain available.');
  if(packet.schema!=='wayglass.loom-host/v1'||packet.state?.schema!=='wayglass.eightfold-loom/v3')throw Error('Verified host Loom reading required');
  return packet.state;
 }

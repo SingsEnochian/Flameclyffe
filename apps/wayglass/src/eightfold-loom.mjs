@@ -151,11 +151,12 @@ export async function restoreDevelopingEightfoldLoom(saved,{kernel,observe=()=>{
 
 // Cold journal replay owns an unpublished instance. It needs no transactional
 // live fork at every historical step; all native programmes still execute.
-export async function replayDevelopingEightfoldJournal({ancestor,activation,records},{kernel,verifyTransition}={}){
+export async function replayDevelopingEightfoldJournal({ancestor,activation,records},{kernel,verifyTransition,yieldControl}={}){
   const loom=restoreEightfoldLoom(ancestor);loom.activateDevelopment(activation,{kernel});
   for(const record of records){
     const result=await loom[performDevelopment](record.command);
     await verifyTransition?.({loom,record,result});
+    await yieldControl?.();
   }
   return loom;
 }

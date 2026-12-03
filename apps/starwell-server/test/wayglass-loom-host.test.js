@@ -20,3 +20,17 @@ test('Loom host gates private readings and mutations and acknowledges a durable 
 test('installed Loom resolves native dependencies inside its staged installation',async()=>{
  const module=await loadInstalledRuntime();assert.equal(typeof module.openLoomRuntime,'function');
 });
+test('authenticated status reports recovery immediately while private native history is restoring',async()=>{
+ const {mkdtemp,writeFile,rm}=require('node:fs/promises'),{tmpdir}=require('node:os'),{join}=require('node:path');
+ const directory=await mkdtemp(join(tmpdir(),'wayglass-loom-host-recovery-'));let complete;
+ const restoring=new Promise(resolve=>{complete=resolve;});
+ await writeFile(join(directory,'origin.json'),'{}');
+ const runtime={start(){},summary:()=>({schema:'wayglass.eightfold-loom/v3',held:true})};
+ const app=express();app.use('/loom',createLoomRouter({directory,authorise:async()=>true,loadRuntime:async()=>({openLoomRuntime:()=>restoring})}));
+ const server=app.listen(0,'127.0.0.1');await once(server,'listening');const url='http://127.0.0.1:'+server.address().port+'/loom/status';
+ try{
+  const response=await fetch(url);assert.equal(response.status,202);assert.equal((await response.json()).status,'recovering');
+  complete(runtime);await new Promise(resolve=>setImmediate(resolve));
+  assert.equal((await fetch(url)).status,200);
+ }finally{complete(runtime);server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(directory,{recursive:true,force:true});}
+});
