@@ -114,6 +114,39 @@ UNIT
   systemctl --user daemon-reload
   echo 'Installed service. Run service-start to launch; it does not enable login startup automatically.'
 }
+tending_install(){
+  check_node
+  command -v systemctl >/dev/null || die 'systemd user service unavailable.'
+  local dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+  mkdir -p "$dir"
+  for value in "$ROOT" "$CONFIG" "$STATE" "$(command -v node)"; do
+    [[ "$value" =~ ^[a-zA-Z0-9_./@+-]+$ ]] || die 'Service paths need simple characters.'
+  done
+  cat > "$dir/wayglass-tending.service" <<UNIT
+[Unit]
+Description=Wayglass autonomous local tending step
+[Service]
+Type=oneshot
+WorkingDirectory=$ROOT
+Environment=WAYGLASS_TENDING_ENABLED=1
+ExecStart=$(command -v node) --env-file-if-exists=$CONFIG $ROOT/scripts/wayglass-tending.mjs
+TimeoutStartSec=5min
+UMask=0077
+UNIT
+  cat > "$dir/wayglass-tending.timer" <<UNIT
+[Unit]
+Description=Wayglass recurring local tending
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=10min
+AccuracySec=30s
+Unit=wayglass-tending.service
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl --user daemon-reload
+  echo 'Tending installed; run tending-start to activate.'
+}
 case "${1:-help}" in
   setup) setup ;;
   build) build ;;
@@ -123,9 +156,14 @@ case "${1:-help}" in
   preflight) check_node; npm run contracts:verify; npm run wayglass:test:loom; npm run wayglass:test:host; npm run wayglass:test; npm run arcsweep:test; build ;;
   anchor|rest) anchor ;;
   operate) shift; check_node; exec node --env-file-if-exists="$CONFIG" scripts/wayglass-operator.mjs "$@" ;;
+  tending-install) tending_install ;;
+  tending-start) systemctl --user enable --now wayglass-tending.timer ;;
+  tending-stop) systemctl --user disable --now wayglass-tending.timer ;;
+  tending-status) systemctl --user status wayglass-tending.timer --no-pager ;;
+  tending-once) check_node; WAYGLASS_TENDING_ENABLED=1 node --env-file-if-exists="$CONFIG" scripts/wayglass-tending.mjs ;;
   service-install) service_install ;;
   service-start) systemctl --user start wayglass-ubuntu.service ;;
   service-stop) systemctl --user stop wayglass-ubuntu.service ;;
   logs) journalctl --user -u wayglass-ubuntu.service -n 100 --no-pager ;;
-  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|service-install|service-start|service-stop|logs}' ;;
+  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
 esac
