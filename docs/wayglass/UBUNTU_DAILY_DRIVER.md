@@ -45,9 +45,10 @@ CI is intended to validate Ubuntu builds and headless smoke before promotion; ch
 
 ## Ship operator and Rarity
 
-The existing Wayglass Ship Voice (Ollama) is used as the operator model, not a new identity. Install Ollama separately and choose a model already installed (ollama list); the launcher does not download weights. Create the owner-only configuration file at ~/.config/wayglass/ubuntu.env (chmod 600). Use the existing owner runtime credential and existing distinct Rarity credential, never example tokens:
+The operator uses installed Ollama models on Ubuntu. The voyage belongs to Wayglass, not to a model tag. Install Ollama separately and choose a model already installed (ollama list); the launcher does not download weights. Create the owner-only configuration file at ~/.config/wayglass/ubuntu.env (chmod 600). Use the existing owner runtime credential and existing distinct Rarity credential, never example tokens:
 ```dotenv
-WAYGLASS_SHIP_MODEL=your-installed-model-tag
+WAYGLASS_SHIP_MODEL=first-installed-model-tag
+WAYGLASS_OPERATOR_MODELS=first-installed-model-tag,second-installed-model-tag
 ARCSWEEP_RUNTIME_TOKEN=your-existing-owner-runtime-token
 WAYGLASS_RARITY_ACCESS_TOKEN=your-existing-rarity-token
 WAYGLASS_MCP_SHIP_CHAT_ENABLED=1
@@ -58,6 +59,21 @@ Run an owner-directed autonomous goal in a second terminal:
 ```bash
 bash scripts/wayglass-ubuntu.sh operate "Inspect the vessel, check both app routes, inspect Loom and Rarity, then record a return anchor."
 ```
-The model chooses up to six tool actions, consumes their actual results, and chooses again until it finishes or reaches its budget. It can run host doctor/smoke/anchor and call existing authenticated kernel, Loom, checkpoint, routes, continuity, character, double-Mobius and Rarity catalogue endpoints. The journal is ~/.local/state/wayglass/operator.jsonl. One operator process at a time; if killed abruptly, verify the old process is gone before removing operator.lock. No arbitrary shell, provider credential disclosure or self-modification is granted. A tool call that returns an error is recorded as an error.
+The model chooses up to six tool actions, consumes their actual results, and chooses again until it finishes or reaches its budget. It can run host doctor/smoke/anchor and call existing authenticated kernel, Loom, checkpoint, routes, continuity, character, double-Mobius and Rarity catalogue endpoints. The journal is `~/.local/state/wayglass/operator.jsonl`; the owner-only operator checkpoint lives beside it. One operator process at a time; if killed abruptly, verify the old process is gone before removing operator.lock. No arbitrary shell, provider credential disclosure or self-modification is granted. A tool call that returns an error is recorded as an error.
 
 All existing browser organs and eight Loom developmental organs remain mounted through their original runtime and host. Their individual maturity, configuration and authority are unchanged. The operator exposes selected existing host capabilities; UI-only organs, arbitrary desktop control and per-organ autonomous adapters still need implementation and integration tests. The live model/credential path must be verified on the owner machine. The operator tests use deterministic model decisions and adapter substitutes, not a claimed live model invocation.
+
+### Change models mid-voyage
+
+Use actual installed local tags from `ollama list`. `WAYGLASS_OPERATOR_MODELS` is an ordered allowlist (up to four); if unset, only the configured Ship Voice tag is used. The operator calls Ollama on loopback with no redirects, no hosted provider route and no model downloads. Configure Ollama itself in [local-only mode](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features) before using private work; setting `OLLAMA_NO_CLOUD=1` on the Ollama daemon and restarting it disables its cloud features.
+
+```bash
+bash scripts/wayglass-ubuntu.sh operate --model first-installed-model-tag --pause-after 1 "Inspect Loom and write a Return anchor."
+bash scripts/wayglass-ubuntu.sh operate --resume --model second-installed-model-tag
+```
+
+The next model gets the same goal and existing operator action receipts, not the previous model's chat session. It cannot run a recorded action again in the same voyage. If a model is unavailable or gives an unusable decision, the operator can try the other approved local models. A model may also request a handoff to an approved peer. The action budget survives resume. If a process stops after dispatching an action but before saving its outcome, the checkpoint blocks resume rather than guessing or replaying the action. Reconcile the actual outcome using the host and journal before making any manual checkpoint recovery. After an abrupt termination, remove a stale lock only after confirming that the original process is gone.
+
+### Use the same Wayglass from iPhone
+
+Keep the host bound to loopback. An owner-only private HTTPS ingress is a prerequisite; do not expose the raw port or enable a public tunnel. Once the ingress is in place, open the same private URL in both browsers and verify access is denied to anyone outside the owner scope. Use Writing Room's **Save checkpoint** on one device and **Recover checkpoint** on the other with its storage ID, world and participant. Unsaved drafts and the local operator journal do not sync to the iPhone. Do not call it a shared voyage until a save/recover round trip works in both directions.
