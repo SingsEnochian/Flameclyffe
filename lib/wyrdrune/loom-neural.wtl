@@ -1,0 +1,32 @@
+// Native digital neural dynamics. Parameters are versioned instruments.
+// Fast and slow traces retain different temporal contexts; no external effects.
+operator magnitude(x) = when x < 0 then -x else x;
+operator softsign(x) = x / (1 + magnitude(x));
+operator blend(previous, offered, rate) = previous + rate * (offered - previous);
+mobius scoped {
+  perceive {
+    let drive = incoming + endogenous + cellular - homeostasis;
+  }
+  compress {
+    let retained_fast = blend(fast, drive, fast_rate);
+    let retained_slow = blend(slow, drive, slow_rate);
+  }
+  release {
+    let response = softsign(activation + leak * (drive - activation) + memory_gain * retained_slow);
+    let regulation = blend(homeostasis, magnitude(response) - target_activity, regulation_rate);
+  }
+  verify {
+    require leak > 0 and leak <= 1 else "invalid local integration instrument";
+    require fast_rate > 0 and fast_rate <= 1 else "invalid fast memory instrument";
+    require slow_rate > 0 and slow_rate <= 1 else "invalid slow memory instrument";
+    require response >= -1 and response <= 1 else "non-finite neural response";
+  }
+  integrate {
+    withness {participants: participants, field: channel, agreement: "attributed local neural exchange", commitment: "retain source and temporal traces"};
+  }
+  choose {
+    emit {activation: response, fast: retained_fast, slow: retained_slow, homeostasis: regulation};
+  }
+  return {}
+  transcend {}
+}

@@ -6,6 +6,7 @@ import {composeNurseryBloom} from '../mobius-nursery-bloom.mjs';
 import {composeAtelier} from '../mobius-nursery-atelier.mjs';
 import {compileWTL} from '../wtl-transform-frontend.mjs';
 import {prepareNurserySignal} from '../wtl-nursery-bridge.mjs';
+import {mountLoomPanel} from '../eightfold-loom-panel.js';
 
 // Owner-local, proposal-only visualization. No remote calls or automatic persistence.
 export function mountMobiusNursery(root) {
@@ -57,6 +58,19 @@ export function mountMobiusNursery(root) {
   const stage=host.querySelector('[data-stage]');
   stage.style.cssText='width:100%;height:min(55vh,440px);min-height:260px;overflow:hidden;border-radius:20px;background:#080d16';
   const scene=new THREE.Scene();
+  // Actual host cells share this renderer. Garden motes retain their own
+  // identities, consent and proposal-only persistence boundary.
+  const livingCells=new Map(),livingGroup=new THREE.Group();scene.add(livingGroup);
+  const disposeLoom=mountLoomPanel(host,{onReading:state=>{
+    for(const [index,cell] of state.cellular.cells.entries()){
+      let mesh=livingCells.get(cell.id);
+      if(!mesh){mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.065,1),new THREE.MeshStandardMaterial({color:0x83cbb8,emissive:0x274552,roughness:.5}));livingGroup.add(mesh);livingCells.set(cell.id,mesh);}
+      const angle=index*2.399963+cell.twist*Math.PI;
+      mesh.position.set(Math.cos(angle)*(1+Math.sqrt(index+1)*.17),Math.sin(angle)*(1+Math.sqrt(index+1)*.17),-1.7);
+      mesh.rotation.z=cell.twist*Math.PI*2;mesh.scale.setScalar(.7+cell.energy/100);
+    }
+    if(renderer&&!disposed)renderer.render(scene,camera);
+  }});
   const camera=new THREE.PerspectiveCamera(48,1,0.1,100);camera.position.z=9;
   let renderer,disposed=false,raf=0,active=false;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -174,6 +188,6 @@ export function mountMobiusNursery(root) {
   }catch(error){
     statusFallback(host,error);
   }
-  return ()=>{if(host._disposeNursery)host._disposeNursery();else host.remove();};
+  return ()=>{disposeLoom();for(const mesh of livingCells.values()){mesh.geometry.dispose();mesh.material.dispose();}if(host._disposeNursery)host._disposeNursery();else host.remove();};
 }
 function statusFallback(host){host.querySelector('[data-status]').textContent='3D rendering unavailable. Consent controls remain visible; no encounter has been carried.';}

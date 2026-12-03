@@ -1,0 +1,12 @@
+// One attributable register projection, not a replacement for the eight organs.
+operator magnitude(x) = when x < 0 then -x else x;
+mobius scoped {
+  perceive {let reciprocal = marginal * quantum_gain + magnitude(neural) * neural_gain + cellular * cellular_gain;}
+  compress {let temporal = correlation + temporal_gain * remembered;}
+  release {let angle = pi * reciprocal; let phase = pi * temporal;}
+  verify {require angle - angle == 0 and phase - phase == 0 else "non-finite circuit instrument";}
+  integrate {withness {participants: participants, field: channel, agreement: "reciprocal quantum preparation", commitment: "preserve individual bindings and circuit identity"};}
+  choose {emit {angle: angle, phase: phase};}
+  return {}
+  transcend {}
+}

@@ -13,7 +13,7 @@ const hash = value => createHash('sha256').update(value, 'utf8').digest('hex');
 const baseSource = 'operator base() -> Number = 1';
 const nextSource = 'operator improved() -> Number = 2';
 
-function fixture({ verifier = true, maxCells = 6 } = {}) {
+function fixture({ verifier = true, maxCells = 6, renewable=false } = {}) {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
   const publicKeyPem = publicKey.export({ type: 'spki', format: 'pem' });
   const charter = {
@@ -27,6 +27,7 @@ function fixture({ verifier = true, maxCells = 6 } = {}) {
     maxMessageBytes: 8192,
     maxCyclesPerCell: 8,
     phaseTimeoutMs: 1500,
+    ...(renewable?{maxCandidates:1,maxCyclesPerCell:2,developmentPolicy:{version:1,cycles:'renewable-window',candidates:'concurrent'}}:{}),
   };
   const federation = createConstitutionalFederation({
     charter,
@@ -38,6 +39,29 @@ function fixture({ verifier = true, maxCells = 6 } = {}) {
   });
   return { federation, privateKey, charter, publicKeyPem };
 }
+
+test('renewable developmental charter retains lifetime history and requires a fresh signed renewal',async()=>{
+ const {federation,privateKey}=fixture({renewable:true});await buildTissue(federation);
+ await federation.runCell('cell:proposer');await federation.runCell('cell:proposer');
+ await assert.rejects(federation.runCell('cell:proposer'),/budget exhausted/);
+ federation.restCell('cell:proposer');await assert.rejects(federation.runCell('cell:proposer'),/budget exhausted/);
+ const decision=federation.buildRenewalDecision({cellId:'cell:proposer',nonce:'renewal-000000001',expiresAt:new Date(Date.now()+60000)});
+ const proof={decision,signature:sign(null,constitutionalDecisionBytes(decision),privateKey).toString('base64')};
+ await assert.rejects(federation.renewCell({cellId:'cell:proposer',proof:{...proof,signature:'invalid'}}),/Signed/);
+ await federation.renewCell({cellId:'cell:proposer',proof});await federation.runCell('cell:proposer');
+ assert.equal(federation.getCell('cell:proposer').cyclesRun,3);assert.equal(federation.getCell('cell:proposer').windowCycles,1);
+ await assert.rejects(federation.renewCell({cellId:'cell:proposer',proof}),/Signed/);
+ assert.ok(federation.events().some(e=>e.kind==='cell.renewed'&&e.cyclesRun===2));
+});
+test('renewable candidate budget counts simultaneous proposals while preserving rejected history',async()=>{
+ const {federation}=fixture({renewable:true,verifier:false}),{sourceHash}=await buildTissue(federation);
+ for(let i=0;i<2;i++){
+  const p=await federation.proposeCandidate({tissueId:'tissue:first-organism',source:nextSource,parentSourceHash:sourceHash});
+  await assert.rejects(federation.proposeCandidate({tissueId:'tissue:first-organism',source:nextSource,parentSourceHash:sourceHash}),/candidate limit/);
+  assert.equal((await federation.verifyCandidate(p.candidateId)).status,'rejected');
+ }
+ assert.equal(federation.snapshot().candidates.length,2);
+});
 
 async function buildTissue(federation) {
   const sourceHash = hash(baseSource);

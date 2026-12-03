@@ -25,7 +25,7 @@ export function run(){
  return {schema:"wayglass.gateway-001/v1",source:"local-numerical-simulation",method:"RK4; eight phase oscillators; seeded intrinsic frequencies; perturb oscillator 3 at t=10 by 1.8 rad",cases,ensemble,checks};
 }
 export function observeLoom(receipt,observe=()=>{}){
- if(receipt?.schema!=="wayglass.eightfold-loom/v2"||!Number.isSafeInteger(receipt.withness?.cycle)||!receipt.quantum?.jobId)throw Error("Expected existing Loom v2 receipt");
+ if(!["wayglass.eightfold-loom/v2","wayglass.eightfold-loom/v3"].includes(receipt?.schema)||!Number.isSafeInteger(receipt.withness?.cycle)||!receipt.quantum?.jobId)throw Error("Expected attributable Loom v2 or v3 encounter receipt");
  const r=run();const linked={schema:r.schema,source:r.source,loom:{cycle:receipt.withness.cycle,jobId:receipt.quantum.jobId,source:receipt.quantum.source},checks:r.checks,ensemble:r.ensemble};
  observe({status:"completed",routeId:"gateway-001",provider:"local",model:"coupled-phase-oscillators",receipt:linked});return linked;
 }

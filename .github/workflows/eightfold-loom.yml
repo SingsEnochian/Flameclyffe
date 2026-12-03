@@ -7,6 +7,10 @@ on:
       - 'experiments/wtl-bio-001/**'
       - 'lib/wayglass-*'
       - 'lib/wyrdrune/canonical.cjs'
+      - 'lib/wyrdrune/loom-*.wtl'
+      - 'test/wayglass/loom-*'
+      - 'scripts/wayglass-loom-*'
+      - 'package.json'
       - '.github/workflows/eightfold-loom.yml'
   push:
     branches: ['wayglass/current', 'research/wtl-bio-001']
@@ -26,6 +30,7 @@ jobs:
           python-version: '3.13'
       - run: pip install -r experiments/wtl-bio-001/requirements.txt
       - run: npm run wayglass:test:loom
+      - run: node --test apps/wayglass/src/eightfold-external.test.mjs experiments/wtl-bio-001/import-external.test.mjs
       - run: python -m unittest discover -s experiments/wtl-bio-001 -p 'test_*.py'
       - name: Local control and independent process recovery (no provider account)
         run: |

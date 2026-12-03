@@ -23,7 +23,9 @@ export function applyLivingMaterialTheme(theme,{root=globalThis.document?.docume
 export function installMaterialLayout({helm,dock,root=globalThis.document?.documentElement,scope=globalThis}){
   let previous='';
   const measure=()=>{
-    const value=Math.ceil(helm.offsetHeight+dock.offsetHeight+64)+'px';
+    const content=scope.document?.querySelector?.('#app'),h=helm.getBoundingClientRect?.(),c=content?.getBoundingClientRect?.();
+    const beside=h&&c&&h.right<=c.left+1;
+    const value=Math.ceil((beside?0:helm.offsetHeight)+dock.offsetHeight+64)+'px';
     if(value!==previous){root.style.setProperty('--wg-chrome-space',value);previous=value;}
   };
   const observer=typeof scope.ResizeObserver==='function'?new scope.ResizeObserver(measure):null;

@@ -58,6 +58,37 @@ async function copyTree(from, to) {
     path.join(runtime,'timeline-evidence-comparison.mjs'),
   );
 
+  // Preserve the native ESM dependency tree inside the installation. Relative
+  // imports resolve here even after the development checkout is unavailable.
+  const loomRuntime=path.join(runtime,'loom');
+  const loomSources=['eightfold-loom.mjs','eightfold-development.mjs','wtl-cell-ecology.js','wtl-cell-tissue.js',
+    'wtl-cell-program.js','wtl-cell-peer-tests.js','wtl-cell-harmony.js','wtl-cell-sonic-space.js','wtl-mobius-geometry.js','living-observer-model.js'];
+  for(const name of loomSources){
+    const target=path.join(loomRuntime,'apps/wayglass/src',name);await fsp.mkdir(path.dirname(target),{recursive:true});
+    await fsp.copyFile(path.join(repoRoot,'apps/wayglass/src',name),target);
+  }
+  // .js modules are ESM without depending on the source repository package file.
+  await fsp.writeFile(path.join(loomRuntime,'apps/wayglass/package.json'),JSON.stringify({type:'module'}));
+  for(const name of ['wayglass-loom-runtime.mjs','wayglass-loom-heartbeat.mjs','wayglass-loom-kernel.cjs','wayglass-loom-lawsmith.cjs',
+    'wayglass-mobius.cjs','wayglass-autopoietic-runtime.cjs','wayglass-constitutional-federation.cjs',
+    'wayglass-stop-receipt.cjs','wayglass-return-trial.cjs','wayglass-continuation-packet.cjs']){
+    const target=path.join(loomRuntime,'lib',name);await fsp.mkdir(path.dirname(target),{recursive:true});
+    await fsp.copyFile(path.join(repoRoot,'lib',name),target);
+  }
+  for(const name of ['runtime.mjs','canonical.cjs','loom-neural.wtl','loom-synapse.wtl','loom-cell.wtl','loom-circuit.wtl']){
+    const target=path.join(loomRuntime,'lib/wyrdrune',name);await fsp.mkdir(path.dirname(target),{recursive:true});
+    await fsp.copyFile(path.join(repoRoot,'lib/wyrdrune',name),target);
+  }
+  const runtimeFiles=[];
+  async function hashRuntime(relative=''){
+    for(const name of (await fsp.readdir(path.join(loomRuntime,relative))).sort()){
+      const file=path.posix.join(relative,name),absolute=path.join(loomRuntime,file);
+      if((await fsp.stat(absolute)).isDirectory())await hashRuntime(file);
+      else if(file!=='runtime-manifest.json'){const bytes=await fsp.readFile(absolute);runtimeFiles.push({path:file,bytes:bytes.length,sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')});}
+    }
+  }
+  await hashRuntime();await fsp.writeFile(path.join(loomRuntime,'runtime-manifest.json'),JSON.stringify({schema:'wayglass.loom-installation/v1',files:runtimeFiles}));
+
   await fsp.rm(destination, { recursive: true, force: true });
   await copyTree(source, destination);
 

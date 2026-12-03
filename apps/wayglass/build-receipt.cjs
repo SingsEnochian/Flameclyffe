@@ -26,6 +26,8 @@ async function createBuildReceipt({repoRoot,destination}){
   }catch{/* An archive build remains usable, but cannot attest canonical source. */}
   const receipt={schema:'wayglass.build-receipt/v1',sourceHead,sourceBranch,dirtyInputs,
     materialArchitecture:'faeberpunk',files};
+  try{receipt.loomRuntime=JSON.parse(await fs.readFile(path.resolve(destination,'../../wayglass-runtime/loom/runtime-manifest.json'),'utf8'));}
+  catch(error){if(error.code!=='ENOENT')throw error;}
   await fs.writeFile(path.join(destination,'wayglass-build.json'),JSON.stringify(receipt,null,2)+'\n');
   return receipt;
 }
@@ -50,7 +52,17 @@ async function verifyServedBuild({baseUrl,stagedRoot,expectedHead,requireClean=t
     const bytes=await get(file.path);
     if(bytes.length!==file.bytes||digest(bytes)!==file.sha256)throw Error('Served asset differs from its receipt: '+file.path);
   }
+  if(receipt.loomRuntime){
+    if(receipt.loomRuntime.schema!=='wayglass.loom-installation/v1'||!receipt.loomRuntime.files?.length)throw Error('Invalid Loom installation receipt');
+    const root=path.resolve(stagedRoot,'../../wayglass-runtime/loom');
+    for(const file of receipt.loomRuntime.files){
+      if(!/^(lib|apps)\/[a-zA-Z0-9_.\/-]+$/.test(file.path)||file.path.split('/').includes('..'))throw Error('Unsafe Loom runtime resource');
+      const bytes=await fs.readFile(path.join(root,file.path));
+      if(bytes.length!==file.bytes||digest(bytes)!==file.sha256)throw Error('Installed Loom differs from build receipt: '+file.path);
+    }
+  }
   return {schema:'wayglass.served-build-verification/v1',sourceHead:receipt.sourceHead,
-    materialArchitecture:receipt.materialArchitecture,verifiedFiles:receipt.files.length,clean:receipt.dirtyInputs.length===0,verified:true};
+    materialArchitecture:receipt.materialArchitecture,verifiedFiles:receipt.files.length,
+    ...(receipt.loomRuntime?{verifiedLoomRuntimeFiles:receipt.loomRuntime.files.length}:{}),clean:receipt.dirtyInputs.length===0,verified:true};
 }
 module.exports={createBuildReceipt,verifyServedBuild};
