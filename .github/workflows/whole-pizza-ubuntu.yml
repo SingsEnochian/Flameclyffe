@@ -21,8 +21,6 @@ jobs:
   boot:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      HEARTHGATE_DATA_DIR: ${{ runner.temp }}/wayglass-data
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +32,8 @@ jobs:
             apps/starwell-server/package-lock.json
       - name: Ubuntu native prerequisites
         run: sudo apt-get update && sudo apt-get install -y build-essential python3 pkg-config
+      - name: Isolate test data
+        run: echo "HEARTHGATE_DATA_DIR=$RUNNER_TEMP/wayglass-data" >> "$GITHUB_ENV"
       - name: Shell syntax
         run: bash -n scripts/wayglass-ubuntu.sh
       - name: Install and build both applications
