@@ -188,6 +188,7 @@ case "${1:-help}" in
   smoke) smoke ;;
   preflight) check_node; npm run contracts:verify; npm run wayglass:test:loom; npm run wayglass:test:host; npm run wayglass:test; npm run arcsweep:test; build ;;
   anchor|rest) anchor ;;
+  studio) shift; check_node; exec node --env-file-if-exists="$CONFIG" scripts/wayglass-studio.mjs "$@" ;;
   goal) shift; check_node; exec node --env-file-if-exists="$CONFIG" scripts/wayglass-goals.mjs "$@" ;;
   goal-service-install) goal_service_install ;;
   goal-service-start) systemctl --user start wayglass-goals.timer ;;
@@ -202,5 +203,5 @@ case "${1:-help}" in
   service-start) systemctl --user start wayglass-ubuntu.service ;;
   service-stop) systemctl --user stop wayglass-ubuntu.service ;;
   logs) journalctl --user -u wayglass-ubuntu.service -n 100 --no-pager ;;
-  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|goal|goal-service-install|goal-service-start|goal-service-stop|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
+  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|studio|goal|goal-service-install|goal-service-start|goal-service-stop|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
 esac

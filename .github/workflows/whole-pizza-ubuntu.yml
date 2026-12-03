@@ -40,7 +40,7 @@ jobs:
         run: bash scripts/wayglass-ubuntu.sh setup
       - name: Contract and runtime tests
         run: |
-          node --test test/wayglass-ubuntu-operator.test.mjs test/wayglass-ubuntu-tending.test.mjs
+          node --test test/wayglass-ubuntu-operator.test.mjs test/wayglass-ubuntu-tending.test.mjs test/wayglass-ubuntu-studio.test.mjs
           npm run wayglass:test:loom
           npm run wayglass:test:host
           npm run wayglass:test

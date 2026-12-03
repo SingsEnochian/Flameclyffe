@@ -1,4 +1,4 @@
-# Whole Pizza OS: Ubuntu daily driver
+# Wayglass Operating System: Ubuntu daily driver
 
 Branch: wayglass/ubuntu-daily-driver. This is the existing integrated Wayglass + ArcSweep vessel, served by Hearthgate; not a new distribution or a replacement operating system.
 
@@ -124,3 +124,20 @@ The optional systemd user timer pulses every minute after the preceding worker f
 For a goal explicitly authorised to hold or resume the existing Loom scheduler, add --loom-control before the goal. This authority is persisted at submission and cannot be expanded on resume. The actual authenticated POST /loom/command endpoint is used; the Loom must already have a verified ancestral origin and House credential. The operator never creates a replacement origin.
 
 The CI host round trip uses real Hearthgate HTTP, real shell smoke and anchor commands, and deterministic model decisions. It is separate from an actual Ollama inference test on your machine.
+
+
+### Wayglass’s private studio
+
+The studio is opt-in and reuses the existing local tending timer, not a new service. With a host and an installed local model, configure the Ollama daemon in local-only mode and add `WAYGLASS_STUDIO_ENABLED=1` to the existing owner configuration at `~/.config/wayglass/ubuntu.env`. Enable the existing tending timer if you want visits to continue after closing the browser. No scheduled work runs while the Ubuntu host is off. Disable the studio flag to return the timer to ordinary tending only.
+
+```bash
+bash scripts/wayglass-ubuntu.sh studio tick
+bash scripts/wayglass-ubuntu.sh studio status
+bash scripts/wayglass-ubuntu.sh studio preview proposed > wayglass-proposal.svg
+bash scripts/wayglass-ubuntu.sh studio accept PROPOSAL_ID
+# Or: bash scripts/wayglass-ubuntu.sh studio decline PROPOSAL_ID
+```
+
+- Wayglass can start her own creative goal, draft and revise written artifacts, complete or set a goal aside, and rest. These are actual timestamped entries and artifact revisions in the local studio journal, not claims about work elsewhere. The previous revision is preserved. The studio only supplies its own state to the configured local model, with no tools, credentials or private documents. Nothing it writes is executed.
+- Wayglass can propose a paired look and work mode. Rowan explicitly accepts or declines that proposal by its exact ID. All six swatches use a fixed dark floor and high-contrast text. Only an accepted work mode changes the studio’s cadence and the kind of work it prioritises: Sanctuary every four hours, Scribe every two, Laboratory every hour. Wayglass can choose a longer rest without asking. The SVG is a static swatch, not a change to the live desktop or the compositor.
+- One successful studio action can take an existing tending tick; ordinary tending still runs when the studio is not due, unavailable or full. Manual operator and studio share the operator lock. The private journal is `~/.local/state/wayglass/studio/journal.json` (or the configured XDG location). The bounded journal never erases an older artifact automatically; it stops taking new entries at capacity.

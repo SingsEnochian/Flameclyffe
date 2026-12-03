@@ -4,9 +4,10 @@ import {homedir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runVoyage} from './wayglass-operator.mjs';
+import {studioTick} from './wayglass-studio.mjs';
 const state=join(process.env.XDG_STATE_HOME||join(homedir(),'.local/state'),'wayglass');
 export const TENDING_GOAL='Inspect Whole Pizza readiness and the eight Loom developmental clocks, check available routes and Rarity, and create a return anchor. Respect held state; report failed observations and finish when useful checks are complete.';
-export async function tend({directory=state,env=process.env,fetchImpl=globalThis.fetch,run=runVoyage,print=console.log}={}){
+export async function tend({directory=state,env=process.env,fetchImpl=globalThis.fetch,run=runVoyage,studio=studioTick,print=console.log}={}){
   if(env.WAYGLASS_TENDING_ENABLED!=='1')return {status:'disabled'};
   const scheduled=join(directory,'tending');
   await mkdir(scheduled,{recursive:true,mode:0o700});
@@ -23,6 +24,12 @@ export async function tend({directory=state,env=process.env,fetchImpl=globalThis
       if(!res.ok||!valid(await res.json()))return {status:'offline'};
     }
   }catch{return {status:'offline'};}
+  if(env.WAYGLASS_STUDIO_ENABLED==='1'){
+    const result=await studio({directory,env,fetchImpl});
+    if(result.status==='recorded')return {status:'studio-recorded',entry:result.id,action:result.action};
+    if(result.status==='operator-busy')return result;
+    // A resting or unavailable studio never replaces ordinary tending.
+  }
   const args=['--pause-after','1',...(prior&&!prior.closed?['--resume']:[TENDING_GOAL])];
   try{
     const result=await run({args,env,directory:scheduled,lockPath:join(directory,'operator.lock'),fetchImpl,print});
