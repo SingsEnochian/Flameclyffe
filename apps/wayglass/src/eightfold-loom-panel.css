@@ -1,0 +1,10 @@
+.loom-reading{margin-block:1.25rem;padding:clamp(1rem,3vw,2rem);min-width:0;overflow-wrap:anywhere}
+.loom-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-block:1rem}
+.loom-actions button{min-height:44px}
+.loom-reading output{display:block;margin-block:1rem}
+.loom-organs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem}
+.loom-organs>div{padding:.8rem;border:1px solid var(--wg-mat-etch);border-radius:1rem;background:var(--wg-mat-glass)}
+.loom-organs dt{font-weight:600;color:var(--wg-mat-ink)}
+.loom-organs dd{margin:.4rem 0 0;color:var(--wg-mat-muted)}
+.loom-reading pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:25rem;overflow:auto}
+.loom-reading details{margin-block:.9rem}

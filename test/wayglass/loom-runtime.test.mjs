@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,readFile,writeFile,readdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openLoomRuntime,verifyLoomMigration} from '../../lib/wayglass-loom-runtime.mjs';
+import kernelModule from '../../lib/wayglass-loom-kernel.cjs';
+import {createEightfoldLoom} from '../../apps/wayglass/src/eightfold-loom.mjs';
+
+test('native durable Return restores exact clocks, pending intent, hold and executable migration',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'wayglass-loom-runtime-'));
+ const kernel=await kernelModule.createLoomKernel(),ancestor=createEightfoldLoom({observe:()=>{}}).snapshot();
+ let owner=await openLoomRuntime({directory,ancestor,kernel});t.after(async()=>{await owner.close();await rm(directory,{recursive:true,force:true});});
+ await assert.rejects(openLoomRuntime({directory,kernel}),/live writer/);
+ const out=await owner.command({kind:'advance',organ:'neural'});
+ assert.equal(out.receipt.nativeReturn.receipts.length,8);
+ await owner.command({kind:'prepare'});await owner.command({kind:'hold'});
+ const before=owner.snapshot(),checkpoint=await owner.exportMigration();await owner.close();
+ owner=await openLoomRuntime({directory,kernel});assert.deepEqual(owner.snapshot(),before);
+ assert.equal(owner.summary().held,true);
+ const migrated=await verifyLoomMigration(checkpoint,{kernel});assert.deepEqual(migrated.loom.snapshot(),before);
+ await owner.command({kind:'resume'});await owner.command({kind:'advance',organ:'cellular'});
+ assert.notDeepEqual(owner.snapshot(),before);assert.deepEqual(migrated.loom.snapshot(),before);
+ await owner.close();
+ const files=(await readdir(join(directory,'events'))).filter(name=>name.endsWith('.json'));
+ const path=join(directory,'events',files[1]),saved=JSON.parse(await readFile(path,'utf8'));
+ saved.command.kind='resume';await writeFile(path,JSON.stringify(saved));
+ await assert.rejects(openLoomRuntime({directory,kernel}),/continuity mismatch/);
+});
+test('failed durable publication never advances live state and does not prevent later commands',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'wayglass-loom-failure-'));
+ let fail=true;
+ const owner=await openLoomRuntime({directory,ancestor:createEightfoldLoom({observe:()=>{}}).snapshot(),beforePersist:()=>{if(fail)throw Error('disk fixture refused');}});
+ t.after(async()=>{await owner.close();await rm(directory,{recursive:true,force:true});});const before=owner.snapshot();
+ await assert.rejects(owner.command({kind:'advance',organ:'neural'}),/disk fixture/);assert.deepEqual(owner.snapshot(),before);
+ assert.equal((await readdir(join(directory,'events'))).length,0);
+ fail=false;await owner.command({kind:'advance',organ:'neural'});assert.equal(owner.summary().organs.neural.ticks,'1');
+});
+test('Feather overtakes a queued organ step without faulting the scheduler and explicit resume develops again',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'wayglass-loom-feather-race-'));
+ let unlock,entered;const gate=new Promise(resolve=>{unlock=resolve;}),ready=new Promise(resolve=>{entered=resolve;});let first=true;
+ const owner=await openLoomRuntime({directory,ancestor:createEightfoldLoom({observe:()=>{}}).snapshot(),beforePersist:async()=>{if(first){first=false;entered();await gate;}}});
+ t.after(async()=>{unlock();await owner.close();await rm(directory,{recursive:true,force:true});});
+ const pending=owner.command({kind:'advance',organ:'neural'});await ready;
+ const held=owner.command({kind:'hold'});owner.start();await new Promise(resolve=>setTimeout(resolve,30));unlock();await pending;await held;
+ await new Promise(resolve=>setTimeout(resolve,350));assert.equal(owner.summary().held,true);assert.equal(owner.summary().runtime.schedulerError,null);
+ const sum=()=>Object.values(owner.summary().organs).reduce((n,organ)=>n+BigInt(organ.ticks),0n),before=sum();
+ await owner.command({kind:'resume'});
+ const deadline=Date.now()+3000;while(sum()===before&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,40));
+ assert.ok(sum()>before);assert.equal(owner.summary().runtime.schedulerError,null);
+});
+test('an existing journal publication cannot be replaced by a competing transition',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'wayglass-loom-publication-race-'));
+ const owner=await openLoomRuntime({directory,ancestor:createEightfoldLoom({observe:()=>{}}).snapshot()});
+ t.after(async()=>{await owner.close();await rm(directory,{recursive:true,force:true});});
+ const target=join(directory,'events','00000000000000000001.json'),original='preserved competing writer receipt';
+ await writeFile(target,original,{flag:'wx'});const before=owner.snapshot();
+ await assert.rejects(owner.command({kind:'advance',organ:'neural'}),error=>error.code==='EEXIST');
+ assert.equal(await readFile(target,'utf8'),original);assert.deepEqual(owner.snapshot(),before);
+});

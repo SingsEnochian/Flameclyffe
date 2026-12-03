@@ -40,6 +40,8 @@ globalThis.addEventListener('wayglass:motion',event=>{if(event.detail?.enabled==
 
 import { openWayglassAuthorization } from './authorization.js';
 import { resumeHouseSession } from './house-steward-session.js';
+import {installLoomFeather} from './eightfold-loom-client.js';
+installLoomFeather();
 import { installWayglassField } from './glass-field.js';
 import { installMotionChoreography } from './motion-choreography.js';
 import { installKeyboardControls } from './keyboard-controls.js';

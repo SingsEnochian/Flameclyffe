@@ -7,6 +7,10 @@ on:
       - 'experiments/wtl-bio-001/**'
       - 'lib/wayglass-*'
       - 'lib/wyrdrune/canonical.cjs'
+      - 'lib/wyrdrune/loom-*.wtl'
+      - 'test/wayglass/loom-*'
+      - 'scripts/wayglass-loom-*'
+      - 'package.json'
       - '.github/workflows/eightfold-loom.yml'
   push:
     branches: ['wayglass/current', 'research/wtl-bio-001']

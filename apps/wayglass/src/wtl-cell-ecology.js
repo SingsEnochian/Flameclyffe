@@ -1,17 +1,17 @@
 // Spatial ecology for WTL cells. Positions are local to this experimental tissue.
 // No global clocks, network, model calls, or visual side effects.
-import {createCellTissue} from './wtl-cell-tissue.js';
+import {createCellTissue,restoreDevelopmentalTissue} from './wtl-cell-tissue.js';
 import {authorCellProgram,compileCellProgram,executeCellProgram,reviseCellProgram} from './wtl-cell-program.js';
 import {authorPeerTest,runPeerTest} from './wtl-cell-peer-tests.js';
 import {listenAndReply,composeDialogue} from './wtl-cell-harmony.js';
 import {sonicPitch,replyByRatio,projectAudible} from './wtl-cell-sonic-space.js';
 
-export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.2,renewalAge=100}={}) {
+export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.2,renewalAge=100,_state=null,kernel=null}={}) {
   if(!Number.isSafeInteger(seed)||seed<0||seed>2147483647) throw Error('Invalid seed');
   if(!Number.isFinite(radius)||radius<=0||radius>100) throw Error('Invalid radius');
   if(!Number.isFinite(mutationRate)||mutationRate<0||mutationRate>1) throw Error('Invalid mutation rate');
   if(!Number.isSafeInteger(renewalAge)||renewalAge<3||renewalAge>10000) throw Error('Invalid renewal age');
-  const tissue=createCellTissue({maxCells});
+  const tissue=_state?restoreDevelopmentalTissue(_state.tissue):createCellTissue({maxCells});
   const exchanges=[];
   // Attributed observations reach each cell through the existing tissue owner.
   function exchange(inputs) {
@@ -62,7 +62,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
     }
     return {traits:result,change:null};
   };
-  let generation=0,randomState=seed;
+  let generation=0,randomState=seed,development=null,nativeKernel=kernel;
   const random=()=>{randomState=(Math.imul(1664525,randomState)+1013904223)>>>0;return randomState/4294967296;};
   function plant(id,role='explorer',x=0,y=0) {
     if(!Number.isFinite(x)||!Number.isFinite(y)) throw Error('Invalid coordinates');
@@ -81,6 +81,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       .map(([other])=>other).sort();
   }
   function step() {
+    if(development)throw Error('Use asynchronous native activity under the developmental law');
     if(tissue.snapshot().paused) return {births:[],signals:0,paused:true};
     generation++;
     const before=tissue.snapshot().cells;
@@ -265,6 +266,214 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
     // Position, mutation history, phrase memory and lineage remain unchanged.
     return result;
   }
+  function activateDevelopment({namespace='loom',capacity=maxCells,kernel:providedKernel=kernel}={}){
+    if(development)throw Error('Ecology developmental law already selected');
+    if(!providedKernel?.execute||!providedKernel?.author)throw Error('Native WTL kernel required');
+    nativeKernel=providedKernel;
+    tissue.activateDevelopment({namespace,capacity});
+    development={version:1,kernel:nativeKernel.manifest,activity:'0',memory:{},relationships:{},
+      programmes:{},choices:{},decisions:[],observations:[],cursors:{},structures:[],retiredCells:[],births:{}};
+    for(const cell of tissue.snapshot().cells){
+      development.memory[cell.id]={value:0,received:[],interpretations:[]};development.cursors[cell.id]=0;
+      development.choices[cell.id]={active:null,declined:[],policy:'author'};
+      development.births[cell.id]={kind:'adopted',legacyBirthTick:birthTicks.get(cell.id),activity:'0'};
+    }
+    // The old subset remains executable and attributable, without relabelling it
+    // as a programme produced by the canonical compiler.
+    for(const [author,items] of programLibrary){for(const item of items){
+      const programme={...structuredClone(item),author,kernel:'wtl-cell-subset-v0',origin:'ancestral-cell-programme',parents:[]};
+      development.programmes[item.id]=programme;
+    }}
+    return snapshot();
+  }
+  function requireDevelopment(id){
+    if(!development||!nativeKernel)throw Error('Native developmental law required');
+    const cell=tissue.cell(id);return cell;
+  }
+  function installProgramme(id,programme,{select=true,origin='local-programme-proposal'}={}){
+    requireDevelopment(id);
+    if(!programme||programme.kernel!==nativeKernel.version||typeof programme.source!=='string'||!Array.isArray(programme.parents))throw Error('Incompatible programme kernel');
+    const compiled=nativeKernel.compile(programme.source);
+    if(compiled.sourceHash!==programme.sourceHash)throw Error('Programme source identity mismatch');
+    const expected=nativeKernel.programme({cellId:programme.author,source:programme.source,parents:programme.parents});
+    if(expected.id!==programme.id)throw Error('Programme authorship or lineage identity mismatch');
+    for(const parent of programme.parents)if(!Object.hasOwn(development.programmes,parent))throw Error('Unknown programme ancestor');
+    const entry={...structuredClone(programme),origin};
+    if(development.programmes[entry.id]&&JSON.stringify(development.programmes[entry.id])!==JSON.stringify(entry))throw Error('Programme identity already belongs to another record');
+    development.programmes[entry.id]=entry;
+    const library=programLibrary.get(id)||[];
+    if(!library.some(p=>p.id===entry.id))library.push({...entry,generation});
+    programLibrary.set(id,library);
+    development.decisions.push({cell:id,programme:entry.id,decision:'preserve',clock:development.activity,origin});
+    if(select)chooseProgramme(id,entry.id,'retain');
+    return structuredClone(entry);
+  }
+  function chooseProgramme(id,programmeId,decision='retain'){
+    requireDevelopment(id);
+    const programme=Object.hasOwn(development.programmes,programmeId)?development.programmes[programmeId]:null;if(!programme)throw Error('Unknown programme');
+    if(!['retain','decline','retire'].includes(decision))throw Error('Invalid programme decision');
+    const choice=development.choices[id];
+    if(decision==='retain'){
+      if(programme.kernel!==nativeKernel.version&&programme.kernel!=='wtl-cell-subset-v0')throw Error('No executable kernel for inherited programme');
+      choice.active=programmeId;choice.policy='selected';
+    }else{
+      if(!choice.declined.includes(programmeId))choice.declined.push(programmeId);
+      if(choice.active===programmeId)choice.active=null;
+      choice.policy='rest-until-choice';
+    }
+    development.decisions.push({cell:id,programme:programmeId,decision,clock:development.activity});
+    return structuredClone(choice);
+  }
+  function authorProgramme(id,{gain,parents=[]}={}){
+    const cell=requireDevelopment(id),genes=traits.get(id);
+    const curiosity=Number.isFinite(genes.curiosity)?genes.curiosity:0;
+    const programme=nativeKernel.author({cellId:id,gain:gain??((curiosity+1)/5+(cell.twist-.5)*.2),parents});
+    return installProgramme(id,programme,{origin:'cell-context-native-wtl'});
+  }
+  function combineProgrammes(id,parents){
+    requireDevelopment(id);
+    for(const parent of parents)if(!Object.hasOwn(development.programmes,parent))throw Error('Unknown programme ancestor');
+    return installProgramme(id,nativeKernel.combine({cellId:id,parents}),{origin:'cell-context-native-wtl'});
+  }
+  function offerObservation(id,observation){
+    requireDevelopment(id);
+    if(!observation||!Number.isFinite(observation.value)||!observation.source)throw Error('Attributed finite observation required');
+    development.observations.push({id,...structuredClone(observation)});
+    return development.observations.length-1;
+  }
+  function pendingObservation(id){
+    const start=development.cursors[id]||0;
+    for(let i=start;i<development.observations.length;i++)if(development.observations[i].id===id)return {index:i,value:development.observations[i]};
+    development.cursors[id]=development.observations.length;
+    return null;
+  }
+  function inheritBirth(birth,parentId){
+    const parent=positions.get(parentId),theta=2*Math.PI*random(),distance=.25+random()*.5;
+    positions.set(birth.id,{x:parent.x+Math.cos(theta)*distance,y:parent.y+Math.sin(theta)*distance});
+    adaptation.set(birth.id,{sent:0,heard:0});
+    const inherited={traits:structuredClone(traits.get(parentId)),change:null};
+    const numeric=Object.keys(inherited.traits).filter(key=>typeof inherited.traits[key]==='number'&&Number.isFinite(inherited.traits[key]));
+    if(numeric.length&&random()<mutationRate){
+      const gene=numeric[Math.floor(random()*numeric.length)],previous=inherited.traits[gene];
+      const next=previous+(random()-.5)*.2*(1+Math.abs(previous));
+      if(Number.isFinite(next)){inherited.traits[gene]=next;inherited.change={gene,previous,next};}
+      else inherited.change={gene,previous,offered:String(next),status:'instrument-overflow'};
+    }
+    traits.set(birth.id,inherited.traits);
+    lexicons.set(birth.id,[...(lexicons.get(parentId)||[])]);birthTicks.set(birth.id,generation);
+    development.memory[birth.id]={value:development.memory[parentId].value,ancestors:[{cell:parentId,clock:development.activity}],received:[],interpretations:[]};development.cursors[birth.id]=development.observations.length;
+    development.births[birth.id]={kind:'developmental-birth',parent:parentId,activity:development.activity};
+    const parentChoice=development.choices[parentId];
+    development.choices[birth.id]={active:parentChoice.active,declined:[],policy:parentChoice.active?'selected':'author'};
+    const inheritedProgrammes=(programLibrary.get(parentId)||[]).map(p=>structuredClone(p));
+    programLibrary.set(birth.id,inheritedProgrammes);
+    for(const programme of inheritedProgrammes)programLineages.push({generation,parent_id:parentId,child_id:birth.id,
+      ancestor_program_id:programme.id,source:programme.source,kernel:programme.kernel||'wtl-cell-subset-v0',developmentClock:development.activity,kind:'inherited-executable-copy',verification:{status:'retained-for-kernel-verification'}});
+    if(inherited.change)mutations.push({generation,parent_id:parentId,child_id:birth.id,...inherited.change});
+    return birth;
+  }
+  function divideDevelopment(id){return inheritBirth(tissue.divideDevelopment(id),id);}
+  async function activity(id,{neural=0,restThreshold=12,signalThreshold=.15,divideThreshold=60,growthThreshold=.25,neuralStructureContext={},operationBudget=10000}={}){
+    let cell=requireDevelopment(id);
+    if(tissue.isPaused())return {paused:true,id};
+    if(cell.state==='dormant')return {dormant:true,id};
+    for(const offer of development.structures.filter(item=>item.kind==='deferred-offer'&&item.to===id&&!item.deliveredAt)){
+      try{tissue.signal(offer.from,id,'developmental-offer',{response:offer.response,programme:offer.programme,clock:offer.clock,deferred:true});
+        offer.deliveredAt=development.activity;
+      }catch(error){if(!/Signal queue full/.test(error.message))throw error;break;}
+    }
+    cell=tissue.cell(id);
+    if(!Number.isFinite(neural)||Math.abs(neural)>1)throw Error('Invalid neural cellular pathway');
+    if(!Number.isSafeInteger(operationBudget)||operationBudget<1||operationBudget>100000)throw Error('Invalid programme execution resource instrument');
+    const choice=development.choices[id];
+    if(!choice.active&&choice.policy==='author')authorProgramme(id);
+    const programme=development.programmes[choice.active];
+    if(!programme){const rested=tissue.activity(id,{intention:'rest'});
+      development.activity=(BigInt(development.activity)+1n).toString();return {id,rested,programmeDeclined:true};}
+    const next=pendingObservation(id),peer=cell.signals[0]||null;
+    const seeds={channel:id,input:next?.value.value||0,neural,remembered:development.memory[id].value,
+      peer:Number(peer?.payload?.response)||0,energy:cell.energy,rest_threshold:restThreshold,signal_threshold:signalThreshold,
+      proposed_role:cell.role,inherited_programme:programme.id,division_threshold:divideThreshold,growth_threshold:growthThreshold,
+      ...Object.fromEntries(Object.entries(neuralStructureContext).filter(([name])=>new RegExp('\\b'+name+'\\b').test(programme.source)))};
+    let remainingOperations=operationBudget;
+    async function executeProgramme(selected,inputs,seen=new Set()){
+      if(seen.has(selected.id))throw Error('Cyclic programme inheritance');
+      if(remainingOperations<1)throw Error('Programme composition operation budget exhausted');
+      const branch=new Set(seen);branch.add(selected.id);let result;
+      if(selected.kernel==='wtl-cell-subset-v0'){
+        const ancestral=executeCellProgram(compileCellProgram(selected.source));
+        const tones=ancestral.output.filter(o=>o.kind==='tone');
+        const inheritedSignal=tones.length?tones.reduce((n,p)=>n+p.value/96,0)/tones.length:0;
+        result={...await nativeKernel.run('cell',{...inputs,input:inputs.input+inheritedSignal},{principal:id,maxOperations:remainingOperations}),
+          ancestral,interpretation:'wtl-cell-subset-v0-through-native-context'};
+      }else{
+        const components=[];
+        for(const componentId of selected.components||[]){
+          const component=development.programmes[componentId];if(!component)throw Error('Missing executable programme ancestor');
+          components.push(await executeProgramme(component,inputs,branch));
+        }
+        const context=components.length?{...inputs,left_response:components[0].output[0].response,right_response:components[1].output[0].response}:inputs;
+        result=await nativeKernel.execute(selected.source,context,{principal:id,maxOperations:remainingOperations});
+        if(components.length)result.components=components;
+      }
+      remainingOperations-=result.operations;return result;
+    }
+    const result=await executeProgramme(programme,seeds);
+    const output=result.output[0];
+    if(result.output.length!==1||!output||!Number.isFinite(output.response)||Math.abs(output.response)>1||typeof output.intention!=='string')throw Error('Programme does not expose a compatible cellular interpretation');
+    const intention=['rest','listen','offer'].includes(output.intention)?output.intention:'rest';
+    const event=tissue.activity(id,{intention,response:output.response,provenance:{programme:programme.id,sourceHash:result.sourceHash,kernel:programme.kernel,
+      observation:next?.index??null,execution:result.execution.lineage?.root}});
+    development.activity=(BigInt(development.activity)+1n).toString();
+    if(next){development.cursors[id]=next.index+1;development.memory[id].received.push(next.index);}
+    development.memory[id].value=output.response;
+    development.memory[id].interpretations.push({clock:development.activity,programme:programme.id,output:structuredClone(output),sourceHash:result.sourceHash,
+      execution:result.execution,observation:next?.index??null,peer:peer?.from||null});
+    if(output.role!==undefined&&output.role!==cell.role)tissue.transform(id,output.role,{cost:0});
+    if(output.traits!==undefined){
+      if(!output.traits||typeof output.traits!=='object'||Array.isArray(output.traits))throw Error('Invalid proposed local traits');
+      // Preserve compound digital traits rather than flattening them into the
+      // initial scalar gene vocabulary. Canonical encoding rejects host values
+      // and non-finite numbers; the typed WTL structure remains intact.
+      nativeKernel.digest(output.traits);
+      traits.set(id,{...traits.get(id),...structuredClone(output.traits)});
+    }
+    if(output.intention==='decline')chooseProgramme(id,programme.id,'decline');
+    if(output.intention==='hibernate')tissue.dormancy(id,true,'cell-authored programme');
+    if(output.programme_gain!==undefined){
+      if(!Number.isFinite(output.programme_gain))throw Error('Non-finite cell programme revision');
+      authorProgramme(id,{gain:output.programme_gain,parents:[programme.id]});
+    }
+    const delivered=[];
+    if(intention==='offer')for(const target of neighbours(id)){
+      try{tissue.signal(id,target,'developmental-offer',{response:output.response,programme:programme.id,clock:development.activity});
+        delivered.push(target);adaptation.get(id).sent++;adaptation.get(target).heard++;
+        const key=id+'>'+target,previous=development.relationships[key];
+        development.relationships[key]={from:id,to:target,first:previous?.first||development.activity,last:development.activity,exchanges:(previous?.exchanges||0)+1};
+      }catch(error){if(!/Signal queue full/.test(error.message))throw error;
+        // Keep a deferred offer rather than deleting it because an inbox is busy.
+        development.structures.push({kind:'deferred-offer',from:id,to:target,response:output.response,programme:programme.id,clock:development.activity});}
+    }
+    cell=tissue.cell(id);let birth=null;
+    if(output.wants_division===true&&cell.energy>=divideThreshold){
+      try{birth=divideDevelopment(id);}catch(error){if(!/capacity/.test(error.message))throw error;
+        development.structures.push({kind:'deferred-growth',parent:id,clock:development.activity,reason:'concurrent resource allocation'});}
+    }
+    return {id,event,programme:programme.id,output:structuredClone(output),delivered,birth:birth?.id||null,operations:operationBudget-remainingOperations,
+      ...(!['rest','listen','offer','decline','hibernate'].includes(output.intention)?{uninterpretedIntention:output.intention}:{})};
+  }
+  function exportState(){
+    if(!development)throw Error('Developmental ecology codec requires explicit activation');
+    return structuredClone({config:{maxCells,seed,radius,mutationRate,renewalAge},tissue:tissue.exportState(),generation,randomState,development,
+      maps:{positions:[...positions],adaptation:[...adaptation],traits:[...traits],lexicons:[...lexicons],birthTicks:[...birthTicks],programLibrary:[...programLibrary]},
+      arrays:{exchanges,mutations,utterances,retirements,wyrdruneExpressions,constructions,programs,projectDecisions,programLineages,harmonicDialogues}});
+  }
+  if(_state){
+    if(!nativeKernel||JSON.stringify(_state.development?.kernel)!==JSON.stringify(nativeKernel.manifest))throw Error('Developmental ecology kernel mismatch');
+    generation=_state.generation;randomState=_state.randomState;development=structuredClone(_state.development);
+    for(const [name,map] of Object.entries({positions,adaptation,traits,lexicons,birthTicks,programLibrary}))for(const [id,value] of _state.maps[name])map.set(id,structuredClone(value));
+    for(const [name,list] of Object.entries({exchanges,mutations,utterances,retirements,wyrdruneExpressions,constructions,programs,projectDecisions,programLineages,harmonicDialogues}))for(const item of _state.arrays[name])list.push(structuredClone(item));
+  }
   function snapshot(){
     const core=tissue.snapshot();
     return {...core,generation,exchanges:structuredClone(exchanges),positions:Object.fromEntries(positions),
@@ -277,7 +486,14 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       programLineages:programLineages.map(p=>({...p,verification:{...p.verification}})),
       programLibrary:Object.fromEntries([...programLibrary].map(([id,items])=>[id,items.map(p=>({...p}))])),
       programs:programs.map(p=>({...p,result:{...p.result,output:p.result.output.map(x=>({...x}))},provenance:{...p.provenance}})),
-      constructions:constructions.map(p=>({...p,builders:[...p.builders],specification:{...p.specification,effects:[...p.specification.effects]},provenance:{...p.provenance}}))};
+      constructions:constructions.map(p=>({...p,builders:[...p.builders],specification:{...p.specification,effects:[...p.specification.effects]},provenance:{...p.provenance}})),
+      ...(development?{development:structuredClone(development)}:{})};
   }
-  return Object.freeze({plant,step,exchange,neighbours,transform,snapshot,feather:tissue.feather,resume:tissue.resume});
+  return Object.freeze({plant,step,exchange,neighbours,transform,snapshot,feather:tissue.feather,resume:tissue.resume,
+    activateDevelopment,activity,authorProgramme,combineProgrammes,installProgramme,chooseProgramme,offerObservation,divideDevelopment,exportState,
+    configureResources:tissue.configureResources,dormancy:tissue.dormancy,cell:tissue.cell,cellClock:tissue.cellClock,
+    selectedProgramme:id=>{const selected=development?.choices[id]?.active,programme=selected?development.programmes[selected]:null;return programme?{id:programme.id,author:programme.author,kernel:programme.kernel,sourceHash:programme.sourceHash,parents:[...programme.parents]}:null;},
+    ids:tissue.ids,isPaused:tissue.isPaused,
+    fork:()=>createCellEcology({...exportState().config,_state:exportState(),kernel:nativeKernel})});
 }
+export function restoreDevelopmentalEcology(state,{kernel}={}){return createCellEcology({...state.config,_state:state,kernel});}

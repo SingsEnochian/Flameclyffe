@@ -1,14 +1,19 @@
 import {createCellEcology} from './wtl-cell-ecology.js';
 import {mobiusRibbon} from './wtl-mobius-geometry.js';
 import {recordWayglassRouteObservation} from './living-observer-model.js';
+import {createEightfoldDevelopment,DEVELOPMENT_SCHEMA} from './eightfold-development.mjs';
 
 const clone=v=>JSON.parse(JSON.stringify(v));
+// Neither untrusted snapshots nor HTTP clients can invoke trusted hydration.
+const hydrateDevelopment=Symbol('trusted-live-development-copy');
+const performDevelopment=Symbol('candidate-development-transition');
 export const LOOM_SCHEMA='wayglass.eightfold-loom/v2';
 export function createEightfoldLoom({seed=7,width=3,config={},observe=recordWayglassRouteObservation}={}) {
   config=clone({version:1,maxStates:1024,cellOptions:{},...config});
   if(config.version!==1||!Number.isSafeInteger(config.maxStates)||config.maxStates<4||
     !Number.isSafeInteger(width)||width<2||width>30||2**width>config.maxStates)throw Error('Dense state resource budget exceeded; configure maxStates or another representation');
-  const n=2**width,ecology=createCellEcology({seed,...config.cellOptions});
+  const n=2**width;
+  let ecology=createCellEcology({seed,...config.cellOptions}),development=null,transition=Promise.resolve();
   for(let i=0;i<4;i++)ecology.plant('loom-'+i,'explorer',i*.5,0);
   let state=Array(n).fill(0),links=Array.from({length:n},(_,i)=>({from:i,to:(i+1)%n,weight:.4}));
   let angles=Array(width).fill(Math.PI/2),phases=Array(width).fill(0),history=[],pending=null,paused=false;
@@ -20,12 +25,14 @@ export function createEightfoldLoom({seed=7,width=3,config={},observe=recordWayg
       ...angles.map((_,i)=>'h q['+i+'];'),'c = measure q;'].join('\n')+'\n';
   }
   function prepare() {
+    if(development)throw Error('Use the asynchronous developmental encounter API');
     if(paused)throw Error('Feather: loom paused');
     if(!pending)pending={cycle:history.length+1,qasm:qasm()};
     return clone(pending);
   }
   // External circuits retain their own provenance, never a generated intent.
   function prepareExternal({qasm:externalQasm,archiveSha256,jobId}={}) {
+    if(development)throw Error('Use attributable developmental substrate adapters');
     if(paused)throw Error('Feather: loom paused');
     if(pending||jobs.has(jobId)||typeof jobId!=='string'||!jobId||
       typeof externalQasm!=='string'||!externalQasm.trim()||
@@ -34,6 +41,7 @@ export function createEightfoldLoom({seed=7,width=3,config={},observe=recordWayg
     return clone(pending);
   }
   function accept(measurement) {
+    if(development)throw Error('Use the asynchronous developmental encounter API');
     if(paused)throw Error('Feather: loom paused');
     const {cycle,jobId,backend,counts,source,orderedShots}=clone(measurement);
     if(!pending||cycle!==pending.cycle||typeof jobId!=='string'||!jobId||jobs.has(jobId)||
@@ -86,10 +94,70 @@ export function createEightfoldLoom({seed=7,width=3,config={},observe=recordWayg
     try{observe({status:'completed',routeId:'eightfold-loom',provider:backend,model:source,receipt:{epistemic_register:source==='ibm-runtime'?'hardware-measurement-and-local-computation':source+'-and-local-computation'}});}catch{}
     return clone(receipt);
   }
-  const snapshot=()=>clone({schema:LOOM_SCHEMA,seed,width,config,history,pending,paused});
-  return Object.freeze({prepare,prepareExternal,accept,snapshot,
+  const snapshot=()=>development?development.snapshot():clone({schema:LOOM_SCHEMA,seed,width,config,history,pending,paused});
+  function activateDevelopment(configuration={}, {kernel}={}){
+    if(development)throw Error('Development is already active');
+    if(pending)throw Error('Resolve the ancestral pending encounter before changing its developmental law');
+    const ancestor=snapshot();
+    const ports={read:()=>({state,links,angles,phases,history,pending,paused,width,jobs:[...jobs]}),
+      write:patch=>{
+        if(Object.hasOwn(patch,'state'))state=patch.state;
+        if(Object.hasOwn(patch,'links'))links=patch.links;
+        if(Object.hasOwn(patch,'angles'))angles=patch.angles;
+        if(Object.hasOwn(patch,'phases'))phases=patch.phases;
+        if(Object.hasOwn(patch,'history'))history=patch.history;
+        if(Object.hasOwn(patch,'pending'))pending=patch.pending;
+        if(Object.hasOwn(patch,'paused'))paused=patch.paused;
+        if(Object.hasOwn(patch,'width'))width=patch.width;
+        if(Object.hasOwn(patch,'jobs')){jobs.clear();for(const job of patch.jobs)jobs.add(job);}
+      },ecology:()=>ecology,replaceEcology:value=>{ecology=value;},qasm};
+    development=createEightfoldDevelopment(ports,{configuration,kernel,ancestor});
+    return development.summary();
+  }
+  function forkDevelopment(){
+    if(!development)throw Error('Activate native development first');
+    const saved=development.snapshot(),fork=restoreEightfoldLoom(saved.ancestor);
+    fork.activateDevelopment(saved.activation,{kernel:development.kernel});
+    fork[hydrateDevelopment](saved);return fork;
+  }
+  function developmentCommand(command){
+    // A rejected programme, measurement or partial asynchronous transition never
+    // changes the live owner. Reads see the last completely committed state.
+    const execute=async()=>{
+      const candidate=forkDevelopment(),result=await candidate[performDevelopment](command);
+      development.hydrate(candidate.snapshot());return result;
+    };
+    const result=transition.then(execute);transition=result.catch(()=>{});return result;
+  }
+  return Object.freeze({prepare,prepareExternal,accept,snapshot,activateDevelopment,developmentCommand,forkDevelopment,
+    developmentSummary:()=>{if(!development)throw Error('Native development is inactive');return development.summary();},
+    [hydrateDevelopment]:saved=>development.hydrate(saved),
+    [performDevelopment]:command=>development.perform(command),
     run:async transport=>{if(pending?.external)throw Error('External encounter is replay only');const p=prepare();return accept({...await transport(p),cycle:p.cycle});},
-    feather:()=>{paused=true;},resume:()=>{paused=false;}});
+    feather:()=>development?developmentCommand({kind:'hold'}):void(paused=true),
+    resume:()=>development?developmentCommand({kind:'resume'}):void(paused=false)});
+}
+
+export async function restoreDevelopingEightfoldLoom(saved,{kernel,observe=()=>{}}={}){
+  if(saved?.schema!==DEVELOPMENT_SCHEMA||!Array.isArray(saved.events))throw Error('Unsupported developmental snapshot');
+  // Cold Return verifies the original lineage and executes every attributable
+  // transition. Hydration is reserved for copies of this process's live state.
+  const loom=restoreEightfoldLoom(saved.ancestor,{observe});
+  loom.activateDevelopment(saved.activation,{kernel});
+  for(const event of saved.events)await loom[performDevelopment](event.command);
+  if(kernel.digest(loom.snapshot())!==kernel.digest(saved))throw Error('Developmental Return replay mismatch');
+  return loom;
+}
+
+// Cold journal replay owns an unpublished instance. It needs no transactional
+// live fork at every historical step; all native programmes still execute.
+export async function replayDevelopingEightfoldJournal({ancestor,activation,records},{kernel,verifyTransition}={}){
+  const loom=restoreEightfoldLoom(ancestor);loom.activateDevelopment(activation,{kernel});
+  for(const record of records){
+    const result=await loom[performDevelopment](record.command);
+    await verifyTransition?.({loom,record,result});
+  }
+  return loom;
 }
 
 export function restoreEightfoldLoom(snapshot,{observe=()=>{}}={}) {

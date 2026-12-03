@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import kernelModule from '../../../lib/wayglass-loom-kernel.cjs';
+import {createCellEcology,restoreDevelopmentalEcology} from '../src/wtl-cell-ecology.js';
+test('native ecology exchanges attributed observations and preserves inherited choices through recovery',async()=>{
+ const kernel=await kernelModule.createLoomKernel(),ecology=createCellEcology({seed:7});
+ ecology.plant('a','explorer',0,0);ecology.plant('b','explorer',1,0);
+ ecology.activateDevelopment({namespace:'native',capacity:12,kernel});
+ assert.throws(()=>ecology.installProgramme('a',kernel.author({cellId:'a',gain:.7,parents:['constructor']})),/Unknown programme ancestor/);
+ ecology.offerObservation('a',{value:1,source:{kind:'test-observation',orderedIndex:0}});
+ const offered=await ecology.activity('a',{neural:.8});
+ assert.equal(offered.delivered.includes('b'),true);
+ const received=await ecology.activity('b',{neural:.3});
+ assert.ok(received.event.message);assert.equal(received.event.message.from,'a');
+ const child=ecology.divideDevelopment('b').id;
+ const inherited=ecology.snapshot().development.choices[child].active;
+ assert.equal(inherited,received.programme);
+ ecology.chooseProgramme(child,inherited,'decline');
+ assert.equal((await ecology.activity(child)).programmeDeclined,true);
+ const alternative=ecology.authorProgramme(child,{gain:1.2,parents:[inherited]});
+ const combined=ecology.combineProgrammes(child,[inherited,alternative.id]);
+ const run=await ecology.activity(child,{neural:.2});
+ assert.equal(run.programme,combined.id);
+ const snapshot=ecology.snapshot();
+ assert.ok(snapshot.programLineages.some(p=>p.child_id===child&&p.source));
+ assert.ok(snapshot.development.programmes[inherited]);
+ const restored=restoreDevelopmentalEcology(ecology.exportState(),{kernel});
+ assert.deepEqual(restored.snapshot(),snapshot);
+ const before=ecology.snapshot();await restored.activity('a',{neural:.4});
+ assert.deepEqual(ecology.snapshot(),before);
+});
+test('native programme specialisation is open-ended and age does not force retirement',async()=>{
+ const kernel=await kernelModule.createLoomKernel(),ecology=createCellEcology({renewalAge:3});
+ ecology.plant('a','explorer',0,0);ecology.activateDevelopment({kernel,capacity:4});
+ const source=kernel.sources.cell.replace('role: proposed_role','role: "cell-authored-unlisted-duty"')
+   .replace('wants_division: may_divide','wants_division: false, traits: {temporal: {strategy: "distributed", phases: 3}}');
+ ecology.installProgramme('a',kernel.programme({cellId:'a',source}));
+ for(let i=0;i<9;i++)await ecology.activity('a',{neural:.2});
+ assert.equal(ecology.cell('a').role,'cell-authored-unlisted-duty');
+ assert.equal(ecology.snapshot().retirements.length,0);
+ assert.equal(ecology.snapshot().development.memory.a.interpretations.length,9);
+ assert.deepEqual(ecology.snapshot().traits.a.temporal,{strategy:'distributed',phases:3});
+});
+test('unused new neural context preserves earlier programme execution bytes',async()=>{
+ const kernel=await kernelModule.createLoomKernel(),ecology=createCellEcology({seed:7});
+ ecology.plant('a','explorer',0,0);ecology.activateDevelopment({kernel,capacity:4});const previous=ecology.fork();
+ const historical=await previous.activity('a',{neural:.2});
+ const extended=await ecology.activity('a',{neural:.2,neuralStructureContext:{neural_index:0,neural_units:8}});
+ assert.deepEqual(extended,historical);assert.deepEqual(ecology.exportState(),previous.exportState());
+});

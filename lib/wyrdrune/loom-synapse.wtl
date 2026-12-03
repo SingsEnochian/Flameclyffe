@@ -1,0 +1,16 @@
+// Local eligibility and Hebbian plasticity. Inactive links retain their lineage.
+operator magnitude(x) = when x < 0 then -x else x;
+operator restrict(x, bound) = when x > bound then bound else when x < -bound then -bound else x;
+mobius scoped {
+  perceive {let coincidence = pre * post;}
+  compress {let trace = eligibility + trace_rate * (coincidence - eligibility);}
+  release {let proposed = weight + learning_rate * trace - decay * weight;}
+  verify {
+    require weight_bound > 0 else "invalid synaptic instrument";
+    require learning_rate >= 0 and decay >= 0 else "invalid plasticity instrument";
+  }
+  integrate {withness {participants: participants, field: channel, agreement: "local synaptic adaptation", commitment: "preserve prior connectivity"};}
+  choose {emit {weight: restrict(proposed, weight_bound), eligibility: trace, strength: magnitude(trace)};}
+  return {}
+  transcend {}
+}

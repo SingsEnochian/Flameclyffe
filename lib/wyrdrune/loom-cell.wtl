@@ -1,0 +1,21 @@
+// Cell programme blueprint. Descendants retain, revise, combine or decline it.
+// This source runs in the canonical WTL interpreter without host capabilities.
+operator magnitude(x) = when x < 0 then -x else x;
+operator personal_signal(x) = x * 0.7;
+mobius scoped {
+  perceive {let perceived = input + neural + remembered + peer;}
+  compress {let context = personal_signal(perceived);}
+  release {
+    let response = context / (1 + magnitude(context));
+    let intention = when energy < rest_threshold then "rest" else when magnitude(response) > signal_threshold then "offer" else "listen";
+    let may_divide = energy >= division_threshold and magnitude(response) > growth_threshold;
+  }
+  verify {
+    require response >= -1 and response <= 1 else "non-finite cellular response";
+    require energy >= 0 else "invalid energy observation";
+  }
+  integrate {withness {participants: participants, field: channel, agreement: "local cellular self-authority", commitment: "retain ancestry and allow refusal"};}
+  choose {emit {response: response, intention: intention, role: proposed_role, inherited: inherited_programme, wants_division: may_divide};}
+  return {}
+  transcend {}
+}

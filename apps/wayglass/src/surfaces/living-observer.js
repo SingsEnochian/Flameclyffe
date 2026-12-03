@@ -8,6 +8,7 @@ import {
 import { getSharedWayglassObserverInterior } from '../living-observer-self.js';
 import {readLatestQuadGestalt,subscribeQuadGestalt} from '../quad-eightfold-client.js';
 import { queueObserverDevelopmentProposal } from '../route-client.js';
+import {mountLoomPanel} from '../eightfold-loom-panel.js';
 
 import { observerNodes, platePoint, nodeAtPoint, angularDelta, createObserverRotation, OBSERVER_PLATE_SIZE } from '../living-observer-optics.js';
 import { readWonderLights, subscribeWonderLight, publishWonderLight, drawWonderLight } from '../wonder-light.js';
@@ -358,9 +359,11 @@ export async function mountWayglassLivingObserver(root) {
     if(!reduced&&!lowStim) animation=requestAnimationFrame(animate);
   }
   let unsubscribe=()=>{}, unsubscribeLight=()=>{}, unsubscribeQuad=()=>{};
+  const disposeLoom=mountLoomPanel(root);
   function cleanup() {
     if(disposed)return;
     disposed=true;
+    disposeLoom();
     cancelAnimationFrame(animation);clearInterval(timer);unsubscribe();unsubscribeLight();unsubscribeQuad();
     globalThis.removeEventListener?.('arcsweep:gesture-feedback', onExternalFeather);
     if(audioContext){audioContext.close().catch(()=>{});audioContext=null;}
