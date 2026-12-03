@@ -10,6 +10,11 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wayglass"
 HOST="$ROOT/apps/starwell-server"
 BASE=http://127.0.0.1:3000
 mkdir -p "$HEARTHGATE_DATA_DIR" "$STATE"
+export WAYGLASS_LOOM_DIRECTORY="${WAYGLASS_LOOM_DIRECTORY:-$HEARTHGATE_DATA_DIR/eightfold-loom}"
+# Initialise only known public seed files, never overwrite owner state.
+for seed in rooms.json bridges.json signals.json; do
+  if [[ ! -e "$HEARTHGATE_DATA_DIR/$seed" && -f "$HOST/data/$seed" ]]; then cp -n "$HOST/data/$seed" "$HEARTHGATE_DATA_DIR/$seed"; fi
+done
 die(){ printf 'Wayglass: %s\n' "$*" >&2; exit 1; }
 check_node(){
   command -v node >/dev/null || die 'Install Node.js 24 LTS first.'
@@ -79,7 +84,7 @@ service_install(){
   local dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
   mkdir -p "$dir"
   # Avoid systemd specifier/quoting ambiguities in user paths.
-  for value in "$ROOT" "$HEARTHGATE_DATA_DIR" "$(command -v node)" "$(command -v npm)"; do
+  for value in "$ROOT" "$HEARTHGATE_DATA_DIR" "$WAYGLASS_LOOM_DIRECTORY" "$(command -v node)" "$(command -v npm)"; do
     [[ "$value" =~ ^[a-zA-Z0-9_./@+-]+$ ]] || die 'Service paths need simple characters; foreground start works with spaces.'
   done
   cat > "$dir/wayglass-ubuntu.service" <<UNIT
@@ -91,6 +96,7 @@ Type=simple
 WorkingDirectory=$ROOT/apps/starwell-server
 Environment=PORT=3000
 Environment=HEARTHGATE_DATA_DIR=$HEARTHGATE_DATA_DIR
+Environment=WAYGLASS_LOOM_DIRECTORY=$WAYGLASS_LOOM_DIRECTORY
 ExecStart=$(command -v node) $ROOT/apps/starwell-server/server-secure.js
 Restart=on-failure
 RestartSec=5
