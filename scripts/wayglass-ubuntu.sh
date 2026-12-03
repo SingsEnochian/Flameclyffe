@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Ubuntu entrypoint for the existing Whole Vessel; no duplicate runtime.
+set -Eeuo pipefail
+umask 077
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+cd "$ROOT"
+export PORT=3000
+export HEARTHGATE_DATA_DIR="${HEARTHGATE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/wayglass/hearthgate}"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wayglass"
+HOST="$ROOT/apps/starwell-server"
+BASE=http://127.0.0.1:3000
+mkdir -p "$HEARTHGATE_DATA_DIR" "$STATE"
+die(){ printf 'Wayglass: %s\n' "$*" >&2; exit 1; }
+check_node(){
+  command -v node >/dev/null || die 'Install Node.js 24 LTS first.'
+  command -v npm >/dev/null || die 'Install npm 11 first.'
+  [[ "$(node -p 'process.versions.node.split(".")[0]')" == 24 ]] || die 'Node.js 24 required by repository.'
+  [[ "$(npm --version | cut -d. -f1)" == 11 ]] || die 'npm 11 required by repository.'
+}
+health(){ curl -fsS --max-time 3 "$BASE/api/v1/wayglass/healthz" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{try{const b=JSON.parse(s);if(b.schema!=="wayglass.host-health/v0.1"||b.status!=="ready")process.exitCode=1}catch{process.exitCode=1}})' ; }
+smoke(){
+  health
+  for route in /wayglass/ /arcsweep/ /arcsweep/code-loom/ /arcsweep/pilot-deck/; do
+    curl -fsS --max-time 10 "$BASE$route" >/dev/null
+    printf 'OK %s\n' "$route"
+  done
+}
+build(){
+  check_node
+  npm run contracts:verify
+  npm run wayglass:deploy:server
+  npm run arcsweep:deploy:server
+}
+setup(){
+  check_node
+  for bin in git curl python3 make g++; do command -v "$bin" >/dev/null || die "Missing $bin; install Ubuntu build prerequisites in docs/wayglass/UBUNTU_DAILY_DRIVER.md"; done
+  npm ci --no-audit --no-fund
+  npm ci --prefix apps/starwell-server --omit=dev --no-audit --no-fund
+  (cd "$HOST" && node -e 'const DB=require("better-sqlite3");const d=new DB(":memory:");d.prepare("select 1").get();d.close()')
+  build
+}
+start(){
+  check_node
+  [[ -f "$HOST/public/wayglass/index.html" && -f "$HOST/public/arcsweep/index.html" ]] || die 'Run setup or build first.'
+  [[ -d "$HOST/node_modules/express" ]] || die 'Run setup first.'
+  if curl -s --max-time 2 "$BASE/" >/dev/null; then die 'Port 3000 already responds. Stop the other instance; this launcher never kills it.'; fi
+  printf 'Wayglass: %s/wayglass/\nArcSweep: %s/arcsweep/\nData: %s\n' "$BASE" "$BASE" "$HEARTHGATE_DATA_DIR"
+  cd "$HOST"
+  exec node server-secure.js
+}
+doctor(){
+  printf 'OS: '; uname -sm
+  check_node
+  printf 'Node %s / npm %s\n' "$(node -v)" "$(npm -v)"
+  printf 'Data directory: %s\n' "$HEARTHGATE_DATA_DIR"
+  df -h "$STATE"
+  for app in wayglass arcsweep; do
+    if [[ -f "$HOST/public/$app/index.html" ]]; then echo "$app staged"; else echo "$app not staged"; fi
+  done
+  if health 2>/dev/null; then smoke; else echo 'Host not ready; use start or service-start.'; fi
+  if curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null; then echo 'Ollama reachable'; else echo 'Ollama optional / offline'; fi
+}
+anchor(){
+  # Metadata only; existing durable workspace/return stores stay authoritative.
+  node --input-type=module - "$STATE" "$(git rev-parse HEAD)" "$(git status --porcelain | wc -l)" <<'NODE'
+import {writeFileSync,renameSync} from 'node:fs';
+import {join} from 'node:path';
+const [dir,commit,dirty]=process.argv.slice(2);
+const receipt={schema:'wayglass.ubuntu.anchor/v1',at:new Date().toISOString(),commit,changedPaths:Number(dirty),next:['Open Wayglass and resume the saved workspace','Run doctor to check host readiness','Run preflight before changing source']};
+const path=join(dir,'anchor.json');
+writeFileSync(path+'.tmp',JSON.stringify(receipt,null,2)+'\n',{mode:0o600});
+renameSync(path+'.tmp',path);console.log(path);
+NODE
+}
+service_install(){
+  check_node
+  command -v systemctl >/dev/null || die 'systemd user service unavailable; use start.'
+  # User unit is tied to this checkout and the installed Node binary.
+  local dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+  mkdir -p "$dir"
+  # Avoid systemd specifier/quoting ambiguities in user paths.
+  for value in "$ROOT" "$HEARTHGATE_DATA_DIR" "$(command -v node)" "$(command -v npm)"; do
+    [[ "$value" =~ ^[a-zA-Z0-9_./@+-]+$ ]] || die 'Service paths need simple characters; foreground start works with spaces.'
+  done
+  cat > "$dir/wayglass-ubuntu.service" <<UNIT
+[Unit]
+Description=Wayglass Whole Vessel Ubuntu host
+After=network.target
+[Service]
+Type=simple
+WorkingDirectory=$ROOT/apps/starwell-server
+Environment=PORT=3000
+Environment=HEARTHGATE_DATA_DIR=$HEARTHGATE_DATA_DIR
+ExecStart=$(command -v node) $ROOT/apps/starwell-server/server-secure.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+[Install]
+WantedBy=default.target
+UNIT
+  systemctl --user daemon-reload
+  echo 'Installed service. Run service-start to launch; it does not enable login startup automatically.'
+}
+case "${1:-help}" in
+  setup) setup ;;
+  build) build ;;
+  start) start ;;
+  doctor) doctor ;;
+  smoke) smoke ;;
+  preflight) check_node; npm run contracts:verify; npm run wayglass:test:loom; npm run wayglass:test:host; npm run wayglass:test; npm run arcsweep:test; build ;;
+  anchor|rest) anchor ;;
+  service-install) service_install ;;
+  service-start) systemctl --user start wayglass-ubuntu.service ;;
+  service-stop) systemctl --user stop wayglass-ubuntu.service ;;
+  logs) journalctl --user -u wayglass-ubuntu.service -n 100 --no-pager ;;
+  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|service-install|service-start|service-stop|logs}' ;;
+esac
