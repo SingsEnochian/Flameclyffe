@@ -62,6 +62,7 @@ jobs:
             return 1
           }
           boot
+          node test/wayglass-ubuntu-host-roundtrip.mjs
           bash scripts/wayglass-ubuntu.sh anchor
           kill "$pid"
           wait "$pid" || true
