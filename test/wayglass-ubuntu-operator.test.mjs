@@ -97,3 +97,34 @@ test('Loom mutations are opt-in for a voyage and authenticated on the host',asyn
  assert.equal(result.history[0].outcome.accepted,true);
  assert.equal((await executeAction('loomResume',{token:'',fetchImpl:()=>{throw Error('unexpected');}})).ok,false);
 });
+
+import {submitGoal,listGoals,workOnce} from '../scripts/wayglass-goals.mjs';
+test('Loom control is explicitly scoped and dispatches a fixed authenticated mutation',async()=>{
+ await assert.rejects(operate({goal:'hold',decide:async()=> '{"action":"loomHold","reason":"hold"}',execute:()=>assert.fail('unexpected mutation')}),/not enabled/);
+ const out=await executeAction('loomHold',{token:'test',fetchImpl:async(url,opts)=>{
+  assert.match(url,/\/loom\/command$/);assert.equal(opts.method,'POST');assert.equal(opts.headers.authorization,'Bearer test');
+  assert.deepEqual(JSON.parse(opts.body),{kind:'hold'});return new Response(JSON.stringify({schema:'wayglass.loom-command/v1'}));
+ }});
+ assert.equal(out.accepted,true);
+ const pending=await executeAction('loom',{fetchImpl:async()=>new Response(JSON.stringify({status:'recovering'}),{status:202})});
+ assert.equal(pending.ok,false);
+});
+test('queue survives worker pulses and does not repeat completed goals',async t=>{
+ const directory=await scratch(t),effects=[];
+ const job=await submitGoal({directory,goal:'inspect then anchor'});
+ const run=opts=>runVoyage({...opts,env,fetchImpl:async(_url,req)=>{
+  const ctx=JSON.parse(JSON.parse(req.body).messages[1].content);
+  return reply({action:['doctor','smoke','anchor','finish'][ctx.history.length],reason:'test'});
+ },execute:async action=>{effects.push(action);return {ok:true};}});
+ assert.equal((await workOnce({directory,run,print:()=>{}})).status,'queued');
+ assert.equal((await workOnce({directory,run,print:()=>{}})).status,'completed');
+ assert.equal((await workOnce({directory,run,print:()=>{}})).status,'idle');
+ assert.deepEqual(effects,['doctor','smoke','anchor']);
+ assert.equal((await listGoals(directory))[0].id,job.id);
+});
+test('queue blocks interrupted mutation rather than replaying',async t=>{
+ const directory=await scratch(t),job=await submitGoal({directory,goal:'hold',allowLoomControl:true});
+ await writeFile(join(directory,job.id,'operator-return.json'),JSON.stringify({version:1,pending:{action:'loomHold'}}));
+ const out=await workOnce({directory,run:()=>assert.fail('replayed')});
+ assert.equal(out.status,'blocked');
+});
