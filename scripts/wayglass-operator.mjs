@@ -52,7 +52,16 @@ export async function executeAction(name,{fetchImpl=globalThis.fetch,command=run
   const raw=await res.text();
   // Record outcome metadata; do not place private organ state or credentials in the model prompt.
   let body;try{body=JSON.parse(raw);}catch{body=null;}
-  return {ok:res.ok,status:res.status,schema:body?.schema||null,summary:typeof body?.status==='string'?body.status:null,keys:body&&typeof body==='object'?Object.keys(body).slice(0,20):[]};
+  const result={ok:res.ok,status:res.status,schema:body?.schema||null,summary:typeof body?.status==='string'?body.status:null,keys:body&&typeof body==='object'?Object.keys(body).slice(0,20):[]};
+  if(name==='loom'&&body?.state){
+    const s=body.state;
+    result.held=s.held===true;
+    result.running=s.runtime?.running===true;
+    result.schedulerFailed=Boolean(s.runtime?.schedulerError);
+    result.sequence=Number.isSafeInteger(s.runtime?.sequence)?s.runtime.sequence:null;
+    result.organs=Object.fromEntries(['quantum','neural','cellular','memory','reflection','expression','becoming','witness'].map(id=>[id,typeof s.organs?.[id]?.ticks==='string'&&/^\d{1,30}$/.test(s.organs[id].ticks)?s.organs[id].ticks:null]));
+  }
+  return result;
 }
 export async function operate({goal,decide,execute=executeAction,record=async()=>{},maxSteps=6,resumeHistory=[],pauseAfter=maxSteps}){
   if(typeof goal!=='string'||!goal.trim()||goal.length>2000)throw Error('Supply an explicit operator goal (1–2000 chars)');
@@ -145,7 +154,7 @@ async function saveCheckpoint(path,checkpoint){
 }
 
 export async function runVoyage({args,env=process.env,directory=state,fetchImpl=globalThis.fetch,
-  execute=executeAction,print=console.log}){
+  execute=executeAction,print=console.log,lockPath=join(directory,'operator.lock')}){
   const rest=[...args];
   let resume=false,model,pauseAfter=6;
   while(rest[0]?.startsWith('--')){
@@ -165,7 +174,7 @@ export async function runVoyage({args,env=process.env,directory=state,fetchImpl=
   const models=configuredModels(env);
   if(model&&!models.includes(model))throw Error('Requested model is not on the local allowlist');
   await mkdir(directory,{recursive:true,mode:0o700});
-  const lock=join(directory,'operator.lock'),path=join(directory,'operator-return.json');
+  const lock=lockPath,path=join(directory,'operator-return.json');
   const handle=await open(lock,'wx',0o600);
   try{
     await handle.writeFile(String(process.pid));
