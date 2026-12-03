@@ -9,6 +9,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const base='http://127.0.0.1:3000/api/v1/wayglass';
 const state=join(process.env.XDG_STATE_HOME||join(homedir(),'.local/state'),'wayglass');
 const actions=Object.freeze({
+  organs:{kind:'inventory',description:'Discover all registered browser and developmental organs, maturity and operator bindings'},
   health:{kind:'get',path:'/healthz',description:'Read the actual host readiness endpoint'},
   loomHold:{kind:'post',path:'/loom/command',body:{kind:'hold'},description:'Pause endogenous Loom development and checkpoint it'},
   loomResume:{kind:'post',path:'/loom/command',body:{kind:'resume'},description:'Resume endogenous Loom development and checkpoint it'},
@@ -45,10 +46,16 @@ export async function executeAction(name,{fetchImpl=globalThis.fetch,command=run
   const a=actions[name];
   if(a.kind==='finish')return {ok:true,finished:true};
   if(a.kind==='command')return command(a.arg);
+  if(a.kind==='inventory'){
+    const {FIRST_WAYGLASS_ORGANS}=await import('../apps/wayglass/src/organ-donors.js');
+    const {DEVELOPMENT_ORGANS}=await import('../apps/wayglass/src/eightfold-development.mjs');
+    const bindings={'gateway-double-mobius':['doubleMobius'],'world-continuity-core':['kernel'],'memory-flight-recorder':['checkpoint','anchor'],'presence-nervous-system':['characters','routes']};
+    return {ok:true,registered:FIRST_WAYGLASS_ORGANS.map(o=>({id:o.organ_id,maturity:o.maturity,declaredCapabilities:o.capabilities,operatorRelatedActions:bindings[o.organ_id.split('.').at(-1)]||[]})),developmental:DEVELOPMENT_ORGANS,developmentalActions:['loom','checkpoint','loomHold','loomResume'],note:'Declared inventory; live state is checked separately. Related actions are not full organ adapters.'};
+  }
   if(a.kind==='rarity'){
-    const rarity=process.env.WAYGLASS_RARITY_ACCESS_TOKEN;
+    const rarity=process.env.WAYGLASS_RARITY_ACCESS_TOKEN||await readFile(process.env.WAYGLASS_RARITY_ACCESS_FILE||join(process.env.HEARTHGATE_DATA_DIR||join(homedir(),'.local/share/wayglass/hearthgate'),'wayglass-rarity-access.local.txt'),'utf8').then(s=>s.trim()).catch(()=>null);
     if(!rarity)return {ok:false,status:'Rarity bearer not configured for local probe'};
-    const res=await fetchImpl('http://127.0.0.1:3000/mcp',{headers:{authorization:'Bearer '+rarity},signal:AbortSignal.timeout(10000)});
+    const res=await fetchImpl('http://127.0.0.1:3000/mcp',{headers:{authorization:'Bearer '+rarity},redirect:'error',signal:AbortSignal.timeout(10000)});
     const data=await res.json();return {ok:res.ok,status:res.status,tools:Array.isArray(data.tools)?data.tools:[]};
   }
   if(a.kind==='post'&&!token)return {ok:false,status:'House credential required'};
