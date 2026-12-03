@@ -91,7 +91,11 @@ const root = document.querySelector('#app');
 
 // Bluebird provider authorization is an explicit connection action.
 // The local entry and other configured provider routes remain independently usable.
-installWayglassField({ host: document.body });
+// Ubuntu daily-driver profile: the full vessel remains selectable without changing source.
+const runtimeProfile = new URLSearchParams(location.search).get('profile') === 'focus' ? 'focus' : 'full';
+document.documentElement.dataset.wayglassRuntimeProfile = runtimeProfile;
+if (runtimeProfile === 'full') installWayglassField({ host: document.body });
+else document.body.dataset.wayglassField = 'css-fallback';
 installKeyboardControls({ root: document });
 
 const embodiment = detectEmbodimentCapabilities(globalThis);
