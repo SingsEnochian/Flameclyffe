@@ -10,10 +10,14 @@ import './watercolor-live-field.css';
 import './wyrdrune-cypher-material.css';
 import './runic-light.css';
 import './faeberpunk-materials.css';
+import './spatial-desktop.css';
+import { installSpatialDesktop } from './spatial-desktop.js';
 import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme,installMaterialLayout} from './living-material-theme.js';
 
 document.documentElement.dataset.wgMaterialArchitecture='faeberpunk';
 document.documentElement.dataset.wgLivingTheme=readLivingMaterialTheme();
+const spatialMode=location.pathname.endsWith('/spatial.html');
+if(spatialMode)document.documentElement.dataset.spatialShell='true';
 
 // Shared optical state, not an independent ritual executor.
 const opticalRoot=document.documentElement;
@@ -50,7 +54,7 @@ import { enterWayglassWorld, leaveWayglassWorld, recoverWayglassDeparture, readV
 import { inspectWayglassDoubleMobius, traverseWayglassDoubleMobius } from './route-client.js';
 import { installVoyageInbox } from './voyage-inbox.js';
 import { createWayglassSpellingController } from './spelling-assistance.js';
-import { mountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, listWayglassSurfaces } from './surface-registry.js';
+import { mountWayglassSurface, unmountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, listWayglassSurfaces } from './surface-registry.js';
 import { mountWayglassWorldContinuitySurface } from './surfaces/world-continuity.js';
 import { mountWayglassWritingRoom } from './surfaces/writing-room.js';
 import { mountWayglassSystemsSurface } from './surfaces/systems.js';
@@ -92,7 +96,7 @@ const root = document.querySelector('#app');
 // Bluebird provider authorization is an explicit connection action.
 // The local entry and other configured provider routes remain independently usable.
 // Ubuntu daily-driver profile: the full vessel remains selectable without changing source.
-const runtimeProfile = new URLSearchParams(location.search).get('profile') === 'focus' ? 'focus' : 'full';
+const runtimeProfile = spatialMode || new URLSearchParams(location.search).get('profile') === 'focus' ? 'focus' : 'full';
 document.documentElement.dataset.wayglassRuntimeProfile = runtimeProfile;
 if (runtimeProfile === 'full') installWayglassField({ host: document.body });
 else document.body.dataset.wayglassField = 'css-fallback';
@@ -343,6 +347,7 @@ function setDeckOpen(open,{focus=false}={}){
 switcher.addEventListener('click',()=>setDeckOpen(shell.hidden,{focus:true}));
 helmNav.addEventListener('click',()=>setDeckOpen(shell.hidden,{focus:true}));
 document.addEventListener('keydown',event=>{
+  if(spatialMode)return;
   if(event.key==='Escape'&&!shell.hidden){event.preventDefault();setDeckOpen(false,{focus:true});}
   else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
     event.preventDefault();setDeckOpen(true,{focus:true});
@@ -375,6 +380,7 @@ function mountSurface(surfaceId){
     spelling.apply(root);
     motion?.arrive(root);
     document.documentElement.dataset.wayglassSurface=surfaceId;
+    globalThis.dispatchEvent(new CustomEvent('wayglass:surface-mounted',{detail:{surfaceId}}));
     roomLabel.textContent=shipDeckDestinationLabel(surfaceId,surfaces);
     const activeLocus=faeberpunkLocusForRoom(surfaceId);
     for(const button of locusNav.querySelectorAll('[data-locus-room]')){
@@ -387,6 +393,10 @@ function mountSurface(surfaceId){
     }
     return result;
   });
+  mountQueue=request.catch(()=>{});return request;
+}
+function closeSurface(){
+  const request=mountQueue.then(()=>{unmountWayglassSurface(root);document.documentElement.dataset.wayglassSurface='';});
   mountQueue=request.catch(()=>{});return request;
 }
 function navigateAndFocus(surfaceId){
@@ -452,3 +462,4 @@ await wayglass.mount(entry.surface_id);
 installVoyageInbox(utilityDock);
 installMaterialLayout({helm,dock:utilityDock});
 installWayglassStoryComposition({observe:subscribeWayglassObserver});
+if(spatialMode)installSpatialDesktop({root,surfaces,mount:mountSurface,close:closeSurface,sound:wayglassSomaticSound});

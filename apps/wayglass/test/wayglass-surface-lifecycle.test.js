@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerWayglassSurface, mountWayglassSurface } from '../src/surface-registry.js';
+import { registerWayglassSurface, mountWayglassSurface, unmountWayglassSurface } from '../src/surface-registry.js';
 
 test('switching Wayglass rooms invokes instrument teardown exactly once per exit', async () => {
   const history=[], root={};
@@ -27,4 +27,17 @@ test('unknown rooms do not tear down an active view', async () => {
   await mountWayglassSurface('test:observer-no-destructive-unknown',root);
   await assert.rejects(mountWayglassSurface('nonexistent:room',root),/Unknown Wayglass surface/);
   assert.deepEqual(history,[]);
+});
+
+test('closing a spatial window tears down its active surface and clears the root', async () => {
+  const history=[];
+  const root={replaceChildren:()=>history.push('clear')};
+  registerWayglassSurface({
+    surface_id:'test:spatial-close-lifecycle',
+    mount:()=>()=>history.push('cleanup'),
+  });
+  await mountWayglassSurface('test:spatial-close-lifecycle',root);
+  unmountWayglassSurface(root);
+  unmountWayglassSurface(root);
+  assert.deepEqual(history,['cleanup','clear','clear']);
 });

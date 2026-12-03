@@ -48,3 +48,10 @@ export async function mountWayglassSurface(surfaceId, root) {
   activeMounts.set(root, { surfaceId: resolvedId, cleanup: typeof result === 'function' ? result : (typeof result?.destroy === 'function' ? () => result.destroy() : null) });
   return result;
 }
+
+export function unmountWayglassSurface(root) {
+  const prior = activeMounts.get(root);
+  if (prior?.cleanup) prior.cleanup();
+  activeMounts.delete(root);
+  root?.replaceChildren();
+}
