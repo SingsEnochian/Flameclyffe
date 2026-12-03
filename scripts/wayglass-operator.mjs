@@ -9,6 +9,9 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const base='http://127.0.0.1:3000/api/v1/wayglass';
 const state=join(process.env.XDG_STATE_HOME||join(homedir(),'.local/state'),'wayglass');
 const actions=Object.freeze({
+  health:{kind:'get',path:'/healthz',description:'Read the actual host readiness endpoint'},
+  loomHold:{kind:'post',path:'/loom/command',body:{kind:'hold'},description:'Pause endogenous Loom development and checkpoint it'},
+  loomResume:{kind:'post',path:'/loom/command',body:{kind:'resume'},description:'Resume endogenous Loom development and checkpoint it'},
   doctor:{kind:'command',arg:'doctor',description:'Inspect Whole Pizza host, disk, runtime and Ollama'},
   smoke:{kind:'command',arg:'smoke',description:'Verify both application routes'},
   anchor:{kind:'command',arg:'anchor',description:'Write a durable local return receipt'},
@@ -48,11 +51,12 @@ export async function executeAction(name,{fetchImpl=globalThis.fetch,command=run
     const res=await fetchImpl('http://127.0.0.1:3000/mcp',{headers:{authorization:'Bearer '+rarity},signal:AbortSignal.timeout(10000)});
     const data=await res.json();return {ok:res.ok,status:res.status,tools:Array.isArray(data.tools)?data.tools:[]};
   }
-  const res=await fetchImpl(base+a.path,{headers:token?{authorization:'Bearer '+token}:{},signal:AbortSignal.timeout(15000)});
+  if(a.kind==='post'&&!token)return {ok:false,status:'House credential required'};
+  const res=await fetchImpl(base+a.path,{method:a.kind==='post'?'POST':'GET',redirect:'error',headers:{...(token?{authorization:'Bearer '+token}:{}),...(a.kind==='post'?{'content-type':'application/json'}:{})},...(a.kind==='post'?{body:JSON.stringify(a.body)}:{}),signal:AbortSignal.timeout(15000)});
   const raw=await res.text();
   // Record outcome metadata; do not place private organ state or credentials in the model prompt.
   let body;try{body=JSON.parse(raw);}catch{body=null;}
-  const result={ok:res.ok,status:res.status,schema:body?.schema||null,summary:typeof body?.status==='string'?body.status:null,keys:body&&typeof body==='object'?Object.keys(body).slice(0,20):[]};
+  const result={ok:res.ok&&res.status!==202&&Boolean(body&&typeof body==='object'&&!body.error),status:res.status,schema:body?.schema||null,summary:typeof body?.status==='string'?body.status:null,keys:body&&typeof body==='object'?Object.keys(body).slice(0,20):[]};
   if(name==='loom'&&body?.state){
     const s=body.state;
     result.held=s.held===true;
@@ -61,15 +65,19 @@ export async function executeAction(name,{fetchImpl=globalThis.fetch,command=run
     result.sequence=Number.isSafeInteger(s.runtime?.sequence)?s.runtime.sequence:null;
     result.organs=Object.fromEntries(['quantum','neural','cellular','memory','reflection','expression','becoming','witness'].map(id=>[id,typeof s.organs?.[id]?.ticks==='string'&&/^\d{1,30}$/.test(s.organs[id].ticks)?s.organs[id].ticks:null]));
   }
+  if(a.kind==='post')result.accepted=result.ok&&body?.schema==='wayglass.loom-command/v1';
+  if(a.kind==='post'&&!result.accepted)result.ok=false;
   return result;
 }
-export async function operate({goal,decide,execute=executeAction,record=async()=>{},maxSteps=6,resumeHistory=[],pauseAfter=maxSteps}){
+export async function operate({goal,decide,execute=executeAction,record=async()=>{},maxSteps=6,resumeHistory=[],pauseAfter=maxSteps,allowLoomControl=false}){
   if(typeof goal!=='string'||!goal.trim()||goal.length>2000)throw Error('Supply an explicit operator goal (1–2000 chars)');
   if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>8)throw Error('Step budget must be 1–8');
+  const available=Object.fromEntries(Object.entries(actions).filter(([id,a])=>a.kind!=='post'||allowLoomControl));
   const history=[...resumeHistory];
   const stopAt=Math.min(maxSteps,history.length+pauseAfter);
   for(let step=history.length;step<stopAt;step++){
-    const decision=parseDecision(await decide({goal,history,actions:Object.fromEntries(Object.entries(actions).map(([id,a])=>[id,a.description]))}));
+    const decision=parseDecision(await decide({goal,history,actions:Object.fromEntries(Object.entries(available).map(([id,a])=>[id,a.description]))}));
+    if(!Object.hasOwn(available,decision.action))throw Error('Action not enabled for this voyage');
     if(decision.action!=='finish'&&history.some(item=>item.action===decision.action))throw Error("Action already recorded; paused without replaying it");
     await record({type:'decision',step,...decision});
     if(decision.action==='finish')return {finished:true,history};
@@ -156,11 +164,12 @@ async function saveCheckpoint(path,checkpoint){
 export async function runVoyage({args,env=process.env,directory=state,fetchImpl=globalThis.fetch,
   execute=executeAction,print=console.log,lockPath=join(directory,'operator.lock')}){
   const rest=[...args];
-  let resume=false,model,pauseAfter=6;
+  let resume=false,model,pauseAfter=6,allowLoomControl=false;
   while(rest[0]?.startsWith('--')){
     const flag=rest.shift();
     if(flag==='--')break;
     if(flag==='--resume')resume=true;
+    else if(flag==='--loom-control')allowLoomControl=true;
     else if(flag==='--model'){
       model=rest.shift();if(!model)throw Error('--model requires a local model tag');
     }else if(flag==='--pause-after'){
@@ -185,7 +194,8 @@ export async function runVoyage({args,env=process.env,directory=state,fetchImpl=
     if(prior?.pending)throw Error('Last action has no recorded outcome. Inspect the journal and reconcile it before resuming; nothing was replayed');
     if(resume&&(!prior||prior.closed))throw Error('No unfinished voyage to resume');
     if(!resume&&prior&&!prior.closed)throw Error('An unfinished voyage exists; use --resume');
-    const ck=resume?prior:{version:1,run:randomUUID(),goal,history:[],pending:null,closed:false};
+    if(resume&&allowLoomControl&&!prior.allowLoomControl)throw Error('Cannot expand a saved voyage authority on resume');
+    const ck=resume?prior:{version:1,run:randomUUID(),goal,history:[],pending:null,closed:false,allowLoomControl};
     const preferred=model||(models.includes(ck.model)?ck.model:models[0]);
     await saveCheckpoint(path,ck);
     const record=async item=>{
@@ -199,7 +209,7 @@ export async function runVoyage({args,env=process.env,directory=state,fetchImpl=
       print(JSON.stringify(event));
     };
     const decide=localDecider({models,preferred,record,fetchImpl});
-    const result=await operate({goal:ck.goal,decide,record,execute,resumeHistory:ck.history,pauseAfter});
+    const result=await operate({goal:ck.goal,decide,record,execute,resumeHistory:ck.history,pauseAfter,allowLoomControl:ck.allowLoomControl===true});
     await record({type:'return',finished:result.finished,paused:!!result.paused,steps:result.history.length});
     return {run:ck.run,model:ck.model,...result};
   }finally{await handle.close();await unlink(lock);}
