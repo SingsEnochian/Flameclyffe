@@ -39,3 +39,17 @@ html[data-spatial-shell="true"] .wc-surface .wc-composition{min-height:100%}
 @media(max-width:720px){.spatial-topbar{height:60px;gap:7px;padding:0 8px}.spatial-brand{min-width:0}.spatial-brand strong{font-size:.66rem}.spatial-brand small,.spatial-topbar>[data-spatial="launcher"] small{display:none}.spatial-topbar>[data-spatial="launcher"]{min-width:0;font-size:.7rem}.spatial-actions{gap:3px}.spatial-actions button{min-height:38px;font-size:.65rem;padding:5px}.spatial-desktop{top:60px}.spatial-window{min-width:280px}.spatial-intro{top:10vh}.spatial-intro h1{max-width:10ch}}
 @media(prefers-reduced-motion:reduce){#spatial-root *,#spatial-root *::before,#spatial-root *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(prefers-reduced-transparency:reduce){.spatial-topbar,.spatial-launcher,.spatial-dock{backdrop-filter:none;background:#07191e}}
+
+/* Living Watercolour can become the desktop's unframed painting surface. */
+#spatial-root .spatial-window:has(.wc-surface.wc-focus){inset:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none;resize:none;border:0;border-radius:0;box-shadow:none;z-index:0!important}
+#spatial-root .spatial-window:has(.wc-surface.wc-focus) .spatial-titlebar{display:none}
+#spatial-root .spatial-content:has(.wc-surface.wc-focus){overflow:hidden}
+html[data-spatial-shell="true"] .wg-spatial-app-root:has(.wc-focus),html[data-spatial-shell="true"] .wc-surface.wc-focus{height:100%;min-height:100%;padding:0}
+html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-head,html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-workbench{display:none!important}
+html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-composition{display:block;height:100%;min-height:100%;margin:0}
+html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-stage{width:100%;height:100%!important;min-height:100%!important;margin:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:#071921}
+html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-stage::after{display:none}
+html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-live-insight,html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-stage-meta,html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-paint-help,html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-instruments-toggle{display:none!important}
+html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-focus-paint{top:14px!important;right:16px!important;opacity:.78}
+html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-focus-paint:is(:hover,:focus-visible){opacity:1}
+html[data-wg-material-architecture] .wc-surface .wc-workbench .wc-faepunk-touch{position:relative;inset:auto;left:auto;right:auto;bottom:auto;transform:none;width:100%;min-height:0;outline:0;box-shadow:none}

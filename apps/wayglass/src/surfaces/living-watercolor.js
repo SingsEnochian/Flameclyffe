@@ -87,23 +87,25 @@ export async function mountLivingWatercolorSurface(root) {
           '<canvas id="wc-fluid" class="wc-fluid" aria-label="Watercolor canvas. Drag a finger, mouse or Pencil to paint; use arrow keys to move and Enter or Space to paint." aria-describedby="wc-paint-help wc-word-paint-status" tabindex="0"></canvas>',
           '<div class="wc-stage-meta" aria-hidden="true">WAYGLASS / AQUARELLE / PREMAQC</div>',
           '<button id="wc-instruments-toggle" type="button" class="wc-instruments-toggle glass-chip" aria-controls="wc-workbench" aria-expanded="false" aria-label="Open or close Wayglass instruments">✦ Instruments</button>',
-          '<button id="wc-focus-paint" type="button" class="wc-focus-paint glass-chip" aria-pressed="false">Focus painting</button>',
+          '<button id="wc-focus-paint" type="button" class="wc-focus-paint glass-chip" aria-pressed="false" aria-controls="wc-workbench">Focus painting</button>',
           '<span class="wc-brush-cursor" id="wc-brush-cursor" aria-hidden="true"></span>',
           '<p class="wc-paint-help" id="wc-paint-help"><span>Paint with a finger or Pencil. The watercolour responds to your gesture.</span> ',
           '<span id="wc-word-paint-status" role="status"></span></p>',
-          '<section class="wc-faepunk-touch" aria-label="Wyrdrune touch engine">',
-            '<span class="wc-faepunk-kicker">✧ FIRST CONTACT / FAEpunk</span>',
-            '<div class="wc-faepunk-touch-main"><button id="wc-first-touch" type="button" class="wc-faepunk-orb" aria-describedby="wc-touch-description wc-touch-status" aria-label="Touch Wayglass: run an authenticated Wyrdrune simulation">',
-              '<span class="wc-faepunk-orb-halo" aria-hidden="true">✧</span><span class="wc-faepunk-orb-label">Touch</span></button>',
-              '<div class="wc-faepunk-touch-meta"><strong>Touch the current</strong>',
-              '<p id="wc-touch-description">A real Wyrdrune run, a visible response. Synthetic test data only.</p></div></div>',
-            '<div class="wc-faepunk-modes" role="group" aria-label="Wyrdrune co-evolution profile">',
-              '<button type="button" data-wc-touch-mode="repair" aria-pressed="true">Soothe</button>',
-              '<button type="button" data-wc-touch-mode="expand" aria-pressed="false">Bloom</button></div>',
-            '<p id="wc-touch-status" class="wc-faepunk-status" role="status" aria-live="polite">Ready for an owner-authorised test pulse. No live model or production changes.</p>',
-          '</section>',
         '</div>',
         '<div id="wc-workbench" class="wc-workbench">',
+          '<details class="wc-contact-drawer"><summary>First Contact · Wyrdrune pulse</summary>',
+            '<section class="wc-faepunk-touch" aria-label="Wyrdrune touch engine">',
+              '<span class="wc-faepunk-kicker">✧ FIRST CONTACT / FAEpunk</span>',
+              '<div class="wc-faepunk-touch-main"><button id="wc-first-touch" type="button" class="wc-faepunk-orb" aria-describedby="wc-touch-description wc-touch-status" aria-label="Touch Wayglass: run an authenticated Wyrdrune simulation">',
+                '<span class="wc-faepunk-orb-halo" aria-hidden="true">✧</span><span class="wc-faepunk-orb-label">Touch</span></button>',
+                '<div class="wc-faepunk-touch-meta"><strong>Touch the current</strong>',
+                '<p id="wc-touch-description">A real Wyrdrune run, a visible response. Synthetic test data only.</p></div></div>',
+              '<div class="wc-faepunk-modes" role="group" aria-label="Wyrdrune co-evolution profile">',
+                '<button type="button" data-wc-touch-mode="repair" aria-pressed="true">Soothe</button>',
+                '<button type="button" data-wc-touch-mode="expand" aria-pressed="false">Bloom</button></div>',
+              '<p id="wc-touch-status" class="wc-faepunk-status" role="status" aria-live="polite">Ready for an owner-authorised test pulse. No live model or production changes.</p>',
+            '</section>',
+          '</details>',
           '<div class="wc-deck glass-panel" aria-label="Wayglass collaborative expression desk">',
             '<div class="wc-deck-header"><div><span class="eyebrow">Voice &amp; work surface</span>',
             '<h2 id="wc-title">Dream</h2></div><span class="wc-model-state" id="wc-route-state">Checking model routes</span></div>',
@@ -183,6 +185,16 @@ export async function mountLivingWatercolorSurface(root) {
   const q=id=>root.querySelector('#'+id);
   const canvas=q('wc-fluid'),stage=root.querySelector('.wc-stage');
   const instrumentsToggle=q('wc-instruments-toggle'),surface=root.querySelector('.wc-surface');
+  const focusButton=q('wc-focus-paint');
+  function setPaintingFocus(focused){
+    surface.classList.toggle('wc-focus',focused);
+    surface.classList.toggle('wc-instruments-open',!focused);
+    focusButton.textContent=focused?'Show instruments':'Focus painting';
+    focusButton.setAttribute('aria-pressed',String(focused));
+    instrumentsToggle.setAttribute('aria-expanded',String(!focused));
+    instrumentsToggle.textContent=focused?'✦ Instruments':'✦ Close instruments';
+  }
+  if(globalThis.document?.documentElement?.dataset.spatialShell==='true')setPaintingFocus(true);
   // The Living Watercolour is a place first. Desktop instruments are a real
   // drawer: opening it reallocates space instead of occluding the drawing area.
   listen(instrumentsToggle,'click',()=>{
@@ -682,12 +694,12 @@ export async function mountLivingWatercolorSurface(root) {
   listen(brushSize,'input',()=>{
     q('wc-brush-size-label').textContent=brushSize.value+'%';
   });
-  listen(q('wc-focus-paint'),'click',()=>{
-    const focused=root.querySelector('.wc-surface').classList.toggle('wc-focus');
-    q('wc-focus-paint').textContent=focused?'Show workbench':'Focus painting';
-    q('wc-focus-paint').setAttribute('aria-pressed',String(focused));
+  listen(focusButton,'click',()=>{
+    const focused=!surface.classList.contains('wc-focus');
+    setPaintingFocus(focused);
     paint();
-    feedback.textContent=focused?'Canvas focus is on. Use Show workbench to return.':'Workbench restored.';
+    if(focused)canvas.focus({preventScroll:true});
+    feedback.textContent=focused?'Painting fills the room. Use Show instruments to return.':'Instruments restored.';
   });
   listen(q('wc-paper'),'click',()=>{
     paperIsDark=!paperIsDark;
