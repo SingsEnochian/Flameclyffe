@@ -147,6 +147,39 @@ UNIT
   systemctl --user daemon-reload
   echo 'Tending installed; run tending-start to activate.'
 }
+goal_service_install(){
+  check_node
+  command -v systemctl >/dev/null || die 'systemd user service unavailable; use goal work.'
+  local dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+  mkdir -p "$dir"
+  for value in "$ROOT" "$CONFIG" "$(command -v node)" "$STATE"; do
+    [[ "$value" =~ ^[a-zA-Z0-9_./@+-]+$ ]] || die 'Service paths need simple characters.'
+  done
+  cat > "$dir/wayglass-goals.service" <<UNIT
+[Unit]
+Description=Wayglass durable goal worker
+After=wayglass-ubuntu.service
+[Service]
+Type=oneshot
+WorkingDirectory=$ROOT
+Environment=XDG_STATE_HOME=$(dirname "$STATE")
+ExecStart=$(command -v node) --env-file-if-exists=$CONFIG $ROOT/scripts/wayglass-goals.mjs work
+TimeoutStartSec=15min
+UMask=0077
+UNIT
+  cat > "$dir/wayglass-goals.timer" <<UNIT
+[Unit]
+Description=Wayglass goal queue pulse
+[Timer]
+OnActiveSec=10s
+OnUnitInactiveSec=60s
+Unit=wayglass-goals.service
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl --user daemon-reload
+  echo 'Goal worker installed. Run goal-service-start to activate; no automatic login startup.'
+}
 case "${1:-help}" in
   setup) setup ;;
   build) build ;;
@@ -155,6 +188,10 @@ case "${1:-help}" in
   smoke) smoke ;;
   preflight) check_node; npm run contracts:verify; npm run wayglass:test:loom; npm run wayglass:test:host; npm run wayglass:test; npm run arcsweep:test; build ;;
   anchor|rest) anchor ;;
+  goal) shift; check_node; exec node --env-file-if-exists="$CONFIG" scripts/wayglass-goals.mjs "$@" ;;
+  goal-service-install) goal_service_install ;;
+  goal-service-start) systemctl --user start wayglass-goals.timer ;;
+  goal-service-stop) systemctl --user stop wayglass-goals.timer; echo 'No new pulses; an active voyage may finish its current slice.' ;;
   operate) shift; check_node; exec node --env-file-if-exists="$CONFIG" scripts/wayglass-operator.mjs "$@" ;;
   tending-install) tending_install ;;
   tending-start) systemctl --user enable --now wayglass-tending.timer ;;
@@ -165,5 +202,5 @@ case "${1:-help}" in
   service-start) systemctl --user start wayglass-ubuntu.service ;;
   service-stop) systemctl --user stop wayglass-ubuntu.service ;;
   logs) journalctl --user -u wayglass-ubuntu.service -n 100 --no-pager ;;
-  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
+  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|goal|goal-service-install|goal-service-start|goal-service-stop|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
 esac
