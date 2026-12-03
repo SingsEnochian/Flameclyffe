@@ -84,3 +84,16 @@ test('interrupted action blocks resume before contacting any model',async t=>{
  const ck=JSON.parse(await readFile(join(directory,'operator-return.json'),'utf8'));
  assert.equal(ck.pending.action,'anchor');
 });
+
+test('Loom mutations are opt-in for a voyage and authenticated on the host',async()=>{
+ const decision=async()=>JSON.stringify({action:'loomHold',reason:'pause'});
+ await assert.rejects(operate({goal:'observe',decide:decision,execute:async()=>{throw Error('unexpected dispatch');}}));
+ const result=await operate({goal:'hold',allowLoomControl:true,maxSteps:1,decide:decision,
+  execute:async action=>executeAction(action,{token:'owner-test',fetchImpl:async(url,opts)=>{
+   assert.match(url,/\/loom\/command$/);assert.equal(opts.method,'POST');assert.equal(opts.headers.authorization,'Bearer owner-test');
+   assert.deepEqual(JSON.parse(opts.body),{kind:'hold'});
+   return new Response(JSON.stringify({schema:'wayglass.loom-command/v1'}));
+  }})});
+ assert.equal(result.history[0].outcome.accepted,true);
+ assert.equal((await executeAction('loomResume',{token:'',fetchImpl:()=>{throw Error('unexpected');}})).ok,false);
+});
