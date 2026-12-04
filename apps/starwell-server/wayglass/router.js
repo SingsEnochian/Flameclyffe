@@ -1156,12 +1156,10 @@ function createWayglassRouter({ inheritanceContext = null, fetchImpl = globalThi
     if (payload.route_id === 'auto:character' && !autoSeat) return res.status(400).json({ error: 'Auto character route needs a supported character seat.' });
     // Privacy conscious local-first routing, with an explicit receipt. This is host policy,
     // not an assertion that a character autonomously selected a provider.
-    const available = publicWayglassRoutes().filter(r => r.configured);
-    const preference = (/^(who am i|what is|why|how|where|first|do you|tell me)/i.test(cleanText(payload.input)) ||
-      (autoSeat && /\bEmergence Question\b|\bQuestion [1-6] of 6\b/i.test(cleanText(payload.input))))
-      ? ['openai:gpt', 'local:ollama', 'hf:inference', 'humain:m3-sandbox', 'humain:m3-preview']
-      : ['local:ollama', 'openai:gpt', 'hf:inference', 'humain:m3-sandbox', 'humain:m3-preview'];
-    const chosen = autoSeat ? preference.find(id => available.some(r => r.route_id === id)) : (payload.route_id || 'openai:gpt');
+    // Default cognition must not require purchased tokens or a cloud credential.
+    // An explicit external route remains available; never silently transfer
+    // a local conversation to a paid provider when the local model is offline.
+    const chosen = autoSeat ? 'local:ollama' : (payload.route_id || (payload.character_id === 'wayglass' ? 'wayglass:ship' : 'local:ollama'));
     const route = resolveWayglassRoute(chosen);
     if (!route) return res.status(404).json({ error: 'No usable Wayglass route.' });
     if (payload.character_id === 'wayglass' && route.route_id !== 'wayglass:ship') {
