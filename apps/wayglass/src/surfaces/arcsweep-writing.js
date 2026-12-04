@@ -346,14 +346,19 @@ export async function mountArcSweepWritingSurface(root) {
   const sharedObserverReading = consumeObserverContextForWriting();
   if (sharedObserverReading) input.value = [input.value,sharedObserverReading + '\n\n[My question about this observation:]\n'].filter(Boolean).join('\n\n');
   // Universal Codex stages only an explicitly reviewed text, never sends it.
-  try{
-    const staged=globalThis.sessionStorage?.getItem('wayglass:universal-codex:writing-handoff/v1');
-    if(staged&&staged.length<=11000){
-      const joined=[input.value.trim(),staged].filter(Boolean).join('\n\n');
-      if(joined.length<=11000){input.value=joined;
-        globalThis.sessionStorage?.removeItem('wayglass:universal-codex:writing-handoff/v1');}
-    }
-  }catch{/* Browser session unavailable; do not overwrite a live draft. */}
+  function consumeWritingHandoff(){
+    try{
+      const key='wayglass:universal-codex:writing-handoff/v1';
+      const staged=globalThis.sessionStorage?.getItem(key);
+      if(staged&&staged.length<=11000){
+        const joined=[input.value.trim(),staged].filter(Boolean).join('\n\n');
+        if(joined.length<=11000){input.value=joined;saveLocalDraft();
+          globalThis.sessionStorage?.removeItem(key);input.focus();}
+      }
+    }catch{/* Browser session unavailable; do not overwrite a live draft. */}
+  }
+  consumeWritingHandoff();
+  globalThis.addEventListener?.('wayglass:writing-handoff-staged',consumeWritingHandoff);
   saveLocalDraft();
 
   // This UI transports text and renders the Wyrdrune score. It does not
@@ -1129,6 +1134,7 @@ export async function mountArcSweepWritingSurface(root) {
     destroy() {
       if(!busy)saveLocalDraft();
       globalThis.removeEventListener?.('wayglass:command', handleWayglassCommand);
+      globalThis.removeEventListener?.('wayglass:writing-handoff-staged',consumeWritingHandoff);
       soundscapeDisposed = true;
       if (soundscapeTimer != null) globalThis.clearTimeout(soundscapeTimer);
       soundscapeAbort?.abort();

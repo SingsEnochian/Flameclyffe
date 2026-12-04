@@ -61,6 +61,7 @@ import { mountWayglassSystemsSurface } from './surfaces/systems.js';
 import { mountWayglassSpectrumSurface } from './surfaces/spectral-field.js';
 import { mountWayglassNativeVoice } from './surfaces/native-voice.js';
 import { mountSomaNova } from './surfaces/soma-nova.js';
+import { mountAmberRoom } from './surfaces/amber-room.js';
 import { mountUniversalCodex } from './surfaces/universal-codex.js';
 import { createWayglassSpectralField } from './spectral-field.js';
 import { mountWayglassVideoAtelier } from './surfaces/video-atelier.js';
@@ -130,6 +131,7 @@ registerWayglassSurfaceAlias('arcsweep:deck', 'wayglass:world-continuity');
 registerWayglassSurfaceAlias('arcsweep:writing-room', 'wayglass:writing-room');
 
 registerWayglassSurface({surface_id:'wayglass:soma-nova',label:'Wayglass · Soma Nova',mount:mountSomaNova});
+registerWayglassSurface({surface_id:'wayglass:amber-room',label:'Wayglass · Amber Room',mount:mountAmberRoom});
 registerWayglassSurface({surface_id:'wayglass:universal-codex',label:'Wayglass · Universal Codex',mount:mountUniversalCodex});
 
 
@@ -420,6 +422,7 @@ const wayglass = Object.freeze({
   organs: listWayglassOrgans,
   quadGestalt: readLatestQuadGestalt,
   mount: surfaceId=>spatialDesktop?spatialDesktop.navigate(surfaceId):mountSurface(surfaceId),
+  open: surfaceId=>spatialDesktop?spatialDesktop.open(surfaceId):mountSurface(surfaceId),
   connectBluebird: () => openWayglassAuthorization(),
   enter: ({ embodiment: entryEmbodiment = {}, ...entry } = {}) => enterWayglassWorld({
     ...entry,

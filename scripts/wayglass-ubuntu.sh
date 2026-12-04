@@ -53,6 +53,14 @@ start(){
   [[ -f "$HOST/public/wayglass/index.html" && -f "$HOST/public/arcsweep/index.html" ]] || die 'Run setup or build first.'
   [[ -d "$HOST/node_modules/express" ]] || die 'Run setup first.'
   if curl -s --max-time 2 "$BASE/" >/dev/null; then die 'Port 3000 already responds. Stop the other instance; this launcher never kills it.'; fi
+  # WSL reaches the owner's Windows Ollama through its current host gateway.
+  # A private owner override remains authoritative; no remote model is implied.
+  if [[ -z "${WAYGLASS_OLLAMA_URL:-}" ]]; then
+    gateway="$(ip route show default | awk '/default/ {print $3; exit}')"
+    if [[ -n "$gateway" ]] && curl -fsS --max-time 2 "http://$gateway:11434/api/version" >/dev/null; then
+      export WAYGLASS_OLLAMA_URL="http://$gateway:11434/api/chat"
+    fi
+  fi
   printf 'Wayglass: %s/wayglass/\nArcSweep: %s/arcsweep/\nData: %s\n' "$BASE" "$BASE" "$HEARTHGATE_DATA_DIR"
   cd "$HOST"
   exec node --env-file-if-exists="$CONFIG" server-secure.js
@@ -104,7 +112,7 @@ Environment=WAYGLASS_LOOM_DIRECTORY=$WAYGLASS_LOOM_DIRECTORY
 Environment=WAYGLASS_RARITY_MCP_STORE=$WAYGLASS_RARITY_MCP_STORE
 Environment=WAYGLASS_WORKSPACE_DIR=$WAYGLASS_WORKSPACE_DIR
 Environment=WAYGLASS_RARITY_ACCESS_FILE=$WAYGLASS_RARITY_ACCESS_FILE
-ExecStart=$(command -v node) --env-file-if-exists=$CONFIG $ROOT/apps/starwell-server/server-secure.js
+ExecStart=/usr/bin/bash $ROOT/scripts/wayglass-ubuntu.sh start
 Restart=on-failure
 RestartSec=5
 UMask=0077
