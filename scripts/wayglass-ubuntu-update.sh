@@ -11,6 +11,7 @@ node -e 'if(Number(process.versions.node.split(".")[0])!==24)throw Error("Node 2
 [[ "$(npm --version | cut -d. -f1)" == 11 ]] || { echo 'npm 11 required'; exit 1; }
 ref="${1:-origin/wayglass/current}"
 git fetch origin wayglass/current
+# Candidate refs must already be fetched; no automatic checkout or promotion.
 sha="$(git rev-parse --verify "$ref^{commit}")"
 candidate="${WAYGLASS_CANDIDATE_ROOT:-$HOME/.local/share/wayglass-candidates}/$sha"
 mkdir -p "$(dirname "$candidate")"
