@@ -12,3 +12,7 @@ The separate detached worktree is prepared under ~/.local/share/wayglass-candida
 ## Windows and web
 
 The existing Windows installer workflow runs the Genesis tests and requires both staged native modules. The existing Vercel build runs the same tests and includes the shared Loom panel. No public owner-store endpoint or new provider is created. Build and validate all targets from one commit before promotion; keep private data outside public artifacts. The Windows artifact remains unsigned under the existing workflow. No deployment or release tag is created by this change.
+
+## Local cognition access
+
+Default and automatic character inference use local Ollama. Ship voice retains its dedicated local seat. No provider API key, purchased token balance, subscription, or cloud fallback is required for the local route. Local model installation, available memory and the existing House owner authentication remain necessary where applicable. Model context and per-response generation limits are technical constraints, not purchased credits. Explicit external providers retain their own credentials and billing. Browser clients must use the existing authenticated owner host, not expose Ollama directly to the internet.
