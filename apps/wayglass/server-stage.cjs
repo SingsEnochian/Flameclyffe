@@ -69,7 +69,7 @@ async function copyTree(from, to) {
   }
   // .js modules are ESM without depending on the source repository package file.
   await fsp.writeFile(path.join(loomRuntime,'apps/wayglass/package.json'),JSON.stringify({type:'module'}));
-  for(const name of ['wayglass-loom-runtime.mjs','wayglass-loom-heartbeat.mjs','wayglass-loom-kernel.cjs','wayglass-loom-lawsmith.cjs',
+  for(const name of ['wayglass-genesis-engine.cjs','wayglass-genesis-bridge.mjs','wayglass-loom-runtime.mjs','wayglass-loom-heartbeat.mjs','wayglass-loom-kernel.cjs','wayglass-loom-lawsmith.cjs',
     'wayglass-mobius.cjs','wayglass-autopoietic-runtime.cjs','wayglass-constitutional-federation.cjs',
     'wayglass-stop-receipt.cjs','wayglass-return-trial.cjs','wayglass-continuation-packet.cjs']){
     const target=path.join(loomRuntime,'lib',name);await fsp.mkdir(path.dirname(target),{recursive:true});
