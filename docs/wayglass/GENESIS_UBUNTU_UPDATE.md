@@ -16,3 +16,7 @@ The existing Windows installer workflow runs the Genesis tests and requires both
 ## Local cognition access
 
 Default and automatic character inference use local Ollama. Ship voice retains its dedicated local seat. No provider API key, purchased token balance, subscription, or cloud fallback is required for the local route. Local model installation, available memory and the existing House owner authentication remain necessary where applicable. Model context and per-response generation limits are technical constraints, not purchased credits. Explicit external providers retain their own credentials and billing. Browser clients must use the existing authenticated owner host, not expose Ollama directly to the internet.
+
+## Passwordless local conversation
+
+The local launcher enables WAYGLASS_PASSWORDLESS_LOCAL=1. Only direct localhost local-model/ship conversation and a filtered local catalogue use this mode. Do not enable it on a public or tunnel-shared host unless the ingress is independently isolated. No House credential or Supabase login is required on this path; private stored checkpoint retrieval and remote owner operations still use existing authorization. The Watercolour conversation surface no longer contains a House Steward password dialog. Existing desktop hosts not started by the local launcher need explicit local-only configuration; trusted remote session replacement is not yet implemented.
