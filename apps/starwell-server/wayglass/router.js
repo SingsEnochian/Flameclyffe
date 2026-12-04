@@ -232,6 +232,20 @@ function spicyChatHeaders(token) {
   };
 }
 
+
+// Passwordless conversation is a separate, stateless capability. Never infer
+// owner authority from loopback: tunnels can also terminate there.
+function localConversationRequest(req) {
+  if (process.env.WAYGLASS_PASSWORDLESS_LOCAL !== '1') return false;
+  if (!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket?.remoteAddress)) return false;
+  if (Object.keys(req.headers).some(k => /^(forwarded$|x-forwarded-|cf-|x-real-ip$|via$)/i.test(k))) return false;
+  const host=req.get('host')||'', origin=req.get('origin')||'';
+  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)) return false;
+  if (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return false;
+  if (req.get('sec-fetch-site')==='cross-site') return false;
+  return true;
+}
+
 async function griffStewardAuthorized(req) {
   // Local host only: do not substitute a route label or a browser-origin header
   // for a cryptographically validated House session.
@@ -1129,8 +1143,9 @@ function createWayglassRouter({ inheritanceContext = null, fetchImpl = globalThi
   router.get('/routes', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try {
+      if (localConversationRequest(req)) return res.json({schema:'wayglass.route-catalogue/v0.1',routes:publicWayglassRoutes().filter(r=>['wayglass:ship','local:ollama'].includes(r.route_id)),access:'local-passwordless'});
       if (!await griffStewardAuthorized(req)) {
-        return res.status(401).json({ error: 'Wayglass route catalogue requires House Steward authorization.' });
+        return res.status(401).json({ error: 'Private remote model catalogue requires trusted access.' });
       }
       return res.json({
         schema: 'wayglass.route-catalogue/v0.1',
@@ -1203,7 +1218,9 @@ function createWayglassRouter({ inheritanceContext = null, fetchImpl = globalThi
     if (payload.character_id === 'wayglass' && payload.interaction?.channel !== 'OOC') {
       return res.status(422).json({ error: 'Wayglass ship voice requires OOC dialogue, not fictional IC roleplay.' });
     }
-    if (payload.character_id === 'wayglass' && !(await griffStewardAuthorized(req).catch(() => false))) {
+    const passwordless = localConversationRequest(req) && ['wayglass:ship','local:ollama'].includes(route.route_id);
+    if (passwordless && payload.checkpoint_storage_id) return res.status(403).json({error:'Private stored checkpoint requires owner access; ordinary conversation does not.'});
+    if (!passwordless && payload.character_id === 'wayglass' && !(await griffStewardAuthorized(req).catch(() => false))) {
       return res.status(401).json({ error: 'Wayglass ship voice requires House Steward authorization.' });
     }
     if (!cleanText(payload.input)) return res.status(400).json({ error: 'input required.' });
@@ -1224,7 +1241,7 @@ function createWayglassRouter({ inheritanceContext = null, fetchImpl = globalThi
       // signed, owner-approved chat turn must work before any optional bridge.
       // First Contact uses its own explicitly bound ship route. Do not make
       // a local conversation depend on an optional inheritance host adapter.
-      const wantsInheritance = route.route_id !== 'wayglass:ship' && (resolver != null || (
+      const wantsInheritance = !passwordless && route.route_id !== 'wayglass:ship' && (resolver != null || (
         route.route_id !== 'flame:griff:spicychat'
         && (payload.participant_id != null || payload.world_id != null)
       ));
@@ -1318,3 +1335,4 @@ module.exports = createWayglassRouter();
 module.exports.createWayglassRouter = createWayglassRouter;
 
 module.exports.callOllama = callOllama;
+module.exports.localConversationRequest = localConversationRequest;
