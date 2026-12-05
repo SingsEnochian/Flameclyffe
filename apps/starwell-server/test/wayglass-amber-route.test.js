@@ -6,7 +6,9 @@ const express=require('express');
 const {createWayglassRouter}=require('../wayglass/router');
 
 test('Amber route keeps Wayglass identity, owner gate, and a distinct receipt',async()=>{
-  const oldToken=process.env.ARCSWEEP_RUNTIME_TOKEN,oldModel=process.env.WAYGLASS_SPINE_MODEL;
+  const oldToken=process.env.ARCSWEEP_RUNTIME_TOKEN;
+  const oldModel=process.env.WAYGLASS_SPINE_MODEL;
+  const oldPasswordless=process.env.WAYGLASS_PASSWORDLESS_LOCAL;
   process.env.ARCSWEEP_RUNTIME_TOKEN='fixture-amber-steward';
   process.env.WAYGLASS_SPINE_MODEL='fixture-orion-model';
   const seen=[];
@@ -18,7 +20,7 @@ test('Amber route keeps Wayglass identity, owner gate, and a distinct receipt',a
   const server=app.listen(0,'127.0.0.1');
   try{
     await once(server,'listening');
-    const url=`http://127.0.0.1:${server.address().port}/api/v1/wayglass/respond`;
+    const url='http://127.0.0.1:'+server.address().port+'/api/v1/wayglass/respond';
     const body={route_id:'flame:amber:ollama',world_id:'wayglass:amber-room',participant_id:'wayglass',surface_id:'wayglass:amber-room',session_id:'fixture',input:'Hello',history:[],interaction:{channel:'OOC',turn_owner:'Rowan'}};
     const request=(data,auth=true)=>fetch(url,{method:'POST',headers:{'content-type':'application/json',...(auth?{authorization:'Bearer fixture-amber-steward'}:{})},body:JSON.stringify(data)});
     assert.equal((await request(body,false)).status,401);
@@ -41,20 +43,10 @@ test('Amber route keeps Wayglass identity, owner gate, and a distinct receipt',a
     assert.equal(proxied.status,401,'forwarded caller cannot inherit loopback exception');
     const external=await request({...body,route_id:'openai:gpt'},false);
     assert.equal(external.status,403,'personal loopback mode refuses non-local routes');
-    process.env.WAYGLASS_PASSWORDLESS_LOCAL='1';
-    const local=await request(body,false);
-    const localResult=await local.json();
-    assert.equal(local.status,200,JSON.stringify(localResult));
-    assert.equal(localResult.receipt.character_id,'amber');
-    const proxied=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-forwarded-for':'127.0.0.1'},body:JSON.stringify(body)});
-    assert.equal(proxied.status,401,'forwarded caller cannot inherit loopback exception');
-    const external=await request({...body,route_id:'openai:gpt'},false);
-    assert.equal(external.status,403,'personal loopback mode refuses non-local routes');
   }finally{
     server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
     if(oldToken===undefined)delete process.env.ARCSWEEP_RUNTIME_TOKEN;else process.env.ARCSWEEP_RUNTIME_TOKEN=oldToken;
     if(oldModel===undefined)delete process.env.WAYGLASS_SPINE_MODEL;else process.env.WAYGLASS_SPINE_MODEL=oldModel;
-    if(oldPasswordless===undefined)delete process.env.WAYGLASS_PASSWORDLESS_LOCAL;else process.env.WAYGLASS_PASSWORDLESS_LOCAL=oldPasswordless;
     if(oldPasswordless===undefined)delete process.env.WAYGLASS_PASSWORDLESS_LOCAL;else process.env.WAYGLASS_PASSWORDLESS_LOCAL=oldPasswordless;
   }
 });
