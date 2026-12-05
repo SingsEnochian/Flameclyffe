@@ -106,7 +106,7 @@ html[data-wg-material-architecture] .wc-surface .wc-workbench .wc-faepunk-touch{
 .spatial-launcher-head button {min-width:44px;min-height:44px;border-radius:8px}
 .spatial-launcher input {flex:none;font-size:16px}
 .spatial-app-list {min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px}
-.spatial-launcher-tools {display:none}
+.spatial-launcher-tools {display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
 #spatial-root[data-compact="true"] .spatial-topbar {
   min-height:calc(54px + var(--spatial-safe-top));gap:8px;
 }

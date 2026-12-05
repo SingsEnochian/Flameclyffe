@@ -311,7 +311,7 @@ try{
   page.on('pageerror',error=>receipt.page_errors.push(String(error.stack||error)));
   await page.goto(origin,{waitUntil:'networkidle'});
   await page.locator('#spatial-root').waitFor({state:'visible'});
-  const spatialLauncher=page.locator('[data-spatial="launcher"]').first();
+  const spatialLauncher=page.locator('[data-spatial="launcher"]:visible').first();
   await spatialLauncher.click();
   const environment=page.locator('[aria-label="Living environment"]');
   await environment.waitFor({state:'visible'});
@@ -319,6 +319,10 @@ try{
     'Spatial desktop must default to living light or its graceful quiet fallback');
   assert.ok(await page.locator('.spatial-launcher-tools [data-motion-toggle]').count()===1,
     'Shared motion controls must be reachable from the spatial launcher');
+  await page.locator('.spatial-launcher-tools [data-motion-toggle]').focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await environment.evaluate(el=>document.activeElement===el),true,
+    'Living environment must follow the motion toggle in keyboard traversal');
   await page.locator('[data-spatial="cypher"]').click();
   const spatialCypher=page.locator('[data-spatial-cypher-reading]');
   await spatialCypher.waitFor({state:'visible'});
