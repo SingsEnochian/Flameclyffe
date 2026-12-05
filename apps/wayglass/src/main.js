@@ -16,7 +16,7 @@ import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme,
 
 document.documentElement.dataset.wgMaterialArchitecture='faeberpunk';
 document.documentElement.dataset.wgLivingTheme=readLivingMaterialTheme();
-const spatialMode=location.pathname.endsWith('/spatial.html');
+const spatialMode=new URLSearchParams(location.search).get('shell')!=='legacy';
 if(spatialMode)document.documentElement.dataset.spatialShell='true';
 
 // Shared optical state, not an independent ritual executor.
@@ -475,4 +475,4 @@ installVoyageInbox(utilityDock);
 installMaterialLayout({helm,dock:utilityDock});
 installWayglassStoryComposition({observe:subscribeWayglassObserver});
 if(spatialMode)spatialDesktop=installSpatialDesktop({root,surfaces,mount:mountSurface,close:closeSurface,
-  sound:wayglassSomaticSound,onFocus:activeRoot=>{spatialActiveRoot=activeRoot||root;}});
+  sound:wayglassSomaticSound,motion,onFocus:activeRoot=>{spatialActiveRoot=activeRoot||root;}});
