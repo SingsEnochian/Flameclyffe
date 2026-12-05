@@ -53,8 +53,8 @@ smoke(){
     [[ -n "$bundle" ]] || continue
     if [[ "$bundle" == ./* ]]; then bundle="/wayglass/${bundle#./}"; fi
     js="$(curl -fsS --max-time 10 "$BASE$bundle")"
-    grep -q 'spatial-root' <<<"$js" && spatial_found=1
-    grep -q 'legacy' <<<"$js" && legacy_found=1
+    if grep -q 'spatial-root' <<<"$js"; then spatial_found=1; fi
+    if grep -q 'legacy' <<<"$js"; then legacy_found=1; fi
   done <<<"$js_refs"
   [[ "$spatial_found" -eq 1 ]] || die 'Served Wayglass assets are missing the spatial desktop.'
   [[ "$legacy_found" -eq 1 ]] || die 'Served Wayglass assets are missing the explicit legacy recovery switch.'
