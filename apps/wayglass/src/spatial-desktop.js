@@ -67,15 +67,54 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,on
   document.body.append(host);
   motion?.attachControls(host.querySelector('.spatial-launcher-tools'));
   const transition=(target,kind)=>motion?.desktopTransition(target,kind);
-  let artcraftScene=null,materialPaused=false;
-  import('./spatial-artcraft-material.js').then(({installSpatialArtcraftMaterial})=>{
-    artcraftScene=installSpatialArtcraftMaterial(host.querySelector('.spatial-world'));
-    if(materialPaused||motion?.snapshot().enabled===false)artcraftScene.pause();
-  }).catch(()=>{host.dataset.materialStatus='unavailable';});
+  // Exactly one environmental renderer owns the desktop at a time.
+  const world=host.querySelector('.spatial-world');
+  const tools=host.querySelector('.spatial-launcher-tools');
+  const label=document.createElement('label');
+  label.textContent='Living environment ';
+  const select=document.createElement('select');
+  select.setAttribute('aria-label','Living environment');
+  for(const [value,title] of [['morphogenesis','Living light'],['material','MaterialCraft obsidian'],['quiet','Quiet background']]){
+    const option=document.createElement('option');option.value=value;option.textContent=title;select.append(option);
+  }
+  label.append(select);tools.append(label);
+  const rendererStatus=document.createElement('span');rendererStatus.setAttribute('role','status');tools.append(rendererStatus);
+  let artcraftScene=null,lightScene=null,materialPaused=motion?.snapshot().enabled===false,renderEpoch=0;
+  let chosen='morphogenesis';
+  try{const saved=localStorage.getItem('wayglass.spatial-environment/v1');if(['morphogenesis','material','quiet'].includes(saved))chosen=saved;}catch{}
+  select.value=chosen;
+  async function environment(mode){
+    const epoch=++renderEpoch;
+    artcraftScene?.destroy();artcraftScene=null;lightScene?.destroy();lightScene=null;
+    world.dataset.environment=mode;rendererStatus.textContent='Loading environment…';
+    try{
+      if(mode==='morphogenesis'){
+        const {installWayglassField}=await import('./glass-field.js');
+        if(epoch!==renderEpoch)return;
+        lightScene=installWayglassField({host:world,lowPower:true});
+        if(!lightScene)throw Error('WebGL unavailable');
+        if(!materialPaused)globalThis.dispatchEvent(new CustomEvent('wayglass:morphogenesis',{detail:{form:'bloom',durationMs:1800,source:'desktop-environment'}}));
+      }else if(mode==='material'){
+        const {installSpatialArtcraftMaterial}=await import('./spatial-artcraft-material.js');
+        if(epoch!==renderEpoch)return;
+        artcraftScene=installSpatialArtcraftMaterial(world);
+        if(materialPaused)artcraftScene.pause();
+        if(world.dataset.materialStatus==='webgl-unavailable')throw Error('WebGL unavailable');
+      }
+      rendererStatus.textContent=mode==='quiet'?'Quiet background active':'Environment selected';
+    }catch{
+      if(epoch!==renderEpoch)return;
+      artcraftScene?.destroy();artcraftScene=null;lightScene?.destroy();lightScene=null;
+      world.dataset.environment='quiet';select.value='quiet';rendererStatus.textContent='GPU environment unavailable; quiet background active';
+    }
+  }
+  select.addEventListener('change',()=>{try{localStorage.setItem('wayglass.spatial-environment/v1',select.value);}catch{}void environment(select.value);});
   globalThis.addEventListener('wayglass:motion',event=>{
-    if(event.detail?.enabled===true){materialPaused=false;artcraftScene?.resume?.();}
-    else {materialPaused=true;artcraftScene?.pause();}
+    materialPaused=event.detail?.enabled!==true;
+    if(materialPaused)artcraftScene?.pause();else artcraftScene?.resume?.();
   });
+  globalThis.addEventListener('pagehide',()=>{++renderEpoch;artcraftScene?.destroy();lightScene?.destroy();},{once:true});
+  void environment(chosen);
   host.querySelector('[data-spatial-shortcut]').textContent=/Mac|iPhone|iPad/i.test(navigator.platform)?'⌘ K':'Ctrl K';
   const desktop=host.querySelector('.spatial-desktop');
   const windowHost=host.querySelector('.spatial-windows');
