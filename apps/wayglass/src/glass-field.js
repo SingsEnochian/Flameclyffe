@@ -395,7 +395,7 @@ const FRAGMENT = `
   }
 `;
 
-export function installWayglassField({ host = document.body } = {}) {
+export function installWayglassField({ host = document.body, lowPower = false } = {}) {
   if (!host || typeof document === 'undefined') return null;
 
   const canvas = document.createElement('canvas');
@@ -406,9 +406,9 @@ export function installWayglassField({ host = document.body } = {}) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !lowPower,
     alpha: false,
-    powerPreference: 'default',
+    powerPreference: lowPower ? 'low-power' : 'default',
   }); } catch {
     canvas.remove();
     host.dataset.wayglassField = 'css-fallback';
@@ -424,7 +424,7 @@ export function installWayglassField({ host = document.body } = {}) {
     console.error('Wayglass optical shader failed', detail);
     host.dispatchEvent(new CustomEvent('wayglass:optical-error',{bubbles:true,detail:{message:detail}}));
   };
-  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 1.6));
+  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, lowPower ? 1 : 1.6));
 
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
@@ -652,9 +652,10 @@ export function installWayglassField({ host = document.body } = {}) {
   }
   const motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   let reduceMotion = motionPreference?.matches === true;
-  let motionEnabled = true;
-  let featherHeld = false;
-  const still = () => reduceMotion || !motionEnabled || featherHeld || document.hidden;
+  let motionEnabled = document.documentElement.dataset.wgMotion !== 'off';
+  let featherHeld = document.documentElement.dataset.runeHeld === 'true';
+  let contextLost = false;
+  const still = () => reduceMotion || !motionEnabled || featherHeld || document.hidden || contextLost;
   const pointerTarget = new THREE.Vector2(0.68, 0.3);
   let frame = 0;
   let alive = true;
@@ -670,6 +671,7 @@ export function installWayglassField({ host = document.body } = {}) {
   let velocityTarget = 0;
 
   function resize() {
+    if(!alive || contextLost || document.hidden)return;
     const width = Math.max(1, globalThis.innerWidth || 1);
     const height = Math.max(1, globalThis.innerHeight || 1);
     renderer.setSize(width, height, false);
@@ -783,9 +785,10 @@ export function installWayglassField({ host = document.body } = {}) {
     sampleJewel();
   }
 
+  let lastDraw = -Infinity;
   function animate(time) {
     if (!alive || still()) { frame = 0; return; }
-    render(time);
+    if (!lowPower || time-lastDraw >= 1000/30) { lastDraw=time; render(time); }
     frame = requestAnimationFrame(animate);
   }
 
@@ -862,7 +865,7 @@ export function installWayglassField({ host = document.body } = {}) {
   function syncMotion() {
     previousTime = null;
     if (frame) { cancelAnimationFrame(frame); frame = 0; }
-    render();
+    if(alive && !contextLost && !document.hidden) render();
     if (alive && !still()) frame = requestAnimationFrame(animate);
   }
   function onMotionPreference(event) { reduceMotion = event.matches === true; syncMotion(); }
@@ -886,6 +889,10 @@ export function installWayglassField({ host = document.body } = {}) {
   globalThis.addEventListener?.('wayglass:material-wake', wake);
   document.addEventListener('pointerdown',instrumentWake,{passive:true});
   document.addEventListener('focusin',instrumentWake);
+  function onContextLost(event){event.preventDefault();contextLost=true;host.dataset.wayglassField='context-lost';syncMotion();}
+  function onContextRestored(){if(!alive)return;contextLost=false;opticalFailure=false;resize();syncMotion();}
+  canvas.addEventListener('webglcontextlost',onContextLost);
+  canvas.addEventListener('webglcontextrestored',onContextRestored);
   resize();
   if (!still()) frame = requestAnimationFrame(animate);
 
@@ -894,7 +901,10 @@ export function installWayglassField({ host = document.body } = {}) {
       wake({ detail: { strength } });
     },
     destroy() {
+      if(!alive)return;
       alive = false;
+      canvas.removeEventListener('webglcontextlost',onContextLost);
+      canvas.removeEventListener('webglcontextrestored',onContextRestored);
       cancelAnimationFrame(frame);
       motionPreference?.removeEventListener?.('change', onMotionPreference);
       globalThis.removeEventListener?.('wayglass:motion', onMotion);
