@@ -81,6 +81,11 @@ start(){
   fi
   printf 'Wayglass: %s/wayglass/\nArcSweep: %s/arcsweep/\nData: %s\n' "$BASE" "$BASE" "$HEARTHGATE_DATA_DIR"
   cd "$HOST"
+  # Passwordless conversation is enabled only because server-secure binds loopback.
+  # An explicit shell or ubuntu.env value of 0 can disable this personal-host feature.
+  if [[ -z "${WAYGLASS_PASSWORDLESS_LOCAL+x}" ]] && ! grep -qE '^[[:space:]]*WAYGLASS_PASSWORDLESS_LOCAL[[:space:]]*=' "$CONFIG" 2>/dev/null; then
+    export WAYGLASS_PASSWORDLESS_LOCAL=1
+  fi
   exec node --env-file-if-exists="$CONFIG" server-secure.js
 }
 doctor(){
