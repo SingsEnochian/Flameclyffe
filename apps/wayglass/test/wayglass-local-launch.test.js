@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectLocalModel, isWayglassHostHealthy, probePasswordlessLocalRoutes, FIRST_CONTACT_URL, HOST_HEALTH_URL } from '../../../scripts/wayglass-local.mjs';
 
-test('local launch prioritises installed Ornith and honours existing Codebooga', () => {
+test('local launch prioritises the compact Qwen model, then Ornith and Codebooga', () => {
+  assert.equal(selectLocalModel(['codebooga:latest', 'ornith-1.5:9b','qwen3.5:4b']), 'qwen3.5:4b');
   assert.equal(selectLocalModel(['codebooga:latest', 'ornith-1.5:9b']), 'ornith-1.5:9b');
   assert.equal(selectLocalModel(['codebooga:latest']), 'codebooga:latest');
   assert.equal(selectLocalModel([]), null);
