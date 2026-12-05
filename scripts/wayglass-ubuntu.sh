@@ -104,6 +104,26 @@ update(){
     echo 'Build staged. Start Wayglass with start or service-start.'
   fi
 }
+detect_local_model(){
+  if [[ -n "${WAYGLASS_LOCAL_MODEL:-}" ]] || grep -qE '^[[:space:]]*WAYGLASS_LOCAL_MODEL[[:space:]]*=' "$CONFIG" 2>/dev/null; then return; fi
+  local selected
+  selected="$(node --env-file-if-exists="$CONFIG" --input-type=module -e '
+    import {selectLocalModel} from "./scripts/wayglass-local.mjs";
+    const endpoint=process.env.WAYGLASS_OLLAMA_URL||process.env.OLLAMA_URL||"http://127.0.0.1:11434/api/chat";
+    const tagsUrl=endpoint.replace(/\\/api\\/chat\\/?$/,"").replace(/\\/$/,"")+"/api/tags";
+    let names=[];
+    try {
+      const response=await fetch(tagsUrl,{signal:AbortSignal.timeout(1800)});
+      if(response.ok){const data=await response.json();names=Array.isArray(data.models)?data.models.map(item=>item.name).filter(Boolean):[];}
+    } catch {}
+    const model=selectLocalModel(names);
+    if(model)process.stdout.write(model);
+  ')"
+  if [[ -n "$selected" ]]; then
+    export WAYGLASS_LOCAL_MODEL="$selected"
+    printf 'Wayglass: selected installed local model %s\\n' "$selected"
+  fi
+}
 start(){
   check_node
   [[ -f "$HOST/public/wayglass/index.html" && -f "$HOST/public/arcsweep/index.html" ]] || die 'Run setup or build first.'
@@ -118,6 +138,7 @@ start(){
       export WAYGLASS_OLLAMA_URL="http://$gateway:11434/api/chat"
     fi
   fi
+  detect_local_model
   printf 'Wayglass: %s/wayglass/\nArcSweep: %s/arcsweep/\nData: %s\n' "$BASE" "$BASE" "$HEARTHGATE_DATA_DIR"
   cd "$HOST"
   # Passwordless conversation is enabled only because server-secure binds loopback.
