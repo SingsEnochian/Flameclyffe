@@ -69,7 +69,8 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
       <div class="spatial-actions"><button type="button" data-spatial="feather" aria-label="Feather stop sensory activity">Feather</button><button type="button" data-spatial="anchor" aria-label="Save desktop layout">Anchor layout</button><button type="button" data-spatial="return" aria-label="Return to Living Watercolor">Return</button></div></header>
     <main class="spatial-desktop" aria-label="Wayglass spatial desktop"><div class="spatial-intro"><small data-spatial-number>WORKSPACE 01</small><h1>Space for what matters now.</h1><p>Open an instrument. The rest of the vessel can breathe.</p></div><div class="spatial-windows"></div></main>
     <div class="spatial-launcher-scrim" data-spatial="scrim" hidden aria-hidden="true"></div>
-    <aside id="spatial-launcher" class="spatial-launcher" role="dialog" aria-modal="true" aria-label="Open applications" hidden><div class="spatial-launcher-head"><label for="spatial-search">Open an application</label><button type="button" data-spatial="dismiss" aria-label="Close launcher">×</button></div><input id="spatial-search" type="search" placeholder="Search the vessel" autocomplete="off"><div class="spatial-app-list"></div><div class="spatial-launcher-tools"><button type="button" data-spatial="anchor">Save desktop layout</button></div></aside>
+    <aside id="spatial-launcher" class="spatial-launcher" role="dialog" aria-modal="true" aria-label="Open applications" hidden><div class="spatial-launcher-head"><label for="spatial-search">Open an application</label><button type="button" data-spatial="dismiss" aria-label="Close launcher">×</button></div><input id="spatial-search" type="search" placeholder="Search the vessel" autocomplete="off"><div class="spatial-app-list"></div><div class="spatial-launcher-tools"><button type="button" data-spatial="cypher">ᚹ Wyrdrune reading</button><button type="button" data-spatial="anchor">Save desktop layout</button></div></aside>
+    <aside class="spatial-cypher-panel" data-spatial-cypher role="region" aria-label="Wyrdrune reading" hidden><div class="spatial-cypher-head"><div><strong>WITH-001 · Wyrdrune</strong><small>Source-faithful reading · no execution or sound</small></div><button type="button" data-spatial-cypher-close aria-label="Close Wyrdrune reading">×</button></div><div class="spatial-cypher-reading" data-spatial-cypher-reading></div></aside>
     <footer class="spatial-dock" aria-label="Applications and workspaces"><button type="button" data-spatial="launcher" aria-label="Open application launcher" aria-controls="spatial-launcher" aria-expanded="false">✧ <span>Apps</span></button><div class="spatial-tasks" aria-label="Open applications"></div><div class="spatial-workspaces"><button type="button" data-workspace="1" aria-label="Workspace 1">1</button><button type="button" data-workspace="2" aria-label="Workspace 2">2</button></div></footer>
     <p class="spatial-status" role="status" aria-live="polite"></p>`;
   document.body.append(host);
@@ -87,6 +88,19 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
   }
   environmentLabel.append(environmentSelect);tools.append(environmentLabel);
   const rendererStatus=document.createElement('span');rendererStatus.setAttribute('role','status');tools.append(rendererStatus);
+  const cypherPanel=host.querySelector('[data-spatial-cypher]');
+  const cypherReadingHost=host.querySelector('[data-spatial-cypher-reading]');
+  let cypherReading=null,cypherEpoch=0;
+  async function showCypher(){
+    const epoch=++cypherEpoch;cypherReading?.stop();cypherReading=null;
+    cypherPanel.hidden=false;cypherReadingHost.textContent='Preparing the canonical WITH-001 reading…';
+    try{
+      const {animateSpatialWithness}=await import('./spatial-cypher.js');
+      if(epoch!==cypherEpoch||cypherPanel.hidden)return;
+      cypherReading=animateSpatialWithness(cypherReadingHost);
+    }catch(error){if(epoch===cypherEpoch)cypherReadingHost.textContent='Wyrdrune reading unavailable: '+String(error?.message||error);}
+  }
+  function closeCypher(){cypherEpoch++;cypherReading?.stop();cypherReading=null;cypherPanel.hidden=true;}
   let artcraftScene=null,lightScene=null,materialPaused=motion?.snapshot().enabled===false,renderEpoch=0;
   let chosen='morphogenesis';
   try{const saved=localStorage.getItem('wayglass.spatial-environment/v1');if(['morphogenesis','material','quiet'].includes(saved))chosen=saved;}catch{}
@@ -124,7 +138,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
   globalThis.addEventListener('wayglass:feather',event=>{
     if(event.detail?.stopped===true){materialPaused=true;artcraftScene?.pause();}
   });
-  globalThis.addEventListener('pagehide',()=>{++renderEpoch;artcraftScene?.destroy();lightScene?.destroy();},{once:true});
+  globalThis.addEventListener('pagehide',()=>{++renderEpoch;artcraftScene?.destroy();lightScene?.destroy();closeCypher();},{once:true});
   void setEnvironment(chosen);
   host.querySelector('[data-spatial-shortcut]').textContent=/Mac|iPhone|iPad/i.test(navigator.platform)?'⌘ K':'Ctrl K';
   const desktop=host.querySelector('.spatial-desktop');
@@ -333,6 +347,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
   host.addEventListener('click',event=>{
     if(event.target===scrim){showLauncher(false);return;}
     const button=event.target.closest('button');if(!button)return;
+    if(button.hasAttribute('data-spatial-cypher-close')){closeCypher();return;}
     if(button.dataset.surfaceId){void openWindow(button.dataset.surfaceId);return;}
     if(button.dataset.workspace){void showWorkspace(Number(button.dataset.workspace));return;}
     if(button.dataset.task){const record=space().windows.find(w=>w.id===Number(button.dataset.task));if(record){record.minimized=false;focus(record);views.get(record.id)?.element.focus();}return;}
@@ -348,6 +363,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
     switch(button.dataset.spatial){
       case 'launcher':showLauncher(true,button);break;
       case 'dismiss':showLauncher(false);break;
+      case 'cypher':showLauncher(false);void showCypher();break;
       case 'feather':sound.feather();materialPaused=true;artcraftScene?.pause();say('Feather held. Release from an application control.');break;
       case 'anchor':showLauncher(false);persist();say('Desktop layout saved locally. Application checkpoints remain in their own rooms.');break;
       case 'return':void openWindow('wayglass:living-watercolor');break;
@@ -381,6 +397,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
     if(view.record.id===space().focused)updateURL(surfaceId);paint();
   });
   document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!cypherPanel.hidden){event.preventDefault();closeCypher();return;}
     if(event.key==='Escape'&&!launcher.hidden){event.preventDefault();showLauncher(false);}
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();showLauncher(!launcher.hidden);}
     if(event.key==='Tab'&&!launcher.hidden){
