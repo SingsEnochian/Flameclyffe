@@ -2,6 +2,17 @@ name: Whole Pizza Ubuntu
 on:
   push:
     branches: [wayglass/ubuntu-daily-driver]
+  pull_request:
+    branches: [wayglass/ubuntu-daily-driver]
+    paths:
+      - 'apps/**'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'data/**'
+      - 'netlify/functions/_shared/**'
+      - 'package*.json'
+      - '.github/workflows/whole-pizza-ubuntu.yml'
     paths:
       - 'apps/**'
       - 'lib/**'
