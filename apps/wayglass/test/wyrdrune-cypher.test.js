@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { animateWyrdruneCypher, readWyrdrune } from '../src/wyrdrune-cypher.js';
@@ -92,4 +93,13 @@ test('system reduced-motion renders English immediately even if the caller reque
   await run.done;
   assert.equal(clock.pending(),0);
   assert.ok(lines(doc.root).every(row=>row.attrs.lang==='en-GB'));
+});
+
+test('the spatial reading uses the existing canonical WITH-001 WTL source',async()=>{
+  const source=await readFile(new URL('../../../lib/wyrdrune/with-001.wtl',import.meta.url),'utf8');
+  const gloss=readWyrdrune(source);
+  assert.match(gloss.text,/WITH-001/);
+  assert.ok(gloss.operators.length>=2);
+  assert.ok(gloss.units.length>0);
+  assert.equal(gloss.model_invoked,false);
 });
