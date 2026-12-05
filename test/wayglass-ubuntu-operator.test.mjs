@@ -147,4 +147,8 @@ test('Ubuntu personal launcher enables passwordless conversation only behind loo
  assert.ok(server.includes('127.0.0.1'));
  assert.ok(electron.includes("WAYGLASS_PASSWORDLESS_LOCAL: process.env.WAYGLASS_PASSWORDLESS_LOCAL ?? '1'"));
  assert.ok(local.includes("WAYGLASS_PASSWORDLESS_LOCAL: process.env.WAYGLASS_PASSWORDLESS_LOCAL ?? '1'"));
+ assert.ok(launcher.includes('update(){'));
+ assert.ok(launcher.includes('git merge --ff-only FETCH_HEAD'));
+ assert.ok(launcher.includes("grep -q 'spatial-root'"));
+ assert.ok(launcher.includes("grep -q 'legacy'"));
 });
