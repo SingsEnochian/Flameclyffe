@@ -183,7 +183,7 @@ try{
  browser=await chromium.launch({headless:true});receipt.browser_version=browser.version();
  const context=await prepareContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const page=await context.newPage();
- await page.goto(origin,{waitUntil:'networkidle'});
+ await page.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
  await page.locator('[data-surface="living-watercolor"]').waitFor();
  await checkMotionPreferences(page,{profile:'desktop'});
  assert.equal(await page.locator('.wg-auth-overlay:visible').count(),0,'Offline watercolor entry must render without provider login');
