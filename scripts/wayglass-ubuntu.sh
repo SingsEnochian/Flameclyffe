@@ -45,13 +45,14 @@ check_node(){
 health(){ curl -fsS --max-time 3 "$BASE/api/v1/wayglass/healthz" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{try{const b=JSON.parse(s);if(b.schema!=="wayglass.host-health/v0.1"||b.status!=="ready")process.exitCode=1}catch{process.exitCode=1}})' ; }
 smoke(){
   health
-  local html bundle
+  local html bundle js
   html="$(curl -fsS --max-time 10 "$BASE/wayglass/")"
-  bundle="$(printf '%s' "$html" | grep -oE '(\./|/wayglass/)assets/main-[^"]+\.js' | head -n1)"
+  bundle="$(printf '%s' "$html" | grep -oE '<script[^>]+src="[^"]+\.js"' | sed -E 's/.*src="([^"]+)".*/\1/' | head -n1)"
   [[ -n "$bundle" ]] || die 'Wayglass root did not expose its production entry bundle.'
-  [[ "$bundle" == ./* ]] && bundle="/wayglass/${bundle#./}"
-  curl -fsS --max-time 10 "$BASE$bundle" | grep -q 'spatial-root' || die 'Served Wayglass bundle is missing the spatial desktop.'
-  curl -fsS --max-time 10 "$BASE$bundle" | grep -q 'legacy' || die 'Served Wayglass bundle is missing the explicit legacy recovery switch.'
+  if [[ "$bundle" == ./* ]]; then bundle="/wayglass/${bundle#./}"; fi
+  js="$(curl -fsS --max-time 10 "$BASE$bundle")"
+  grep -q 'spatial-root' <<<"$js" || die 'Served Wayglass bundle is missing the spatial desktop.'
+  grep -q 'legacy' <<<"$js" || die 'Served Wayglass bundle is missing the explicit legacy recovery switch.'
   for route in /wayglass/ /wayglass/spatial.html /arcsweep/ /arcsweep/code-loom/ /arcsweep/pilot-deck/; do
     curl -fsS --max-time 10 "$BASE$route" >/dev/null
     printf 'OK %s\n' "$route"
