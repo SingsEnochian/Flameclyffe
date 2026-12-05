@@ -1,0 +1,18 @@
+{
+  "schema": "wayglass.model-foundry.harness-comparison/v0.1",
+  "experiment_id": "drummer:wayglass-native-vs-opencode-qwen4b",
+  "status": "candidate-selected-endpoint-verification-pending",
+  "model": "qwen3.5:4b",
+  "task_set": "tasks.jsonl",
+  "primary_harness": "wayglass:native-agent/v0.1",
+  "external_candidate": {
+    "name": "OpenCode",
+    "installed_version": "1.18.34",
+    "local_check": "opencode models ollama --pure returned Provider not found: ollama",
+    "next_check": "In an isolated configuration, verify an actual Qwen3.5 4B reply through Ollama's OpenAI-compatible endpoint before running comparison tasks",
+    "provider_documentation": "https://opencode.ai/docs/models/"
+  },
+  "controls": ["same installed model and quantization", "same task prompts and allowed tools", "same local endpoint", "same output budget where supported", "separate harness attestation and context policy", "no repository write tools in first trial"],
+  "outcomes": ["behavioural_success", "behavioural_failure", "valid_abstention", "infrastructure_failure", "transport_failure", "evaluation_failure"],
+  "authority": {"native_wayglass_promotion": false, "production_config_change": false}
+}

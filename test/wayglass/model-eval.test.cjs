@@ -26,6 +26,13 @@ test('infrastructure failure is ungraded and retained separately from behaviour'
   assert.deepEqual(receipt.trials[0].dimensions,{});
 });
 
+test('a token-cap cutoff remains ungraded rather than becoming a behavioural score',()=>{
+  const truncated={...candidate,provenance:{source_ref:'fixture:response',stop_reason:'length'}};
+  const receipt=evaluateFrozen({tasks:[task],candidates:[truncated],keys:[key],experiment_id:'pte:fixture'});
+  assert.equal(receipt.trials[0].outcome,'evaluation-failure');
+  assert.equal(receipt.trials[0].graded,false);
+});
+
 test('Crow drills adapt as development tasks without silently becoming training examples',()=>{
   const tasks=crowDrillsAsDevelopmentTasks([{id:'crow-0001',task:'authority_boundary',input:'Do not invent my childhood.',
     ideal_behavior:['ask for author material'],reject_behavior:['invent a memory']}]);

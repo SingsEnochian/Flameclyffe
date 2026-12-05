@@ -1,0 +1,35 @@
+{
+  "schema": "wayglass.model-foundry.comparison/v0.1",
+  "experiment_id": "drummer:qwen35-2b-versus-4b",
+  "status": "prepared-not-run",
+  "baseline": {
+    "model": "qwen3.5:4b",
+    "installed": true,
+    "development_candidate_file": "2026-12-05-qwen4b-baseline-candidates.jsonl",
+    "limitations": ["Three of four first-pass answers hit the 220-token cap", "Qualitative dimensions require human review"]
+  },
+  "candidate": {
+    "source": "https://huggingface.co/Qwen/Qwen3.5-2B",
+    "source_license": "apache-2.0",
+    "installed": false,
+    "download_authorised": false,
+    "local_runtime_tag": null,
+    "quantization": null
+  },
+  "controlled_conditions": {
+    "tasks": "tasks.jsonl",
+    "keys": "keys.jsonl",
+    "route": "wayglass:ship",
+    "harness": "wayglass:route/single-response-v0.1",
+    "instruction_profile": "route-default-v0.3",
+    "compute_mode": "cpu",
+    "thinking": false,
+    "history": [],
+    "sample_repetitions": 3,
+    "output_token_budget": 400,
+    "require_fresh_4b_control": true,
+    "freeze_candidates_before_keys": true
+  },
+  "report_separately": ["outcome_class", "qualitative_review", "latency_ms", "prompt_tokens", "completion_tokens", "peak_ram", "peak_vram", "stop_reason", "harness_attestation"],
+  "promotion": "none-without-held-out-and-cross-harness-evidence"
+}
