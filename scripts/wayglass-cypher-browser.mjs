@@ -326,8 +326,9 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='reading');
   await page.clock.runFor(2500);
   await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='english');
-  assert.match(await spatialCypher.innerText(),/WITH-001/,
-    'Spatial glyph reading must use the canonical WITH-001 source');
+  assert.ok(await spatialCypher.locator('[data-cypher-line]').count()>0,
+    'Spatial glyph reading must render compiled Wyrdrune source lines');
+  assert.match(await page.locator('.spatial-cypher-head strong').innerText(),/WITH-001/);
   await page.locator('[data-spatial-cypher-close]').click();
   // These scenarios exercise the standalone Watercolour instruments. Keep
   // their legacy shell explicit; the ordinary root entry is tested above.
