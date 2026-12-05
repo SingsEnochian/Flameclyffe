@@ -256,7 +256,11 @@ function passwordlessLocalConversation(req) {
   const host = req.get('host') || '';
   if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)) return false;
   const origin = req.get('origin');
-  if (origin && origin !== 'http://' + host) return false;
+  const localUiOrigins = new Set([
+    'http://localhost:3841','http://127.0.0.1:3841',
+    'http://localhost:5186','http://127.0.0.1:5186',
+  ]);
+  if (origin && origin !== 'http://' + host && !localUiOrigins.has(origin)) return false;
   if (req.get('sec-fetch-site') === 'cross-site') return false;
   return true;
 }
