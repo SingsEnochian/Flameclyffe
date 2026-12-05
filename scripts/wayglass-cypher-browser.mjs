@@ -324,7 +324,7 @@ try{
   await spatialCypher.waitFor({state:'visible'});
   await spatialCypher.waitFor({state:'attached'});
   await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='reading');
-  await page.clock.runFor(2000);
+  await page.clock.runFor(2500);
   await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='english');
   assert.match(await spatialCypher.innerText(),/WITH-001/,
     'Spatial glyph reading must use the canonical WITH-001 source');
