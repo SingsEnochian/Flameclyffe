@@ -100,6 +100,12 @@ try {
     errors.push(...ux.coreLayout);
     if(ux.materialArchitecture!=='faeberpunk'||!ux.materialPanel)errors.push('Shared native material architecture is missing');
     for(const font of ux.fonts)if(font.status==='error')errors.push('Declared material font failed to load: '+font.family);
+    // Capture the requested room before Tab can naturally focus another
+    // restored application window in the same spatial workspace.
+    const surface=await page.locator('html').getAttribute('data-wayglass-surface');
+    const name=device+'-'+room+'.png';
+    captureStage='screenshot';
+    const png=await page.screenshot({path:output+'/'+name,animations:'disabled',caret:'hide'});
     const keyboard=[];
     captureStage='keyboard';
     for(let i=0;i<8;i++){
@@ -108,10 +114,6 @@ try {
     }
     ux.keyboard=keyboard;
     await page.evaluate(()=>document.activeElement?.blur());
-    const surface=await page.locator('html').getAttribute('data-wayglass-surface');
-    const name=device+'-'+room+'.png';
-    captureStage='screenshot';
-    const png=await page.screenshot({path:output+'/'+name,animations:'disabled',caret:'hide'});
     const approved=baseline+'/'+name;
     const hash=b=>createHash('sha256').update(b).digest('hex');
     let status='awaiting-approved-reference', pixelDifference=null;

@@ -45,6 +45,7 @@ async function checkWatercolour(page,profile){
  const stage=page.locator('.wc-stage');
  await stage.waitFor({state:'visible'});
  const countBefore=await page.locator('#wc-events').innerText();
+ await page.clock.runFor(2500);
  await page.waitForFunction(()=>{
   const stage=document.querySelector('.wc-stage');
   return Number(stage?.dataset.ambientCycles||0)>=1;

@@ -279,9 +279,14 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
     const changed=layout.active!==number;
     layout.active=number;
     const pending=space().windows.map(record=>ensureMounted(record,number));
-    focusAvailable();
     await Promise.all(pending);
-    if(layout.active===number){if(changed)transition(windowHost,'workspace');say(`Workspace ${number}.`);}
+    if(layout.active===number){
+      // The selected room is ready only after restored windows finish mounting.
+      // A later mount would otherwise overwrite its active-surface marker.
+      focusAvailable();
+      if(changed)transition(windowHost,'workspace');
+      say(`Workspace ${number}.`);
+    }
   }
   async function openWindow(surfaceId){
     if(!byId.has(surfaceId))return;
