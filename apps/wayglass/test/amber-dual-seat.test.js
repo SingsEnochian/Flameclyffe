@@ -76,7 +76,7 @@ test("Amber room stays a distinct speaking place of Wayglass", () => {
   const wayglass = resolveCharacterSeat('wayglass');
   assert.equal(amber.kind, 'wayglass-speaking-place');
   assert.equal(wayglass.kind, 'system-voice');
-  assert.match(amber.instructions, /same Wayglass participant/);
+  assert.match(amber.instructions, /SAME Wayglass participant/);
   assert.match(wayglass.instructions, /system voice seat/);
   assert.ok(publicCharacterSeats().some(seat => seat.id === 'amber'));
 });
