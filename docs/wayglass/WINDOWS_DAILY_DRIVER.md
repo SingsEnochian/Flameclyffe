@@ -23,7 +23,7 @@ The root page opens the spatial desktop. Open **Apps** to choose Living Light, M
 
 The Windows launcher enables `WAYGLASS_PASSWORDLESS_LOCAL=1` for the local server by default. Ordinary conversation uses only the local Ollama routes and does not require a House Steward sign-in, Supabase sign-in or a bearer token. The server accepts this exception only from direct loopback callers and the known local UI origins. Forwarded/proxy requests, cross-origin requests, remote providers, private checkpoints and administrative endpoints remain protected.
 
-Ollama is optional and the launcher never downloads model weights. It chooses an installed model using the existing selector; set `WAYGLASS_LOCAL_MODEL` to choose another installed tag explicitly. To disable the passwordless local exception deliberately, set this before launching:
+Ollama is optional and the launcher never downloads model weights. It probes installed tags and prefers `qwen3.5:4b`, then the existing Ornith and Codebooga choices, then the first installed model. Set `WAYGLASS_LOCAL_MODEL` to choose another installed tag explicitly. To disable the passwordless local exception deliberately, set this before launching:
 
 ```powershell
 $env:WAYGLASS_PASSWORDLESS_LOCAL = '0'
