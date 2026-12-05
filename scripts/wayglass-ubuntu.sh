@@ -49,6 +49,7 @@ smoke(){
   html="$(curl -fsS --max-time 10 "$BASE/wayglass/")"
   bundle="$(printf '%s' "$html" | grep -oE '/wayglass/assets/main-[^"]+\\.js' | head -n1)"
   [[ -n "$bundle" ]] || die 'Wayglass root did not expose its production entry bundle.'
+  [[ "$bundle" == ./* ]] && bundle="/wayglass/${bundle#./}"
   curl -fsS --max-time 10 "$BASE$bundle" | grep -q 'spatial-root' || die 'Served Wayglass bundle is missing the spatial desktop.'
   curl -fsS --max-time 10 "$BASE$bundle" | grep -q 'legacy' || die 'Served Wayglass bundle is missing the explicit legacy recovery switch.'
   for route in /wayglass/ /wayglass/spatial.html /arcsweep/ /arcsweep/code-loom/ /arcsweep/pilot-deck/; do
