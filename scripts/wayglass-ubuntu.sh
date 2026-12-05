@@ -110,7 +110,7 @@ detect_local_model(){
   selected="$(node --env-file-if-exists="$CONFIG" --input-type=module -e '
     import {selectLocalModel} from "./scripts/wayglass-local.mjs";
     const endpoint=process.env.WAYGLASS_OLLAMA_URL||process.env.OLLAMA_URL||"http://127.0.0.1:11434/api/chat";
-    const tagsUrl=endpoint.replace(/\\/api\\/chat\\/?$/,"").replace(/\\/$/,"")+"/api/tags";
+    const tagsUrl=endpoint.replace(/\/api\/chat\/?$/,"").replace(/\/$/,"")+"/api/tags";
     let names=[];
     try {
       const response=await fetch(tagsUrl,{signal:AbortSignal.timeout(1800)});
@@ -121,7 +121,7 @@ detect_local_model(){
   ')"
   if [[ -n "$selected" ]]; then
     export WAYGLASS_LOCAL_MODEL="$selected"
-    printf 'Wayglass: selected installed local model %s\\n' "$selected"
+    printf 'Wayglass: selected installed local model %s\n' "$selected"
   fi
 }
 start(){
