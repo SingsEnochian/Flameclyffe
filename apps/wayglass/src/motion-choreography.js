@@ -130,6 +130,26 @@ export function installMotionChoreography({
     // A successful mount owns the event; navigation does not predict its success.
     animate(target, [{ opacity: .86, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], 240);
   }
+  // Desktop actions share the same motion, Feather and accessibility policy.
+  function desktopTransition(target, kind) {
+    if (!active() || !target) return;
+    const frames = {
+      open: [{opacity:.35,transform:'translateY(12px) scale(.975)'},{opacity:1,transform:'none'}],
+      restore: [{opacity:.55,transform:'translateY(8px) scale(.985)'},{opacity:1,transform:'none'}],
+      workspace: [{opacity:.6,transform:'translateX(12px)'},{opacity:1,transform:'none'}],
+      launcher: [{opacity:.35},{opacity:1}],
+      maximize: [{opacity:.8},{opacity:1}],
+      minimize: [{opacity:.65,transform:'scale(.92)'},{opacity:1,transform:'none'}],
+      close: [{opacity:.65,transform:'scale(.92)'},{opacity:1,transform:'none'}],
+    }[kind];
+    if (!frames) return;
+    animate(target, frames, kind === 'open' ? 280 : 200);
+    scope.dispatchEvent?.(new scope.CustomEvent('wayglass:material-wake',{detail:{strength:.32,source:'desktop-'+kind}}));
+  }
+  function attachControls(host) {
+    if (!host || !toggle || !status) return;
+    host.append(toggle,status);
+  }
   function observed(sample) {
     if (disposed || !sample || !['started','completed','failed'].includes(sample.status)) return;
     root.dataset.wgRouteStatus = sample.status;
@@ -173,7 +193,7 @@ export function installMotionChoreography({
     if (status) observed({status});
   });
   label();
-  return Object.freeze({ arrive, setEnabled, snapshot: () => Object.freeze({ enabled: active(), featherStopped: stopped, reducedMotion: preference?.matches === true }),
+  return Object.freeze({ arrive, desktopTransition, attachControls, setEnabled, snapshot: () => Object.freeze({ enabled: active(), featherStopped: stopped, reducedMotion: preference?.matches === true }),
     destroy() {
       if (disposed) return;
       disposed = true; clear(); unsubscribe?.(); unsubscribeActivity?.();
