@@ -183,7 +183,7 @@ try{
   });
   const page=await context.newPage();
   page.on('pageerror',e=>receipt.errors.push(String(e.stack||e)));
-  await page.goto(origin,{waitUntil:'networkidle'});
+  await page.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
   await enter(page);
   await verify(page,profile);
   await context.close();
