@@ -319,7 +319,16 @@ try{
     'Spatial desktop must default to living light or its graceful quiet fallback');
   assert.ok(await page.locator('.spatial-launcher-tools [data-motion-toggle]').count()===1,
     'Shared motion controls must be reachable from the spatial launcher');
-  await page.locator('[data-spatial="dismiss"]').click();
+  await page.locator('[data-spatial="cypher"]').click();
+  const spatialCypher=page.locator('[data-spatial-cypher-reading]');
+  await spatialCypher.waitFor({state:'visible'});
+  await spatialCypher.waitFor({state:'attached'});
+  await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='reading');
+  await page.clock.runFor(2000);
+  await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='english');
+  assert.match(await spatialCypher.innerText(),/WITH-001/,
+    'Spatial glyph reading must use the canonical WITH-001 source');
+  await page.locator('[data-spatial-cypher-close]').click();
   // These scenarios exercise the standalone Watercolour instruments. Keep
   // their legacy shell explicit; the ordinary root entry is tested above.
   await page.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
