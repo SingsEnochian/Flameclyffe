@@ -133,7 +133,9 @@ function outputText(data) {
 
 async function callOllama(route, payload, compiled = null, fetchImpl = globalThis.fetch) {
   const input = cleanText(payload.input);
-  const localComputeMode = payload.local_compute_mode === 'cpu' ? 'cpu' : 'auto';
+  const configuredComputeMode = process.env.WAYGLASS_LOCAL_COMPUTE_MODE === 'auto' ? 'auto' : 'cpu';
+  const localComputeMode = payload.local_compute_mode === 'cpu' ? 'cpu'
+    : ['auto','gpu'].includes(payload.local_compute_mode) ? 'auto' : configuredComputeMode;
   const messages = [
     { role: 'system', content: buildInstructions(payload.interaction, compiled, resolveCharacterSeat(payload.character_id), payload.harness) },
     ...cleanHistory(payload.history),
