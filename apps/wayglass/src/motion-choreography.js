@@ -144,7 +144,7 @@ export function installMotionChoreography({
     }[kind];
     if (!frames) return;
     animate(target, frames, kind === 'open' ? 280 : 200);
-    scope.dispatchEvent?.(new scope.CustomEvent('wayglass:material-wake',{detail:{strength:.32,source:'desktop-'+kind}}));
+    if (typeof scope.CustomEvent === 'function') scope.dispatchEvent?.(new scope.CustomEvent('wayglass:material-wake',{detail:{strength:.32,source:'desktop-'+kind}}));
   }
   function attachControls(host) {
     if (!host || !toggle || !status) return;
