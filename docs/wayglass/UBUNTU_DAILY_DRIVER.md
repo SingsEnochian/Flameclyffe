@@ -18,7 +18,7 @@ cd ~/WholePizza-Ubuntu
 bash scripts/wayglass-ubuntu.sh setup
 bash scripts/wayglass-ubuntu.sh start
 ```
-Open http://127.0.0.1:3000/wayglass/ for the spatial desktop, or http://127.0.0.1:3000/arcsweep/ for ArcSweep. The spatial desktop is now the default root entry and starts with Living Light. Open Apps to choose Living Light, MaterialCraft Obsidian or Quiet. The prior shell remains available explicitly at http://127.0.0.1:3000/wayglass/?shell=legacy; for a lighter legacy Writing Room use `?shell=legacy&profile=focus&room=writing`. Both applications are served from the same origin. Ctrl+C stops the foreground host. Closing the browser does not stop the host.
+Open http://127.0.0.1:3000/wayglass/ for the spatial desktop, or http://127.0.0.1:3000/arcsweep/ for ArcSweep. The spatial desktop is now the default root entry and starts with Living Light. Open Apps to choose Living Light, MaterialCraft Obsidian or Quiet, and to summon the source-faithful WITH-001 Wyrdrune reading. The reading is visual only: it does not execute WTL or play sound. The prior shell remains available explicitly at http://127.0.0.1:3000/wayglass/?shell=legacy; for a lighter legacy Writing Room use `?shell=legacy&profile=focus&room=writing`. Both applications are served from the same origin. Ctrl+C stops the foreground host. Closing the browser does not stop the host.
 
 ## Persistent service (optional)
 
