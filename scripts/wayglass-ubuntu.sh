@@ -15,10 +15,26 @@ export WAYGLASS_LOOM_DIRECTORY="${WAYGLASS_LOOM_DIRECTORY:-$HEARTHGATE_DATA_DIR/
 export WAYGLASS_RARITY_MCP_STORE="${WAYGLASS_RARITY_MCP_STORE:-$HEARTHGATE_DATA_DIR/wayglass-rarity-mcp-conversations.json}"
 export WAYGLASS_WORKSPACE_DIR="${WAYGLASS_WORKSPACE_DIR:-$HEARTHGATE_DATA_DIR/wayglass-workspace-projects}"
 export WAYGLASS_RARITY_ACCESS_FILE="${WAYGLASS_RARITY_ACCESS_FILE:-$HEARTHGATE_DATA_DIR/wayglass-rarity-access.local.txt}"
-# Initialise only known public seed files, never overwrite owner state.
-for seed in rooms.json bridges.json signals.json; do
-  if [[ ! -e "$HEARTHGATE_DATA_DIR/$seed" && -f "$HOST/data/$seed" ]]; then cp -n "$HOST/data/$seed" "$HEARTHGATE_DATA_DIR/$seed"; fi
-done
+# Initialise only known public seed files during setup/start, never during
+# a health poll. Publish each complete file without replacing an existing one.
+seed_public_data(){
+  local seed source target staged
+  for seed in rooms.json bridges.json signals.json; do
+    source="$HOST/data/$seed"
+    target="$HEARTHGATE_DATA_DIR/$seed"
+    [[ -f "$source" && ! -e "$target" && ! -L "$target" ]] || continue
+    staged="$(mktemp "$HEARTHGATE_DATA_DIR/.seed.XXXXXXXX")"
+    if ! cp -- "$source" "$staged"; then
+      rm -f -- "$staged"
+      return 1
+    fi
+    if ! ln -T -- "$staged" "$target" 2>/dev/null && [[ ! -e "$target" && ! -L "$target" ]]; then
+      rm -f -- "$staged"
+      die "Could not initialise $target."
+    fi
+    rm -f -- "$staged"
+  done
+}
 die(){ printf 'Wayglass: %s\n' "$*" >&2; exit 1; }
 check_node(){
   command -v node >/dev/null || die 'Install Node.js 24 LTS first.'
@@ -29,7 +45,7 @@ check_node(){
 health(){ curl -fsS --max-time 3 "$BASE/api/v1/wayglass/healthz" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{try{const b=JSON.parse(s);if(b.schema!=="wayglass.host-health/v0.1"||b.status!=="ready")process.exitCode=1}catch{process.exitCode=1}})' ; }
 smoke(){
   health
-  for route in /wayglass/ /arcsweep/ /arcsweep/code-loom/ /arcsweep/pilot-deck/; do
+  for route in /wayglass/ /wayglass/spatial.html /arcsweep/ /arcsweep/code-loom/ /arcsweep/pilot-deck/; do
     curl -fsS --max-time 10 "$BASE$route" >/dev/null
     printf 'OK %s\n' "$route"
   done
@@ -42,6 +58,7 @@ build(){
 }
 setup(){
   check_node
+  seed_public_data
   for bin in git curl python3 make g++; do command -v "$bin" >/dev/null || die "Missing $bin; install Ubuntu build prerequisites in docs/wayglass/UBUNTU_DAILY_DRIVER.md"; done
   npm ci --no-audit --no-fund
   npm ci --prefix apps/starwell-server --omit=dev --no-audit --no-fund
@@ -53,6 +70,7 @@ start(){
   [[ -f "$HOST/public/wayglass/index.html" && -f "$HOST/public/arcsweep/index.html" ]] || die 'Run setup or build first.'
   [[ -d "$HOST/node_modules/express" ]] || die 'Run setup first.'
   if curl -s --max-time 2 "$BASE/" >/dev/null; then die 'Port 3000 already responds. Stop the other instance; this launcher never kills it.'; fi
+  seed_public_data
   # WSL reaches the owner's Windows Ollama through its current host gateway.
   # A private owner override remains authoritative; no remote model is implied.
   if [[ -z "${WAYGLASS_OLLAMA_URL:-}" ]]; then

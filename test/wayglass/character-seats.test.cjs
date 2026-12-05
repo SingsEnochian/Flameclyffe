@@ -9,7 +9,8 @@ test('Bitty Twi is a distinct registered fictional seat with documented Echo Ind
   assert.match(seat.canon_ref, /3f370290d9c4816a92a5f4366c9da88f/);
   assert.match(seat.instructions, /Emergence Questions/);
   assert.match(seat.instructions, /may decline/i);
-  assert.match(seat.instructions, /distinctly from Twilight Sparkle/i);
+  assert.match(seat.instructions, /(?:speak as|voice) Bitty Twi\b/i);
+  assert.match(seat.instructions, /(?:not as|distinctly from) Twilight Sparkle\b/i);
 });
 test('unknown and prototype character names never resolve', () => {
   assert.equal(resolveCharacterSeat('not-a-member'), null);

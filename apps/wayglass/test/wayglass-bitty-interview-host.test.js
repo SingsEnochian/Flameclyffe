@@ -46,7 +46,9 @@ test('Bitty Twi Emergence turn is routed through actual host and labelled with p
   assert.equal(result.body.receipt.emergence_question_source, 'caller-declared');
   assert.equal(result.body.receipt.canon_commit, false);
   assert.equal(result.body.receipt.session_id, 'bitty-interview-001');
-  assert.match(outgoing.messages[0].content, /distinctly from Twilight Sparkle/);
+  assert.equal(outgoing.messages[0].role, 'system');
+  assert.match(outgoing.messages[0].content, /(?:speak as|voice) Bitty Twi\b/i);
+  assert.match(outgoing.messages[0].content, /(?:not as|distinctly from) Twilight Sparkle\b/i);
   assert.match(outgoing.messages.at(-1).content, /Have you ever dreamed/);
 });
 

@@ -49,6 +49,15 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
+          # Test a genuinely fresh start, not the data already seeded by setup.
+          export HEARTHGATE_DATA_DIR="$RUNNER_TEMP/wayglass-fresh-boot"
+          if bash scripts/wayglass-ubuntu.sh smoke; then
+            echo 'Unexpected running host before launch.' >&2
+            exit 1
+          fi
+          for seed in rooms.json bridges.json signals.json; do
+            test ! -e "$HEARTHGATE_DATA_DIR/$seed"
+          done
           pid=
           trap 'if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; cat "$RUNNER_TEMP/wayglass-host.log" || true' EXIT
           boot() {
@@ -62,6 +71,9 @@ jobs:
             return 1
           }
           boot
+          for seed in rooms.json bridges.json signals.json; do
+            test -s "$HEARTHGATE_DATA_DIR/$seed"
+          done
           node test/wayglass-ubuntu-host-roundtrip.mjs
           bash scripts/wayglass-ubuntu.sh anchor
           kill "$pid"
