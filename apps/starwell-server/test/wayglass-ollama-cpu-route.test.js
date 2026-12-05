@@ -4,25 +4,33 @@ const { callOllama, createWayglassRouter } = require('../wayglass/router.js');
 const { once } = require('node:events');
 const express = require('express');
 
-test('local Wayglass response can bypass CUDA for one request', async () => {
+test('local Wayglass inference defaults to CPU and permits an explicit automatic GPU override', async () => {
+  const previous=process.env.WAYGLASS_LOCAL_COMPUTE_MODE;
+  process.env.WAYGLASS_LOCAL_COMPUTE_MODE='cpu';
   let request;
   const route = { model: () => 'qwen3.5:4b', endpoint: () => 'http://localhost:11434/api/chat' };
   const fetchImpl = async (_url, init) => {
     request = JSON.parse(init.body);
     return { ok: true, json: async () => ({ model: 'qwen3.5:4b', message: { content: 'Hello, Rowan.' }, done_reason: 'stop' }) };
   };
-  const result = await callOllama(route, { input: 'Hello', character_id: 'wayglass', local_compute_mode: 'cpu' }, null, fetchImpl);
-  assert.equal(request.options.num_gpu, 0);
-  assert.equal(request.options.num_ctx, 2048);
-  assert.match(request.messages[0].content, /Ship Voice of Wayglass OS/);
-  assert.match(request.messages[0].content, /state the operational decision in the first sentence/);
-  assert.match(request.messages[0].content, /do not invent biometric/);
-  assert.doesNotMatch(request.messages[0].content, /begin with: This could be false/);
-  assert.equal(result.local_compute_mode, 'cpu');
-  assert.equal(result.output, 'Hello, Rowan.');
-  assert.equal(result.returned_model, 'qwen3.5:4b');
-  await callOllama(route, { input: 'Hello' }, null, fetchImpl);
-  assert.equal(Object.hasOwn(request.options, 'num_gpu'), false);
+  try {
+    const result = await callOllama(route, { input: 'Hello', character_id: 'wayglass' }, null, fetchImpl);
+    assert.equal(request.options.num_gpu, 0);
+    assert.equal(request.options.num_ctx, 2048);
+    assert.match(request.messages[0].content, /Ship Voice of Wayglass OS/);
+    assert.match(request.messages[0].content, /state the operational decision in the first sentence/);
+    assert.match(request.messages[0].content, /do not invent biometric/);
+    assert.doesNotMatch(request.messages[0].content, /begin with: This could be false/);
+    assert.equal(result.local_compute_mode, 'cpu');
+    assert.equal(result.output, 'Hello, Rowan.');
+    assert.equal(result.returned_model, 'qwen3.5:4b');
+    const automatic=await callOllama(route,{input:'Hello',local_compute_mode:'auto'},null,fetchImpl);
+    assert.equal(Object.hasOwn(request.options,'num_gpu'),false);
+    assert.equal(automatic.local_compute_mode,'auto');
+  } finally {
+    if(previous===undefined)delete process.env.WAYGLASS_LOCAL_COMPUTE_MODE;
+    else process.env.WAYGLASS_LOCAL_COMPUTE_MODE=previous;
+  }
 });
 
 test('personal loopback host serves passwordless resident CPU conversation without Supabase or House session', async () => {
@@ -32,8 +40,10 @@ test('personal loopback host serves passwordless resident CPU conversation witho
     token: process.env.ARCSWEEP_RUNTIME_TOKEN,
     openai: process.env.OPENAI_API_KEY,
     spine: process.env.WAYGLASS_SPINE_MODEL,
+    compute: process.env.WAYGLASS_LOCAL_COMPUTE_MODE,
   };
   process.env.WAYGLASS_PASSWORDLESS_LOCAL = '1';
+  process.env.WAYGLASS_LOCAL_COMPUTE_MODE = 'cpu';
   process.env.WAYGLASS_LOCAL_MODEL = 'qwen3.5:4b';
   process.env.ARCSWEEP_RUNTIME_TOKEN = 'fixture-owner-token';
   process.env.OPENAI_API_KEY = 'fixture-openai-key';
@@ -62,7 +72,7 @@ test('personal loopback host serves passwordless resident CPU conversation witho
       method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({input:'Hello',world_id:'wayglass:home',participant_id:'rowan',
         surface_id:'wayglass:living-watercolor',session_id:'fixture',history:[],
-        local_compute_mode:'cpu',interaction:{channel:'OOC',turn_owner:'Rowan'}})
+        interaction:{channel:'OOC',turn_owner:'Rowan'}})
     });
     const result = await response.json();
     assert.equal(response.status,200,JSON.stringify(result));
@@ -70,6 +80,7 @@ test('personal loopback host serves passwordless resident CPU conversation witho
     assert.equal(result.model,'qwen3.5:4b');
     assert.equal(result.output,'The local vessel is responding.');
     assert.equal(upstream.body.options.num_gpu,0);
+    assert.equal(result.receipt.local_compute_mode,'cpu');
     const forwarded = await fetch(base+'/routes',{headers:{'x-forwarded-for':'127.0.0.1'}});
     assert.equal(forwarded.status,401);
     const remote = await fetch(base+'/respond',{
@@ -90,7 +101,7 @@ test('personal loopback host serves passwordless resident CPU conversation witho
     await new Promise(resolve=>server.close(resolve));
     for (const [key,value] of Object.entries(previous)) {
       const envKey={passwordless:'WAYGLASS_PASSWORDLESS_LOCAL',localModel:'WAYGLASS_LOCAL_MODEL',
-        token:'ARCSWEEP_RUNTIME_TOKEN',openai:'OPENAI_API_KEY',spine:'WAYGLASS_SPINE_MODEL'}[key];
+        token:'ARCSWEEP_RUNTIME_TOKEN',openai:'OPENAI_API_KEY',spine:'WAYGLASS_SPINE_MODEL',compute:'WAYGLASS_LOCAL_COMPUTE_MODE'}[key];
       if(value===undefined)delete process.env[envKey];else process.env[envKey]=value;
     }
   }
