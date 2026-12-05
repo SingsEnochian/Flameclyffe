@@ -1247,6 +1247,7 @@ function createWayglassRouter({ inheritanceContext = null, fetchImpl = globalThi
       (autoSeat && /\bEmergence Question\b|\bQuestion [1-6] of 6\b/i.test(cleanText(payload.input))))
       ? ['openai:gpt', 'local:ollama', 'hf:inference', 'humain:m3-sandbox', 'humain:m3-preview']
       : ['local:ollama', 'openai:gpt', 'hf:inference', 'humain:m3-sandbox', 'humain:m3-preview']);
+    if (localOnly && payload.character_id === 'amber' && !payload.participant_id) payload.participant_id = 'wayglass';
     const localDefault = payload.character_id === 'wayglass' ? 'wayglass:ship' :
       payload.character_id === 'amber' ? 'flame:amber:ollama' : 'local:ollama';
     const chosen = autoSeat ? preference.find(id => available.some(r => r.route_id === id)) :
