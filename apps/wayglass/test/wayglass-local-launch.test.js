@@ -30,6 +30,8 @@ test('root Wayglass entry opens the spatial desktop and retains explicit legacy 
   const main=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
   const desktop=await readFile(new URL('../src/spatial-desktop.js',import.meta.url),'utf8');
   const motion=await readFile(new URL('../src/motion-choreography.js',import.meta.url),'utf8');
+  const material=await readFile(new URL('../src/spatial-artcraft-material.js',import.meta.url),'utf8');
+  const field=await readFile(new URL('../src/glass-field.js',import.meta.url),'utf8');
   assert.match(main,/new URLSearchParams\(location\.search\)\.get\('shell'\)!=='legacy'/);
   assert.match(main,/installSpatialDesktop\(\{root,surfaces,mount:mountSurface,close:closeSurface,/);
   assert.match(main,/sound:wayglassSomaticSound,motion,onFocus:/);
@@ -37,6 +39,11 @@ test('root Wayglass entry opens the spatial desktop and retains explicit legacy 
   assert.match(desktop,/installWayglassField\(\{host:world,lowPower:true\}\)/);
   assert.match(desktop,/installSpatialArtcraftMaterial\(world\)/);
   assert.match(motion,/desktopTransition/);
+  assert.match(material,/antialias:false/);
+  assert.match(material,/frameInterval=1000\/30/);
+  assert.match(material,/webglcontextlost/);
+  assert.match(field,/lowPower \? 1 : 1\.6/);
+  assert.match(field,/webglcontextlost/);
 });
 
 test('ordinary Living Watercolor no longer presents a House Steward sign-in gate',async()=>{
