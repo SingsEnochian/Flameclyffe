@@ -136,3 +136,11 @@ test('operator inventory uses the actual organ registries',async()=>{
  assert.ok(inventory.registered.every(o=>o.declaredCapabilities.length>0));
  assert.ok(inventory.registered.some(o=>o.operatorRelatedActions.length===0));
 });
+
+test('Ubuntu personal launcher enables passwordless conversation only behind loopback binding',async()=>{
+ const launcher=await readFile(new URL('../scripts/wayglass-ubuntu.sh',import.meta.url),'utf8');
+ const server=await readFile(new URL('../apps/starwell-server/server-secure.js',import.meta.url),'utf8');
+ assert.match(launcher,/WAYGLASS_PASSWORDLESS_LOCAL=1/);
+ assert.match(launcher,/grep -qE .*WAYGLASS_PASSWORDLESS_LOCAL/);
+ assert.match(server,/127\\.0\\.0\\.1/);
+});
