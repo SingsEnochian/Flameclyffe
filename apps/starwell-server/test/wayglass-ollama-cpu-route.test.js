@@ -1,6 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { callOllama } = require('../wayglass/router.js');
+const { callOllama, createWayglassRouter } = require('../wayglass/router.js');
+const { once } = require('node:events');
+const express = require('express');
 
 test('local Wayglass response can bypass CUDA for one request', async () => {
   let request;
@@ -21,4 +23,63 @@ test('local Wayglass response can bypass CUDA for one request', async () => {
   assert.equal(result.returned_model, 'qwen3.5:4b');
   await callOllama(route, { input: 'Hello' }, null, fetchImpl);
   assert.equal(Object.hasOwn(request.options, 'num_gpu'), false);
+});
+
+test('personal loopback host serves passwordless resident CPU conversation without Supabase or House session', async () => {
+  const previous = {
+    passwordless: process.env.WAYGLASS_PASSWORDLESS_LOCAL,
+    localModel: process.env.WAYGLASS_LOCAL_MODEL,
+    token: process.env.ARCSWEEP_RUNTIME_TOKEN,
+    spine: process.env.WAYGLASS_SPINE_MODEL,
+  };
+  process.env.WAYGLASS_PASSWORDLESS_LOCAL = '1';
+  process.env.WAYGLASS_LOCAL_MODEL = 'qwen3.5:4b';
+  process.env.ARCSWEEP_RUNTIME_TOKEN = 'fixture-owner-token';
+  delete process.env.WAYGLASS_SPINE_MODEL;
+  let upstream;
+  const app = express();
+  app.use(express.json());
+  app.use('/api/v1/wayglass', createWayglassRouter({fetchImpl:async (url,options) => {
+    upstream = {url,body:JSON.parse(options.body)};
+    return {ok:true,status:200,json:async()=>({
+      model:'qwen3.5:4b',message:{content:'The local vessel is responding.'},done_reason:'stop'
+    })};
+  }}));
+  const server = app.listen(0,'127.0.0.1');
+  try {
+    await once(server,'listening');
+    const base = 'http://127.0.0.1:'+server.address().port+'/api/v1/wayglass';
+    const catalogue = await fetch(base+'/routes');
+    assert.equal(catalogue.status,200);
+    const routes = await catalogue.json();
+    assert.ok(routes.routes.some(route=>route.route_id==='local:ollama'));
+    assert.ok(routes.routes.every(route=>['wayglass:ship','flame:amber:ollama','local:ollama'].includes(route.route_id)));
+    const response = await fetch(base+'/respond',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({input:'Hello',world_id:'wayglass:home',participant_id:'rowan',
+        surface_id:'wayglass:living-watercolor',session_id:'fixture',history:[],
+        local_compute_mode:'cpu',interaction:{channel:'OOC',turn_owner:'Rowan'}})
+    });
+    const result = await response.json();
+    assert.equal(response.status,200,JSON.stringify(result));
+    assert.equal(result.route_id,'local:ollama');
+    assert.equal(result.model,'qwen3.5:4b');
+    assert.equal(result.output,'The local vessel is responding.');
+    assert.equal(upstream.body.options.num_gpu,0);
+    const forwarded = await fetch(base+'/routes',{headers:{'x-forwarded-for':'127.0.0.1'}});
+    assert.equal(forwarded.status,401);
+    const remote = await fetch(base+'/respond',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({route_id:'openai:gpt',input:'No remote route',interaction:{channel:'OOC'}})
+    });
+    assert.equal(remote.status,403);
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+    for (const [key,value] of Object.entries(previous)) {
+      const envKey={passwordless:'WAYGLASS_PASSWORDLESS_LOCAL',localModel:'WAYGLASS_LOCAL_MODEL',
+        token:'ARCSWEEP_RUNTIME_TOKEN',spine:'WAYGLASS_SPINE_MODEL'}[key];
+      if(value===undefined)delete process.env[envKey];else process.env[envKey]=value;
+    }
+  }
 });
