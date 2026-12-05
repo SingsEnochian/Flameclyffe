@@ -23,7 +23,7 @@ const sleep = ms => new Promise(done => setTimeout(done, ms));
 export function selectLocalModel(names, selected) {
   if (selected) return selected;
   const available = Array.isArray(names) ? names.filter(x => typeof x === 'string' && x.trim()) : [];
-  return ['ornith-1.5:9b', 'ornith-1.5', 'codebooga:latest'].find(x => available.includes(x)) || available[0] || null;
+  return ['qwen3.5:4b', 'ornith-1.5:9b', 'ornith-1.5', 'codebooga:latest'].find(x => available.includes(x)) || available[0] || null;
 }
 async function get(url, timeout = 1100) {
   try {
