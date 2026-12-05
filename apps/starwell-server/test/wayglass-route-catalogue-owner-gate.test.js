@@ -1,7 +1,7 @@
 'use strict';
 
-// Application boundary acceptance: auth must be verified by the House module,
-// not inferred from socket address, proxy headers, origin or caller-declared role.
+// Application boundary acceptance: only the personal loopback host receives a
+// local-model-only catalogue; remote providers and admin routes still require a verified House session.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
@@ -68,6 +68,10 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
     assert.equal(crossOrigin.status, 401, 'cross-origin caller cannot inherit loopback access');
     const localDevUi = await fetch(url, {headers:{origin:'http://127.0.0.1:5186'}});
     assert.equal(localDevUi.status, 200, 'known loopback Vite UI origin');
+    const localOwner = await fetch(url, {headers:{authorization:'Bearer '+token}});
+    assert.equal(localOwner.status, 200, 'verified owner still receives the full route catalogue');
+    const ownerBody = await localOwner.json();
+    assert.ok(ownerBody.routes.some(route=>route.route_id==='openai:gpt'));
   } finally {
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
