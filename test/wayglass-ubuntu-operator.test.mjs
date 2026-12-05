@@ -142,5 +142,5 @@ test('Ubuntu personal launcher enables passwordless conversation only behind loo
  const server=await readFile(new URL('../apps/starwell-server/server-secure.js',import.meta.url),'utf8');
  assert.match(launcher,/WAYGLASS_PASSWORDLESS_LOCAL=1/);
  assert.match(launcher,/grep -qE .*WAYGLASS_PASSWORDLESS_LOCAL/);
- assert.match(server,/127\\.0\\.0\\.1/);
+ assert.ok(server.includes('127.0.0.1'));
 });
