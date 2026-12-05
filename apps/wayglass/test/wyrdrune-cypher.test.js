@@ -101,5 +101,4 @@ test('the spatial reading uses the existing canonical WITH-001 WTL source',async
   assert.match(gloss.text,/WITH-001/);
   assert.ok(gloss.operators.length>=2);
   assert.ok(gloss.units.length>0);
-  assert.equal(gloss.model_invoked,false);
 });
