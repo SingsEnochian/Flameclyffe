@@ -6,22 +6,24 @@
     "apps/starwell-server/wayglass/",
     "scripts/wayglass-"
   ],
-  "existing_systems": "Wayglass already has a spatial shell, a shared motion choreography controller, the glass-field morphogenesis renderer, MaterialCraft PBR assets, a local Ollama route registry, and a loopback-bound server-secure entry point.",
+  "existing_systems": "Wayglass already has a spatial shell, a shared motion choreography controller, the glass-field morphogenesis renderer, MaterialCraft PBR assets, a local Ollama route registry, and a loopback-bound server-secure entry point. The repository also contains the source-faithful Wyrdrune cypher and canonical WITH-001 WTL program.",
   "root_problem": "Those existing organs were present but not joined to the default desktop, while ordinary personal model discovery and conversation still presented a House Steward authorization gate.",
-  "reuse_decision": "Extend the existing spatial desktop, motion controller, glass-field renderer, local route registry, secure server entry points, and Ubuntu and Windows launchers; do not create another runtime or renderer.",
-  "integration_impact": "The change touches the default Wayglass entry, Watercolor conversation, local model route catalogue and response path, GPU field lifecycle, desktop transitions, and personal host launch configuration.",
-  "complete_operation": "Make the spatial desktop the default, expose Living Light and MaterialCraft as mutually exclusive environmental modes, connect existing choreography, and restore passwordless local model access only to direct loopback callers.",
+  "reuse_decision": "Extend the existing spatial desktop, motion controller, glass-field renderer, local route registry, secure server entry points, and Ubuntu and Windows launchers; do not create another runtime or renderer. Reuse the existing Wyrdrune cypher with the canonical WITH-001 source as an on-demand spatial instrument.",
+  "integration_impact": "The change touches the default Wayglass entry, Watercolor conversation, local model route catalogue and response path, GPU field lifecycle, desktop transitions, and personal host launch configuration. The spatial shell also exposes a non-modal WITH-001 glyph reading using the existing cypher; it does not execute WTL or play audio.",
+  "complete_operation": "Make the spatial desktop the default, expose Living Light and MaterialCraft as mutually exclusive environmental modes, connect existing choreography, and restore passwordless local model access only to direct loopback callers. Provide an on-demand source-faithful WITH-001 Wyrdrune reading in the spatial launcher.",
   "verification_plan": "Run Wayglass unit and host integration tests, the Wayglass production build, the full Ubuntu setup and boot workflow, and the Windows installer workflow; then perform owner-side live inference and browser visual smoke tests.",
   "return_continuity": "Keep the existing saved desktop layout, Watercolor browser continuity, model route receipts, private checkpoint store, and Feather stop state intact across the shell and runtime changes.",
   "remaining_boundaries": "CI and source checks are not a live installation; Ubuntu and Windows runtime activation, GPU measurements, real model response, and before-and-after browser evidence remain pending.",
-  "withness_wholeness": "One existing renderer owns the spatial background at a time, one motion controller coordinates interactions, and local cognition stays separate from protected remote administration and private stores.",
+  "withness_wholeness": "One existing renderer owns the spatial background at a time, one motion controller coordinates interactions, and local cognition stays separate from protected remote administration and private stores. The Wyrdrune panel reads the canonical WITH-001 source deterministically, while remaining non-executing and silent.",
   "existing_evidence": [
     "apps/wayglass/src/spatial-desktop.js",
     "apps/wayglass/src/glass-field.js",
     "apps/wayglass/src/motion-choreography.js",
     "apps/starwell-server/wayglass/router.js",
     "apps/starwell-server/server-secure.js",
-    "scripts/wayglass-ubuntu.sh"
+    "scripts/wayglass-ubuntu.sh",
+    "apps/wayglass/src/wyrdrune-cypher.js",
+    "lib/wyrdrune/with-001.wtl"
   ],
   "decision": "extend",
   "verification_commands": [
