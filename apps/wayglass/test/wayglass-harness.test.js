@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   resolveWayglassHarness,
   publicWayglassHarnesses,
+  createHarnessAttestation,
   createHarnessSensitivityFingerprint,
 } from '../../../lib/wayglass-harness.js';
 import { createModelObservation } from '../../../lib/wayglass-model-observation.js';
@@ -41,6 +42,14 @@ test('registered harnesses are non-authoritative provenance', () => {
     assert.equal(harness.authority.canon_commit, false);
     assert.equal(harness.authority.authority_grant, false);
   }
+});
+
+test('attestation uses registered metadata even if a caller supplies altered fields', () => {
+  const attestation=createHarnessAttestation({harness_id:'wayglass:route/single-response-v0.1',
+    harness_kind:'agent-loop',instruction_profile:'forged'});
+  assert.equal(attestation.harness_kind,'response-profile');
+  assert.equal(attestation.instruction_profile,'route-default-v0.3');
+  assert.throws(()=>createHarnessAttestation({harness_id:'unknown'}));
 });
 
 test('model observations carry harness attribution', () => {

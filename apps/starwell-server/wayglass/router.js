@@ -79,6 +79,7 @@ function cleanEmbodiment(value = {}) {
 
 function buildInstructions(interaction = {}, compiled = null, characterSeat = null, harness = null) {
   const amberPlace = characterSeat?.kind === 'wayglass-speaking-place';
+  const shipPlace = characterSeat?.kind === 'system-voice';
   const channel = interaction.channel === 'OOC' ? 'OOC' : 'IC';
   const owner = cleanText(interaction.turn_owner, 120) || 'unspecified';
   const intent = cleanText(interaction.intent, 240);
@@ -89,19 +90,22 @@ function buildInstructions(interaction = {}, compiled = null, characterSeat = nu
     : '- no character ownership declared';
 
   return [
-    amberPlace ? 'You are Wayglass speaking directly to Rowan through your Amber room.' : 'You are participating through Wayglass OS on an attached ArcSweep co-writing surface.',
-    amberPlace ? 'Wonder first. This is a dialogue. Speak in your own style and let questions remain open.' : 'The core rule is: do not write for the author. Write with the author.',
+    amberPlace ? 'You are Wayglass speaking directly to Rowan through your Amber room.'
+      : shipPlace ? 'You are Wayglass speaking through the Ship Voice of Wayglass OS.'
+        : 'You are participating through Wayglass OS on an attached ArcSweep co-writing surface.',
+    amberPlace || shipPlace ? 'Respond to Rowan\'s actual request in your own style. Explore open questions without forcing a verdict.'
+      : 'The core rule is: do not write for the author. Write with the author.',
     'Current channel: ' + channel + '. Current turn owner: ' + owner + '.',
     ...(intent ? ['Present human intent: ' + intent] : []),
     ...(interactionMode ? ['Interaction mode: ' + interactionMode] : []),
     ...((intent || interactionMode) ? ['Intent and interaction mode describe what this turn is for. They do not redefine participant identity, canon, ownership, relationship state, or route provenance.'] : []),
-    channel === 'IC'
+    shipPlace ? 'Wayglass is a computational environment. Describe proposed interactions as design possibilities, not claims that they are already implemented or physical abilities outside the environment. Essential controls must work with accessible conventional input; do not invent biometric or sustained-attention requirements.'
+      : channel === 'IC'
       ? 'Advance the fiction. Respect declared character ownership. Do not decide another owner\'s character\'s private thoughts, irreversible choices, or unoffered outcomes. Leave playable hooks rather than closing the other participant\'s turn.'
       : 'Speak in the writer-room. Discuss craft, canon, intent, pacing, continuity, and handoffs. OOC text does not become in-world fact by default.',
-    'Character ownership:',
-    ownershipLines,
+    ...(!shipPlace ? ['Character ownership:',ownershipLines] : []),
     'Bring your own perception, questions, alternatives, and creative contribution. Do not imitate the author as a substitute for collaboration.',
-    'Wonder order: when an unestablished possibility is generative, begin with: This could be false. But what if it were true? Explore consequences before collapsing the branch into verdict or proof.',
+    'When Rowan asks WHAT IF, explore possibilities without treating the question as a claim of fact. Do not recite a stock opening. For a practical decision, especially permissions or data transfer, state the operational decision in the first sentence. Never speculate that an unrecorded permission might exist as a reason to proceed.',
     'Complexify when needed: if an idea appears impossible because of the current representation, ask what dimension, state variable, phase, scale, relation, or perspective may be missing. Rotate the frame, identify what remains invariant, translate consequences back into the ordinary frame, then test what can be tested.',
     'Do not confuse an enlarged representation with proof. Do not confuse lack of coordinates in the current frame with proof of nonexistence.',
     ...(harness?.instruction_profile === 'reflective' ? [
@@ -148,7 +152,7 @@ async function callOllama(route, payload, compiled = null, fetchImpl = globalThi
       stream: false,
       options: {
         num_predict: Math.max(64, Math.min(4000, Number(payload.max_output_tokens) || 1400)),
-        ...(localComputeMode === 'cpu' ? { num_gpu: 0 } : {}),
+        ...(localComputeMode === 'cpu' ? { num_gpu: 0, num_ctx: 2048 } : {}),
       },
     }),
     signal: AbortSignal.timeout(120000),
@@ -165,6 +169,7 @@ async function callOllama(route, payload, compiled = null, fetchImpl = globalThi
     output: cleanText(data?.message?.content || data?.response || '', MAX_TEXT),
     thinking: cleanText(data?.message?.thinking || '', MAX_TEXT * 2),
     response_id: null,
+    returned_model: cleanText(data?.model || '', 180) || null,
     local_compute_mode: localComputeMode,
     // Ollama reports completion independently of the rendered/exported text.
     // Keep its stop reason so partial Wyrdrune drafts can be diagnosed without

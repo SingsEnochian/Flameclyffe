@@ -46,3 +46,15 @@ test('unresolved arguments never reach Broker',async()=>{
   const result=await loop.run(input);
   assert.equal(result.status,'invalid-tool-intent');assert.equal(queued,false);
 });
+
+test('native context marks unknown implementation status and detects returned-model mismatch',async()=>{
+  let seen;
+  const loop=createWayglassNativeAgentLoop({model:{generate:async({messages})=>{
+    seen=messages;return {kind:'message',output:'Unverified design.',returned_model:'wrong-model'};
+  }},broker:{enqueue(){throw Error('No tool expected');},runNext(){throw Error('No tool expected');}},route,
+    resolveToolIntent:async()=>{throw Error('No tool expected');}});
+  const result=await loop.run(input);
+  assert.match(seen[0].content,/unknown implementation details as unknown/);
+  assert.equal(result.status,'model-mismatch');
+  assert.equal(result.observations[0].source.returned_model,'wrong-model');
+});
