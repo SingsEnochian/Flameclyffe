@@ -12,7 +12,6 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
   const previous = process.env.ARCSWEEP_RUNTIME_TOKEN;
   const previousSecret = process.env.HOUSE_SESSION_SECRET;
   const previousPasswordless = process.env.WAYGLASS_PASSWORDLESS_LOCAL;
-  const previousPasswordless = process.env.WAYGLASS_PASSWORDLESS_LOCAL;
   const token = 'wayglass-boundary-test-only-' + 'a'.repeat(48);
   process.env.ARCSWEEP_RUNTIME_TOKEN = token;
   delete process.env.HOUSE_SESSION_SECRET;
@@ -21,7 +20,7 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
   const server = app.listen(0, '127.0.0.1');
   try {
     await once(server, 'listening');
-    const url = `http://127.0.0.1:${server.address().port}/api/v1/wayglass/routes`;
+    const url = 'http://127.0.0.1:' + server.address().port + '/api/v1/wayglass/routes';
     const refusals = [
       ['anonymous', {}],
       ['invalid bearer', { authorization: 'Bearer invalid' }],
@@ -65,17 +64,6 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
     assert.equal(crossOrigin.status, 401, 'cross-origin caller cannot inherit loopback access');
     const localDevUi = await fetch(url, {headers:{origin:'http://127.0.0.1:5186'}});
     assert.equal(localDevUi.status, 200, 'known loopback Vite UI origin');
-
-    process.env.WAYGLASS_PASSWORDLESS_LOCAL = '1';
-    const local = await fetch(url);
-    assert.equal(local.status, 200, 'direct loopback personal host');
-    const localBody = await local.json();
-    assert.deepEqual(new Set(localBody.routes.map(route => route.route_id)),
-      new Set(['wayglass:ship','flame:amber:ollama','local:ollama']));
-    const proxied = await fetch(url, {headers:{'x-forwarded-for':'127.0.0.1'}});
-    assert.equal(proxied.status, 401, 'forwarded caller cannot inherit loopback access');
-    const crossOrigin = await fetch(url, {headers:{origin:'https://example.invalid'}});
-    assert.equal(crossOrigin.status, 401, 'cross-origin caller cannot inherit loopback access');
   } finally {
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
@@ -83,8 +71,6 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
     else process.env.ARCSWEEP_RUNTIME_TOKEN = previous;
     if (previousSecret === undefined) delete process.env.HOUSE_SESSION_SECRET;
     else process.env.HOUSE_SESSION_SECRET = previousSecret;
-    if (previousPasswordless === undefined) delete process.env.WAYGLASS_PASSWORDLESS_LOCAL;
-    else process.env.WAYGLASS_PASSWORDLESS_LOCAL = previousPasswordless;
     if (previousPasswordless === undefined) delete process.env.WAYGLASS_PASSWORDLESS_LOCAL;
     else process.env.WAYGLASS_PASSWORDLESS_LOCAL = previousPasswordless;
   }
