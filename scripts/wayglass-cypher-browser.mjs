@@ -310,6 +310,19 @@ try{
   await page.clock.install();
   page.on('pageerror',error=>receipt.page_errors.push(String(error.stack||error)));
   await page.goto(origin,{waitUntil:'networkidle'});
+  await page.locator('#spatial-root').waitFor({state:'visible'});
+  const spatialLauncher=page.locator('[data-spatial="launcher"]').first();
+  await spatialLauncher.click();
+  const environment=page.locator('[aria-label="Living environment"]');
+  await environment.waitFor({state:'visible'});
+  assert.ok(['morphogenesis','quiet'].includes(await environment.inputValue()),
+    'Spatial desktop must default to living light or its graceful quiet fallback');
+  assert.ok(await page.locator('.spatial-launcher-tools [data-motion-toggle]').count()===1,
+    'Shared motion controls must be reachable from the spatial launcher');
+  await page.locator('[data-spatial="dismiss"]').click();
+  // These scenarios exercise the standalone Watercolour instruments. Keep
+  // their legacy shell explicit; the ordinary root entry is tested above.
+  await page.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
   for(const check of [checkWatercolour,checkWatercolourChat,checkCodex,checkWriting]){
    receipt.active_step={profile,check:check.name};
    console.log(JSON.stringify({status:'checking',...receipt.active_step}));
