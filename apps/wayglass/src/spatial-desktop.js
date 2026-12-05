@@ -331,6 +331,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
   }
   function showLauncher(open,trigger,restoreFocus=true){
     if(open===!launcher.hidden)return;
+    if(open&&!cypherPanel.hidden)closeCypher();
     if(open)launcherTrigger=trigger||document.activeElement;
     launcher.hidden=!open;scrim.hidden=!open;
     for(const region of shellRegions)region.inert=open;
