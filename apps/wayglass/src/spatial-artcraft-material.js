@@ -10,10 +10,10 @@ export function installSpatialArtcraftMaterial(host,{scope=globalThis}={}){
   field.setAttribute('aria-hidden','true');
   host.append(field);
   let renderer;
-  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});}
+  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:'low-power'});}
   catch{field.remove();host.dataset.materialStatus='webgl-unavailable';return {pause(){},destroy(){}};}
   renderer.setClearColor(0,0);
-  renderer.setPixelRatio(Math.min(scope.devicePixelRatio||1,1.5));
+  renderer.setPixelRatio(Math.min(scope.devicePixelRatio||1,1));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden','true');
   field.append(renderer.domElement);
@@ -35,25 +35,32 @@ export function installSpatialArtcraftMaterial(host,{scope=globalThis}={}){
   const key=new THREE.PointLight(0xb6f6e8,70,12);key.position.set(2.4,2.1,2.8);scene.add(key);
   const rim=new THREE.PointLight(0xf3c98e,28,10);rim.position.set(-2.3,-1.1,1.4);scene.add(rim);
   const motion=scope.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let paused=false,frame=0,last=0,destroyed=false;
+  let paused=false,frame=0,last=0,destroyed=false,contextLost=false;
+  const interval=1000/30;
+  const canAnimate=()=>!paused&&!destroyed&&!contextLost&&!scope.document.hidden&&!motion?.matches;
   function size(){
-    if(destroyed)return;
+    if(destroyed||contextLost)return;
     const width=Math.max(1,Math.round(field.clientWidth)),height=Math.max(1,Math.round(field.clientHeight));
     camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setSize(width,height,false);render();
   }
-  function render(){if(!destroyed)renderer.render(scene,camera);}
+  function render(){if(!destroyed&&!contextLost&&!scope.document.hidden)renderer.render(scene,camera);}
   function tick(time){
     frame=0;
-    if(paused||destroyed||scope.document.hidden||motion?.matches)return;
+    if(!canAnimate())return;
+    if(time-last<interval){frame=scope.requestAnimationFrame(tick);return;}
     const delta=Math.min(50,time-last);last=time;
     sculpture.rotation.y+=delta*.000075;
     key.position.x=2.4+Math.sin(time*.00028)*.55;
     render();frame=scope.requestAnimationFrame(tick);
   }
-  function start(){if(!paused&&!destroyed&&!scope.document.hidden&&!motion?.matches&&!frame){
+  function start(){if(canAnimate()&&!frame){
     last=scope.performance?.now?.()||0;frame=scope.requestAnimationFrame(tick);
   }else render();}
-  function stop(){if(frame)scope.cancelAnimationFrame(frame);frame=0;render();}
+  function stop(){if(frame)scope.cancelAnimationFrame(frame);frame=0;}
+  const onContextLost=event=>{event.preventDefault();contextLost=true;stop();host.dataset.materialStatus='context-lost';};
+  const onContextRestored=()=>{if(destroyed)return;contextLost=false;host.dataset.materialStatus='rendering';size();start();};
+  renderer.domElement.addEventListener('webglcontextlost',onContextLost);
+  renderer.domElement.addEventListener('webglcontextrestored',onContextRestored);
   const onVisibility=()=>scope.document.hidden?stop():start();
   const onMotion=()=>motion?.matches?stop():start();
   const observer=typeof scope.ResizeObserver==='function'?new scope.ResizeObserver(size):null;
@@ -66,6 +73,8 @@ export function installSpatialArtcraftMaterial(host,{scope=globalThis}={}){
     if(destroyed)return;stop();destroyed=true;observer?.disconnect();
     scope.document.removeEventListener('visibilitychange',onVisibility);
     motion?.removeEventListener?.('change',onMotion);
+    renderer.domElement.removeEventListener('webglcontextlost',onContextLost);
+    renderer.domElement.removeEventListener('webglcontextrestored',onContextRestored);
     scope.removeEventListener?.('pagehide',destroy);
     geometry.dispose();material.dispose();color.dispose();roughness.dispose();metallic.dispose();renderer.dispose();field.remove();
   }
