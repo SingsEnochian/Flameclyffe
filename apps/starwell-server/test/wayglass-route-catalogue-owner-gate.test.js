@@ -63,6 +63,8 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
     assert.equal(proxied.status, 401, 'forwarded caller cannot inherit loopback access');
     const crossOrigin = await fetch(url, {headers:{origin:'https://example.invalid'}});
     assert.equal(crossOrigin.status, 401, 'cross-origin caller cannot inherit loopback access');
+    const localDevUi = await fetch(url, {headers:{origin:'http://127.0.0.1:5186'}});
+    assert.equal(localDevUi.status, 200, 'known loopback Vite UI origin');
 
     process.env.WAYGLASS_PASSWORDLESS_LOCAL = '1';
     const local = await fetch(url);
