@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectLocalModel, isWayglassHostHealthy, FIRST_CONTACT_URL, HOST_HEALTH_URL } from '../../../scripts/wayglass-local.mjs';
@@ -23,4 +24,23 @@ test('Wayglass host readiness does not depend on private model route catalogue',
   assert.equal(isWayglassHostHealthy({schema:'wayglass.route-catalogue/v0.1',routes:[]}), false);
   assert.equal(isWayglassHostHealthy({status:'ready'}), false);
   assert.equal(isWayglassHostHealthy({schema:'wayglass.host-health/v0.1',status:'offline'}), false);
+});
+
+test('root Wayglass entry opens the spatial desktop and retains explicit legacy recovery',async()=>{
+  const main=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+  const desktop=await readFile(new URL('../src/spatial-desktop.js',import.meta.url),'utf8');
+  const motion=await readFile(new URL('../src/motion-choreography.js',import.meta.url),'utf8');
+  assert.match(main,/new URLSearchParams\(location\.search\)\.get\('shell'\)!=='legacy'/);
+  assert.match(main,/installSpatialDesktop\(\{root,surfaces,mount:mountSurface,close:closeSurface,/);
+  assert.match(main,/sound:wayglassSomaticSound,motion,onFocus:/);
+  assert.match(desktop,/let chosen='morphogenesis'/);
+  assert.match(desktop,/installWayglassField\(\{host:world,lowPower:true\}\)/);
+  assert.match(desktop,/installSpatialArtcraftMaterial\(world\)/);
+  assert.match(motion,/desktopTransition/);
+});
+
+test('ordinary Living Watercolor no longer presents a House Steward sign-in gate',async()=>{
+  const source=await readFile(new URL('../src/surfaces/living-watercolor.js',import.meta.url),'utf8');
+  assert.doesNotMatch(source,/House Steward sign-in|signInHouseSteward|wc-house-signin/);
+  assert.match(source,/Start the personal Wayglass host or reconnect the local model/);
 });
