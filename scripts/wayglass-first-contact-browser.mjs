@@ -241,8 +241,10 @@ try{
    'Owner must be able to select a bright, readable light paper');
  assert.equal(await page.locator('#wc-paper').getAttribute('aria-pressed'),'false',
    'The paper mode must remain reversible and accessible');
+ const contactDrawer=page.locator('.wc-contact-drawer');
+ if(!(await page.locator('#wc-first-touch').isVisible())) await contactDrawer.locator('summary').click();
  assert.ok(await page.locator('#wc-first-touch').isVisible(),
-   'The real Wyrdrune First Touch orb must be reachable in Watercolour');
+   'The real Wyrdrune First Touch orb must be reachable after opening its instrument drawer');
  await page.locator('[data-wc-touch-mode="expand"]').click();
  assert.equal(await page.locator('[data-wc-touch-mode="expand"]').getAttribute('aria-pressed'),'true',
    'Touch profile must be selectable without starting a model or making a network call');
