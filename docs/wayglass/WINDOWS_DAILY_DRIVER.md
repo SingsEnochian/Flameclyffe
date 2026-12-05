@@ -17,7 +17,7 @@ node scripts/wayglass-local.mjs
 
 Open http://127.0.0.1:5186/ on the same computer. The launcher starts the loopback Hearthgate host on port 3000 and Vite on port 5186, checks for stale processes, probes installed Ollama models, and verifies that an already-running host exposes the passwordless local route catalogue before reusing it. It does not kill unrelated processes. If it reports a stale host, stop the old Wayglass process yourself and relaunch.
 
-The root page opens the spatial desktop. Open **Apps** to choose Living Light, MaterialCraft Obsidian or Quiet. The prior shell remains available at `/?shell=legacy`.
+The root page opens the spatial desktop. Open **Apps** to choose Living Light, MaterialCraft Obsidian or Quiet, or summon the source-faithful WITH-001 Wyrdrune reading. It is a visual reading only and does not execute WTL or play sound. The prior shell remains available at `/?shell=legacy`.
 
 ## Local model access
 
