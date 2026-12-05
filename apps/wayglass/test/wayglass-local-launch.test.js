@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { selectLocalModel, isWayglassHostHealthy, FIRST_CONTACT_URL, HOST_HEALTH_URL } from '../../../scripts/wayglass-local.mjs';
+import { selectLocalModel, isWayglassHostHealthy, probePasswordlessLocalRoutes, FIRST_CONTACT_URL, HOST_HEALTH_URL } from '../../../scripts/wayglass-local.mjs';
 
 test('local launch prioritises installed Ornith and honours existing Codebooga', () => {
   assert.equal(selectLocalModel(['codebooga:latest', 'ornith-1.5:9b']), 'ornith-1.5:9b');
@@ -52,4 +52,21 @@ test('ordinary Living Watercolor no longer presents a House Steward sign-in gate
   const source=await readFile(new URL('../src/surfaces/living-watercolor.js',import.meta.url),'utf8');
   assert.doesNotMatch(source,/House Steward sign-in|signInHouseSteward|wc-house-signin/);
   assert.match(source,/Start the personal Wayglass host or reconnect the local model/);
+});
+
+test('Windows launcher distinguishes a passwordless local route from a stale or overbroad host',async()=>{
+ const current=await probePasswordlessLocalRoutes({fetchImpl:async()=>({
+  status:200,ok:true,json:async()=>({schema:'wayglass.route-catalogue/v0.1',routes:[
+   {route_id:'wayglass:ship'},{route_id:'flame:amber:ollama'},{route_id:'local:ollama'}
+  ]})
+ })});
+ assert.equal(current,'current');
+ const stale=await probePasswordlessLocalRoutes({fetchImpl:async()=>({status:401,ok:false})});
+ assert.equal(stale,'disabled-or-stale');
+ const overbroad=await probePasswordlessLocalRoutes({fetchImpl:async()=>({
+  status:200,ok:true,json:async()=>({schema:'wayglass.route-catalogue/v0.1',routes:[
+   {route_id:'local:ollama'},{route_id:'openai:gpt'}
+  ]})
+ })});
+ assert.equal(overbroad,'unexpected-route-scope');
 });
