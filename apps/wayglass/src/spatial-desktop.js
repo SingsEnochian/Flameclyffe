@@ -254,17 +254,18 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,on
     return view;
   }
   async function showWorkspace(number){
+    const changed=layout.active!==number;
     layout.active=number;
     const pending=space().windows.map(record=>ensureMounted(record,number));
     focusAvailable();
     await Promise.all(pending);
-    if(layout.active===number)say(`Workspace ${number}.`);
+    if(layout.active===number){if(changed)transition(windowHost,'workspace');say(`Workspace ${number}.`);}
   }
   async function openWindow(surfaceId){
     if(!byId.has(surfaceId))return;
     if(!launcher.hidden)showLauncher(false,null,false);
     let record=space().windows.find(w=>w.surface===surfaceId);
-    if(record){record.minimized=false;focus(record);views.get(record.id)?.element.focus();return;}
+    if(record){const wasMinimized=record.minimized;record.minimized=false;focus(record);const view=views.get(record.id);view?.element.focus();if(wasMinimized)transition(view?.element,'restore');return;}
     const index=space().windows.length;record=fresh(layout.nextId++,surfaceId,index);
     if(index===1&&!compact.matches&&area().width>1100){
       const first=space().windows[0];
@@ -276,25 +277,25 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,on
     const pending=ensureMounted(record,workspace);
     focus(record);views.get(record.id)?.element.focus();
     await pending;
-    if(layout.active===workspace&&space().focused===record.id)say(`${byId.get(surfaceId).label} opened.`);
+    if(layout.active===workspace&&space().focused===record.id){transition(views.get(record.id)?.element,'open');say(`${byId.get(surfaceId).label} opened.`);}
   }
   async function navigate(surfaceId){
     if(!byId.has(surfaceId))return;
     const existing=space().windows.find(w=>w.surface===surfaceId);
-    if(existing){existing.minimized=false;focus(existing);views.get(existing.id)?.element.focus();return;}
+    if(existing){const wasMinimized=existing.minimized;existing.minimized=false;focus(existing);const view=views.get(existing.id);view?.element.focus();if(wasMinimized)transition(view?.element,'restore');return;}
     const current=space().windows.find(w=>w.id===space().focused);
     if(!current){await openWindow(surfaceId);return;}
     const view=views.get(current.id);if(!view)return;
     current.surface=surfaceId;current.minimized=false;
     view.element.querySelector('.spatial-window-title').textContent=byId.get(surfaceId).label;
     view.element.setAttribute('aria-label',`${byId.get(surfaceId).label} application window`);
-    await mount(surfaceId,view.root);focus(current);say(`${byId.get(surfaceId).label} opened.`);
+    await mount(surfaceId,view.root);focus(current);transition(view.element,'open');say(`${byId.get(surfaceId).label} opened.`);
   }
   async function closeWindow(record){
     const view=views.get(record.id),workspace=layout.active,current=space();
     current.windows=current.windows.filter(w=>w.id!==record.id);
     if(view){view.element.remove();views.delete(record.id);}
-    focusAvailable();focusTask(current.focused);
+    focusAvailable();focusTask(current.focused);transition(tasks,'close');
     if(view)await close(view.root);
     if(layout.active===workspace)say('Application closed.');
   }
@@ -313,7 +314,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,on
     for(const region of shellRegions)region.inert=open;
     for(const button of launcherButtons)button.setAttribute('aria-expanded',String(open));
     if(open){
-      search.value='';paintApps();
+      search.value='';paintApps();transition(launcher,'launcher');
       // A tap reveals apps without an unsolicited mobile keyboard covering the list.
       (compact.matches?launcher.querySelector('[data-spatial="dismiss"]'):search).focus();
     }else if(restoreFocus){
@@ -331,10 +332,10 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,on
     if(action){const record=space().windows.find(w=>w.id===Number(button.closest('[data-window-id]')?.dataset.windowId));if(!record)return;
       if(action==='close')void closeWindow(record);
       if(action==='minimize'){
-        record.minimized=true;focusAvailable();focusTask(record.id);
+        record.minimized=true;focusAvailable();focusTask(record.id);transition(tasks,'minimize');
         say(`${byId.get(record.surface).label} minimized. Restore it from the dock.`);
       }
-      if(action==='maximize'){record.maximized=!record.maximized;focus(record);}
+      if(action==='maximize'){record.maximized=!record.maximized;focus(record);transition(views.get(record.id)?.element,'maximize');
       return;}
     switch(button.dataset.spatial){
       case 'launcher':showLauncher(true,button);break;
