@@ -536,7 +536,7 @@ export async function mountLivingWatercolorSurface(root) {
     }catch(error){
       if(stopped)return;
       routeId=null;route.replaceChildren();invite.disabled=true;q('wc-first-contact').disabled=true;
-      routeState.textContent='Local model unavailable';
+      routeState.textContent='Local model offline';
       feedback.textContent='Canvas remains available. Start the personal Wayglass host or reconnect the local model.';
     }
   }
