@@ -47,7 +47,7 @@ smoke(){
   health
   local html bundle js
   html="$(curl -fsS --max-time 10 "$BASE/wayglass/")"
-  bundle="$(printf '%s' "$html" | grep -oE '<script[^>]+src="[^"]+\.js"' | sed -E 's/.*src="([^"]+)".*/\1/' | head -n1)"
+  bundle="$(printf '%s' "$html" | grep -oE '<script[^>]*type="module"[^>]*src="[^"]+\.js"' | sed -E 's/.*src="([^"]+)".*/\1/' | head -n1)"
   [[ -n "$bundle" ]] || die 'Wayglass root did not expose its production entry bundle.'
   if [[ "$bundle" == ./* ]]; then bundle="/wayglass/${bundle#./}"; fi
   js="$(curl -fsS --max-time 10 "$BASE$bundle")"
