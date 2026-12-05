@@ -16,7 +16,8 @@ import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme,
 
 document.documentElement.dataset.wgMaterialArchitecture='faeberpunk';
 document.documentElement.dataset.wgLivingTheme=readLivingMaterialTheme();
-const spatialMode=location.pathname.endsWith('/spatial.html');
+// The desktop is the ordinary entry point; retain the old shell only as an explicit recovery option.
+const spatialMode=new URLSearchParams(location.search).get('shell')!=='legacy';
 if(spatialMode)document.documentElement.dataset.spatialShell='true';
 
 // Shared optical state, not an independent ritual executor.
