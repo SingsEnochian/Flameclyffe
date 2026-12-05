@@ -93,14 +93,14 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
   let cypherReading=null,cypherEpoch=0;
   async function showCypher(){
     const epoch=++cypherEpoch;cypherReading?.stop();cypherReading=null;
-    cypherPanel.hidden=false;cypherReadingHost.textContent='Preparing the canonical WITH-001 reading…';
+    cypherPanel.hidden=false;host.querySelector('[data-spatial-cypher-close]')?.focus({preventScroll:true});cypherReadingHost.textContent='Preparing the canonical WITH-001 reading…';
     try{
       const {animateSpatialWithness}=await import('./spatial-cypher.js');
       if(epoch!==cypherEpoch||cypherPanel.hidden)return;
       cypherReading=animateSpatialWithness(cypherReadingHost);
     }catch(error){if(epoch===cypherEpoch)cypherReadingHost.textContent='Wyrdrune reading unavailable: '+String(error?.message||error);}
   }
-  function closeCypher(){cypherEpoch++;cypherReading?.stop();cypherReading=null;cypherPanel.hidden=true;}
+  function closeCypher(restoreFocus=true){cypherEpoch++;cypherReading?.stop();cypherReading=null;cypherPanel.hidden=true;if(restoreFocus)host.querySelector('[data-spatial="launcher"]')?.focus({preventScroll:true});}
   let artcraftScene=null,lightScene=null,materialPaused=motion?.snapshot().enabled===false,renderEpoch=0;
   let chosen='morphogenesis';
   try{const saved=localStorage.getItem('wayglass.spatial-environment/v1');if(['morphogenesis','material','quiet'].includes(saved))chosen=saved;}catch{}
@@ -138,7 +138,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
   globalThis.addEventListener('wayglass:feather',event=>{
     if(event.detail?.stopped===true){materialPaused=true;artcraftScene?.pause();}
   });
-  globalThis.addEventListener('pagehide',()=>{++renderEpoch;artcraftScene?.destroy();lightScene?.destroy();closeCypher();},{once:true});
+  globalThis.addEventListener('pagehide',()=>{++renderEpoch;artcraftScene?.destroy();lightScene?.destroy();closeCypher(false);},{once:true});
   void setEnvironment(chosen);
   host.querySelector('[data-spatial-shortcut]').textContent=/Mac|iPhone|iPad/i.test(navigator.platform)?'⌘ K':'Ctrl K';
   const desktop=host.querySelector('.spatial-desktop');
@@ -331,7 +331,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
   }
   function showLauncher(open,trigger,restoreFocus=true){
     if(open===!launcher.hidden)return;
-    if(open&&!cypherPanel.hidden)closeCypher();
+    if(open&&!cypherPanel.hidden)closeCypher(false);
     if(open)launcherTrigger=trigger||document.activeElement;
     launcher.hidden=!open;scrim.hidden=!open;
     for(const region of shellRegions)region.inert=open;
