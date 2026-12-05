@@ -335,7 +335,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,on
         record.minimized=true;focusAvailable();focusTask(record.id);transition(tasks,'minimize');
         say(`${byId.get(record.surface).label} minimized. Restore it from the dock.`);
       }
-      if(action==='maximize'){record.maximized=!record.maximized;focus(record);transition(views.get(record.id)?.element,'maximize');
+      if(action==='maximize'){record.maximized=!record.maximized;focus(record);transition(views.get(record.id)?.element,'maximize');}
       return;}
     switch(button.dataset.spatial){
       case 'launcher':showLauncher(true,button);break;
