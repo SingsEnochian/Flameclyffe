@@ -8,7 +8,7 @@ html[data-spatial-shell="true"] .wc-surface .wc-composition{min-height:100%}
 #spatial-root{position:fixed;inset:0;z-index:200;isolation:isolate;color:#f1f5e9;font-family:ui-sans-serif,system-ui,sans-serif}
 #spatial-root *{box-sizing:border-box}
 #spatial-root [hidden]{display:none!important}
-#spatial-root button{cursor:pointer;color:inherit;font:inherit}
+#spatial-root :is(.spatial-topbar,.spatial-dock,.spatial-titlebar,.spatial-launcher) button{cursor:pointer;color:inherit;font-family:inherit}
 #spatial-root button:focus-visible,#spatial-root input:focus-visible,#spatial-root .spatial-window:focus-visible{outline:3px solid #f4d695;outline-offset:2px}
 .spatial-world{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 75% 64% at 50% 62%,#15494b 0%,#0b2934 40%,#061520 72%,#030b12 100%)}
 .spatial-world::before{content:"";position:absolute;inset:0;opacity:.7;background:radial-gradient(ellipse 34% 42% at 20% 75%,#657d6a 0%,transparent 74%),radial-gradient(ellipse 18% 28% at 83% 34%,#6b527a 0%,transparent 80%);filter:blur(36px)}
@@ -57,3 +57,89 @@ html[data-spatial-shell="true"] .wc-surface.wc-focus .wc-focus-paint:is(:hover,:
 html[data-wg-material-architecture] .wc-surface .wc-workbench .wc-faepunk-touch{position:relative;inset:auto;left:auto;right:auto;bottom:auto;transform:none;width:100%;min-height:0;outline:0;box-shadow:none}
 
 @media(max-width:720px){.spatial-artcraft-field{right:-22vw;top:16vh;width:84vw;height:60vh;opacity:.53}}
+
+/* The dock has its own track. A room never has to scroll behind the system chrome. */
+#spatial-root {
+  --spatial-gutter:clamp(12px,2vw,28px);
+  --spatial-safe-top:env(safe-area-inset-top,0px);
+  --spatial-safe-bottom:env(safe-area-inset-bottom,0px);
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr);
+}
+.spatial-topbar {
+  height:auto;
+  min-height:calc(62px + var(--spatial-safe-top));
+  padding:var(--spatial-safe-top) max(var(--spatial-gutter),env(safe-area-inset-right,0px)) 0 max(var(--spatial-gutter),env(safe-area-inset-left,0px));
+}
+.spatial-topbar > [data-spatial="launcher"] {min-width:114px}
+.spatial-topbar > [data-spatial="launcher"] small {margin-inline-start:12px}
+.spatial-desktop {position:relative;inset:auto;min-width:0;min-height:0;margin-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
+.spatial-window {min-width:0;min-height:0;max-width:none;max-height:none;resize:none}
+.spatial-window[data-focused="true"] {border-color:#c9d8a6}
+.spatial-window-title {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spatial-window.maximized .spatial-titlebar {cursor:default}
+.spatial-content {overscroll-behavior:contain}
+.spatial-resize {position:absolute;right:0;bottom:0;width:24px;height:24px;padding:0;border:0;background:#0b252c;cursor:nwse-resize!important;touch-action:none;border-start-start-radius:6px}
+.spatial-resize::after {content:"";display:block;width:9px;height:9px;margin:7px;border:solid #b9cfc4;border-width:0 2px 2px 0}
+.spatial-window.maximized > .spatial-resize,.spatial-window:has(.wc-surface.wc-focus) > .spatial-resize {display:none}
+.spatial-dock {
+  position:relative;inset:auto;transform:none;justify-self:center;
+  min-width:0;max-width:calc(100% - 2 * var(--spatial-gutter) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  margin:8px max(var(--spatial-gutter),env(safe-area-inset-right,0px)) max(8px,var(--spatial-safe-bottom)) max(var(--spatial-gutter),env(safe-area-inset-left,0px));
+}
+.spatial-dock > [data-spatial="launcher"],.spatial-workspaces {flex:none}
+.spatial-dock > [data-spatial="launcher"] {padding-inline:10px}
+.spatial-dock button {min-height:44px;min-width:44px}
+.spatial-tasks {min-width:0;max-width:min(60vw,680px);padding:4px;overscroll-behavior-inline:contain}
+.spatial-tasks button {flex:none;padding-inline:10px}
+.spatial-tasks button[data-minimized="true"] {border-style:dashed;color:#c6d9d1}
+.spatial-status {left:100%;width:1px;height:1px;margin:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.spatial-launcher-scrim {position:absolute;inset:0;z-index:290;background:#01080b9c}
+.spatial-launcher {
+  top:calc(76px + var(--spatial-safe-top));
+  max-height:calc(100% - 152px - var(--spatial-safe-top) - var(--spatial-safe-bottom));
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.spatial-launcher-head {gap:12px}
+.spatial-launcher-head label {font-size:1.3rem}
+.spatial-launcher-head button {min-width:44px;min-height:44px;border-radius:8px}
+.spatial-launcher input {flex:none;font-size:16px}
+.spatial-app-list {min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px}
+.spatial-launcher-tools {display:none}
+#spatial-root[data-compact="true"] .spatial-topbar {
+  min-height:calc(54px + var(--spatial-safe-top));gap:8px;
+}
+#spatial-root[data-compact="true"] .spatial-brand {min-width:0;gap:6px}
+#spatial-root[data-compact="true"] .spatial-brand > span {font-size:1.4rem}
+#spatial-root[data-compact="true"] .spatial-brand strong {font-size:.7rem;letter-spacing:.18em}
+#spatial-root[data-compact="true"] .spatial-brand small,
+#spatial-root[data-compact="true"] .spatial-topbar > [data-spatial="launcher"],
+#spatial-root[data-compact="true"] .spatial-topbar [data-spatial="anchor"] {display:none}
+#spatial-root[data-compact="true"] .spatial-actions button {min-height:44px;min-width:44px;padding:5px 9px;font-size:.78rem}
+#spatial-root[data-compact="true"] .spatial-window {
+  inset:0!important;width:100%!important;height:100%!important;border:0;border-radius:0;box-shadow:none;
+}
+#spatial-root[data-compact="true"] .spatial-titlebar {cursor:default;touch-action:auto;min-height:48px}
+#spatial-root[data-compact="true"] .spatial-window-actions button {min-height:44px;width:44px}
+#spatial-root[data-compact="true"] :is([data-window-action="maximize"],.spatial-resize) {display:none}
+#spatial-root[data-compact="true"] .spatial-dock {justify-self:stretch;margin-top:0;max-width:none;gap:3px;padding:4px}
+#spatial-root[data-compact="true"] .spatial-tasks {flex:1;max-width:none;scrollbar-width:thin;padding:3px}
+#spatial-root[data-compact="true"] .spatial-tasks button {max-width:145px}
+#spatial-root[data-compact="true"] .spatial-workspaces {padding-left:4px;gap:3px}
+#spatial-root[data-compact="true"] .spatial-launcher {
+  top:auto;bottom:calc(70px + var(--spatial-safe-bottom));
+  max-height:calc(100% - 84px - var(--spatial-safe-bottom) - var(--spatial-safe-top));
+  padding:12px;
+}
+#spatial-root[data-compact="true"] .spatial-launcher-head {margin-bottom:7px}
+#spatial-root[data-compact="true"] .spatial-app-list {margin-top:8px}
+#spatial-root[data-compact="true"] .spatial-launcher-tools {display:block;padding-top:8px}
+.spatial-launcher-tools button {min-height:44px;border:0;padding:4px 8px;border-radius:8px;background:#193137;font-size:.82rem!important}
+#spatial-root[data-compact="true"] .spatial-launcher.spatial-keyboard-visible {
+  top:var(--spatial-keyboard-top);
+  bottom:auto;
+  max-height:var(--spatial-keyboard-height);
+}
+
+.wg-shell-nav .wg-spatial-entry {justify-self:start;min-height:44px;display:inline-flex;align-items:center;padding-inline:12px;text-decoration:none}

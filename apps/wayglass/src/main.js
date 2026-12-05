@@ -232,6 +232,13 @@ shell.id='wg-shell-nav';shell.className='wg-shell-nav glass-panel';
 shell.setAttribute('aria-label','Wayglass ship navigation');shell.hidden=true;
 const deckHeading=document.createElement('div');deckHeading.className='wg-deck-heading';
 deckHeading.innerHTML='<span class="wg-hud-kicker">WAYGLASS / NAVIGATION</span><strong>Choose your destination</strong><span class="tiny">Rooms are real working surfaces. No simulated route availability.</span>';
+if(!spatialMode){
+  const desktopLink=document.createElement('a');
+  desktopLink.className='glass-chip wg-spatial-entry';
+  desktopLink.href='./spatial.html';
+  desktopLink.textContent='Open spatial desktop';
+  deckHeading.append(desktopLink);
+}
 shell.append(deckHeading);
 const deckSearch=document.createElement('input');
 deckSearch.type='search';deckSearch.id='wg-deck-search';deckSearch.placeholder='Find a room…';
