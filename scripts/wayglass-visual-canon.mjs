@@ -64,7 +64,21 @@ try {
       const coreLayout=[];
       for(let i=0;i<helmControls.length;i++)for(let j=i+1;j<helmControls.length;j++)
         if(intersects(helmControls[i].getBoundingClientRect(),helmControls[j].getBoundingClientRect()))coreLayout.push('Overlapping helm controls: '+name(helmControls[i])+' / '+name(helmControls[j]));
-      if(getComputedStyle(document.querySelector('.wg-helm')).position==='fixed')coreLayout.push('Legacy fixed helm overrides shared layout');
+      const helm=document.querySelector('.wg-helm');
+      if(helm&&visible(helm)&&getComputedStyle(helm).position==='fixed')coreLayout.push('Legacy fixed helm overrides shared layout');
+      const spatial=document.querySelector('#spatial-root');
+      if(spatial&&visible(spatial)){
+        const topbar=spatial.querySelector('.spatial-topbar'),desktop=spatial.querySelector('.spatial-desktop'),dock=spatial.querySelector('.spatial-dock');
+        if(!topbar||!desktop||!dock)coreLayout.push('Spatial desktop is missing its topbar, workspace or dock');
+        else{
+          const t=topbar.getBoundingClientRect(),d=desktop.getBoundingClientRect(),k=dock.getBoundingClientRect();
+          if(t.bottom>d.top+1)coreLayout.push('Spatial topbar overlaps workspace');
+          if(t.left<0||t.right>innerWidth+1)coreLayout.push('Spatial topbar is clipped');
+          if(k.left<0||k.right>innerWidth+1||k.bottom>innerHeight+1)coreLayout.push('Spatial dock is clipped');
+          if(![...spatial.querySelectorAll('.spatial-window')].some(visible))coreLayout.push('Spatial desktop has no visible application window');
+        }
+        if(['.wg-helm','.wg-utility-dock','.wg-shell-nav'].some(selector=>{const node=document.querySelector(selector);return node&&visible(node);}))coreLayout.push('Legacy navigation remains visible over the spatial desktop');
+      }
       const intro=document.querySelector('.wc-head'),touch=document.querySelector('.wc-faepunk-touch');
       if(intro&&touch&&visible(intro)&&visible(touch)&&intersects(intro.getBoundingClientRect(),touch.getBoundingClientRect()))coreLayout.push('Watercolour introduction overlaps Touch instrument');
       for(const heading of document.querySelectorAll('#app h1'))if(heading.scrollWidth>heading.clientWidth+1)coreLayout.push('Clipped room heading: '+heading.textContent);
