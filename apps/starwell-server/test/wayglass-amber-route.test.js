@@ -32,9 +32,19 @@ test('Amber route keeps Wayglass identity, owner gate, and a distinct receipt',a
     assert.equal((await request({...body,participant_id:'another'})).status,409);
     assert.equal((await request({...body,character_id:'wayglass'})).status,409);
     assert.equal(seen.length,1);
+    process.env.WAYGLASS_PASSWORDLESS_LOCAL='1';
+    const local=await request(body,false);
+    const localResult=await local.json();
+    assert.equal(local.status,200,JSON.stringify(localResult));
+    assert.equal(localResult.receipt.character_id,'amber');
+    const proxied=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-forwarded-for':'127.0.0.1'},body:JSON.stringify(body)});
+    assert.equal(proxied.status,401,'forwarded caller cannot inherit loopback exception');
+    const external=await request({...body,route_id:'openai:gpt'},false);
+    assert.equal(external.status,403,'personal loopback mode refuses non-local routes');
   }finally{
     server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
     if(oldToken===undefined)delete process.env.ARCSWEEP_RUNTIME_TOKEN;else process.env.ARCSWEEP_RUNTIME_TOKEN=oldToken;
     if(oldModel===undefined)delete process.env.WAYGLASS_SPINE_MODEL;else process.env.WAYGLASS_SPINE_MODEL=oldModel;
+    if(oldPasswordless===undefined)delete process.env.WAYGLASS_PASSWORDLESS_LOCAL;else process.env.WAYGLASS_PASSWORDLESS_LOCAL=oldPasswordless;
   }
 });
