@@ -45,9 +45,15 @@ check_node(){
 health(){ curl -fsS --max-time 3 "$BASE/api/v1/wayglass/healthz" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{try{const b=JSON.parse(s);if(b.schema!=="wayglass.host-health/v0.1"||b.status!=="ready")process.exitCode=1}catch{process.exitCode=1}})' ; }
 smoke(){
   health
+  local html bundle
+  html="$(curl -fsS --max-time 10 "$BASE/wayglass/")"
+  bundle="$(printf '%s' "$html" | grep -oE '/wayglass/assets/main-[^"]+\\.js' | head -n1)"
+  [[ -n "$bundle" ]] || die 'Wayglass root did not expose its production entry bundle.'
+  curl -fsS --max-time 10 "$BASE$bundle" | grep -q 'spatial-root' || die 'Served Wayglass bundle is missing the spatial desktop.'
+  curl -fsS --max-time 10 "$BASE$bundle" | grep -q 'legacy' || die 'Served Wayglass bundle is missing the explicit legacy recovery switch.'
   for route in /wayglass/ /wayglass/spatial.html /arcsweep/ /arcsweep/code-loom/ /arcsweep/pilot-deck/; do
     curl -fsS --max-time 10 "$BASE$route" >/dev/null
-    printf 'OK %s\n' "$route"
+    printf 'OK %s\\n' "$route"
   done
 }
 build(){
@@ -64,6 +70,37 @@ setup(){
   npm ci --prefix apps/starwell-server --omit=dev --no-audit --no-fund
   (cd "$HOST" && node -e 'const DB=require("better-sqlite3");const d=new DB(":memory:");d.prepare("select 1").get();d.close()')
   build
+}
+update(){
+  check_node
+  command -v git >/dev/null || die 'Git is required to update the canonical checkout.'
+  local branch local_head remote_head attempt
+  branch="$(git branch --show-current)"
+  [[ "$branch" == "wayglass/ubuntu-daily-driver" ]] || die 'Switch to the canonical wayglass/ubuntu-daily-driver branch before updating.'
+  [[ -z "$(git status --porcelain)" ]] || die 'Working tree is not clean. Commit or safely back up local changes before updating.'
+  git fetch --prune origin "$branch"
+  local_head="$(git rev-parse HEAD)"
+  remote_head="$(git rev-parse FETCH_HEAD)"
+  if [[ "$local_head" == "$remote_head" ]]; then
+    echo 'Wayglass source is already current; rebuilding and verifying the staged installation.'
+  elif git merge-base --is-ancestor "$local_head" "$remote_head"; then
+    git merge --ff-only FETCH_HEAD || die 'Canonical update was not a fast-forward; no local work was overwritten.'
+  else
+    die 'Local branch has diverged or is ahead. No source was changed; reconcile it before updating.'
+  fi
+  setup
+  if command -v systemctl >/dev/null && systemctl --user is-active --quiet wayglass-ubuntu.service; then
+    systemctl --user restart wayglass-ubuntu.service || die 'Build staged, but the user service could not restart.'
+    for attempt in {1..30}; do
+      if health 2>/dev/null; then smoke; echo 'Wayglass updated, restarted and smoke-checked.'; return; fi
+      sleep 1
+    done
+    die 'The service restarted but did not become healthy within 30 seconds. Inspect logs.'
+  elif health 2>/dev/null; then
+    echo 'Build staged. A manually launched host is still running; restart that process with Ctrl+C, then run start.'
+  else
+    echo 'Build staged. Start Wayglass with start or service-start.'
+  fi
 }
 start(){
   check_node
@@ -213,6 +250,7 @@ UNIT
 }
 case "${1:-help}" in
   setup) setup ;;
+  update) update ;;
   build) build ;;
   start) start ;;
   doctor) doctor ;;
@@ -234,5 +272,5 @@ case "${1:-help}" in
   service-start) systemctl --user start wayglass-ubuntu.service ;;
   service-stop) systemctl --user stop wayglass-ubuntu.service ;;
   logs) journalctl --user -u wayglass-ubuntu.service -n 100 --no-pager ;;
-  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|studio|goal|goal-service-install|goal-service-start|goal-service-stop|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
+  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|update|build|start|doctor|smoke|preflight|anchor|operate|studio|goal|goal-service-install|goal-service-start|goal-service-stop|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
 esac
