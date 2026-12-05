@@ -112,7 +112,14 @@ async function main() {
       receipt: result.receipt || null,
       error: result.error || null,
     };
-    process.stdout.write(JSON.stringify(evidence, null, 2) + '\n');
+    const outputIndex = process.argv.indexOf('--output');
+    if (outputIndex !== -1) {
+      if (!process.argv[outputIndex + 1]) throw new Error('--output requires a new file path');
+      await writeFile(process.argv[outputIndex + 1], JSON.stringify(evidence, null, 2) + '\n', { flag: 'wx' });
+      process.stdout.write(JSON.stringify({ http_status: evidence.http_status, requested_model: model,
+        returned_model: evidence.receipt?.returned_model || null, output: evidence.output,
+        output_path: process.argv[outputIndex + 1] }) + '\n');
+    } else process.stdout.write(JSON.stringify(evidence, null, 2) + '\n');
     if (!response.ok || !result.output || result.receipt?.local_compute_mode !== 'cpu'
       || result.receipt?.harness_id !== 'wayglass:route/single-response-v0.1') process.exitCode = 1;
   } finally {
