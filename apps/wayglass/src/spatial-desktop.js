@@ -50,7 +50,7 @@ function readLayout(surfaces,initial){
   return {schema:KEY,active,nextId:Math.max(highest+1,Number(saved?.nextId)||1),spaces};
 }
 
-export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=()=>{}}){
+export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,onFocus=()=>{}}){
   const byId=new Map(surfaces.map(s=>[s.surface_id,s]));
   const initial=document.documentElement.dataset.wayglassSurface;
   const layout=readLayout(surfaces,initial);
@@ -65,11 +65,59 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
     <footer class="spatial-dock" aria-label="Applications and workspaces"><button type="button" data-spatial="launcher" aria-label="Open application launcher" aria-controls="spatial-launcher" aria-expanded="false">✧ <span>Apps</span></button><div class="spatial-tasks" aria-label="Open applications"></div><div class="spatial-workspaces"><button type="button" data-workspace="1" aria-label="Workspace 1">1</button><button type="button" data-workspace="2" aria-label="Workspace 2">2</button></div></footer>
     <p class="spatial-status" role="status" aria-live="polite"></p>`;
   document.body.append(host);
-  let artcraftScene=null,materialPaused=false;
-  import('./spatial-artcraft-material.js').then(({installSpatialArtcraftMaterial})=>{
-    artcraftScene=installSpatialArtcraftMaterial(host.querySelector('.spatial-world'));
-    if(materialPaused)artcraftScene.pause();
-  }).catch(()=>{host.dataset.materialStatus='unavailable';});
+  motion?.attachControls(host.querySelector('.spatial-launcher-tools'));
+  const transition=(target,kind)=>motion?.desktopTransition(target,kind);
+  // One environmental renderer at a time: living light, authored PBR material, or quiet.
+  const world=host.querySelector('.spatial-world');
+  const tools=host.querySelector('.spatial-launcher-tools');
+  const environmentLabel=document.createElement('label');
+  environmentLabel.textContent='Living environment ';
+  const environmentSelect=document.createElement('select');
+  environmentSelect.setAttribute('aria-label','Living environment');
+  for(const [value,title] of [['morphogenesis','Living light'],['material','MaterialCraft obsidian'],['quiet','Quiet background']]){
+    const option=document.createElement('option');option.value=value;option.textContent=title;environmentSelect.append(option);
+  }
+  environmentLabel.append(environmentSelect);tools.append(environmentLabel);
+  const rendererStatus=document.createElement('span');rendererStatus.setAttribute('role','status');tools.append(rendererStatus);
+  let artcraftScene=null,lightScene=null,materialPaused=motion?.snapshot().enabled===false,renderEpoch=0;
+  let chosen='morphogenesis';
+  try{const saved=localStorage.getItem('wayglass.spatial-environment/v1');if(['morphogenesis','material','quiet'].includes(saved))chosen=saved;}catch{}
+  environmentSelect.value=chosen;
+  async function setEnvironment(mode){
+    const epoch=++renderEpoch;
+    artcraftScene?.destroy();artcraftScene=null;lightScene?.destroy();lightScene=null;
+    world.dataset.environment=mode;rendererStatus.textContent='Loading environment…';
+    try{
+      if(mode==='morphogenesis'){
+        const {installWayglassField}=await import('./glass-field.js');
+        if(epoch!==renderEpoch)return;
+        lightScene=installWayglassField({host:world,lowPower:true});
+        if(!lightScene)throw Error('WebGL unavailable');
+        if(!materialPaused)globalThis.dispatchEvent(new CustomEvent('wayglass:morphogenesis',{detail:{form:'bloom',durationMs:1800,source:'desktop-environment'}}));
+      }else if(mode==='material'){
+        const {installSpatialArtcraftMaterial}=await import('./spatial-artcraft-material.js');
+        if(epoch!==renderEpoch)return;
+        artcraftScene=installSpatialArtcraftMaterial(world);
+        if(materialPaused)artcraftScene.pause();
+        if(world.dataset.materialStatus==='webgl-unavailable')throw Error('WebGL unavailable');
+      }
+      rendererStatus.textContent=mode==='quiet'?'Quiet background active':'Environment selected';
+    }catch{
+      if(epoch!==renderEpoch)return;
+      artcraftScene?.destroy();artcraftScene=null;lightScene?.destroy();lightScene=null;
+      world.dataset.environment='quiet';environmentSelect.value='quiet';rendererStatus.textContent='GPU environment unavailable; quiet background active';
+    }
+  }
+  environmentSelect.addEventListener('change',()=>{try{localStorage.setItem('wayglass.spatial-environment/v1',environmentSelect.value);}catch{}void setEnvironment(environmentSelect.value);});
+  globalThis.addEventListener('wayglass:motion',event=>{
+    materialPaused=event.detail?.enabled!==true;
+    if(materialPaused)artcraftScene?.pause();else artcraftScene?.resume?.();
+  });
+  globalThis.addEventListener('wayglass:feather',event=>{
+    if(event.detail?.stopped===true){materialPaused=true;artcraftScene?.pause();}
+  });
+  globalThis.addEventListener('pagehide',()=>{++renderEpoch;artcraftScene?.destroy();lightScene?.destroy();},{once:true});
+  void setEnvironment(chosen);
   host.querySelector('[data-spatial-shortcut]').textContent=/Mac|iPhone|iPad/i.test(navigator.platform)?'⌘ K':'Ctrl K';
   const desktop=host.querySelector('.spatial-desktop');
   const windowHost=host.querySelector('.spatial-windows');
