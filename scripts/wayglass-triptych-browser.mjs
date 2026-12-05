@@ -30,7 +30,7 @@ const receipt={schema:'wayglass.triptych-browser/v1',source_sha:process.env.GITH
  model_invoked:false,production_deployment:false,scenarios:[],errors:[],status:'running'};
 let browser;
 async function mountLift(page,profile){
- await page.goto(origin,{waitUntil:'networkidle'});
+ await page.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
  const ship=page.locator('.wg-ship-switch');
  await ship.waitFor({state:'visible'});
  if(profile==='desktop'){
