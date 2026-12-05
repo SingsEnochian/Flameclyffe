@@ -30,17 +30,21 @@ test('personal loopback host serves passwordless resident CPU conversation witho
     passwordless: process.env.WAYGLASS_PASSWORDLESS_LOCAL,
     localModel: process.env.WAYGLASS_LOCAL_MODEL,
     token: process.env.ARCSWEEP_RUNTIME_TOKEN,
+    openai: process.env.OPENAI_API_KEY,
     spine: process.env.WAYGLASS_SPINE_MODEL,
   };
   process.env.WAYGLASS_PASSWORDLESS_LOCAL = '1';
   process.env.WAYGLASS_LOCAL_MODEL = 'qwen3.5:4b';
   process.env.ARCSWEEP_RUNTIME_TOKEN = 'fixture-owner-token';
+  process.env.OPENAI_API_KEY = 'fixture-openai-key';
   delete process.env.WAYGLASS_SPINE_MODEL;
   let upstream;
   const app = express();
   app.use(express.json());
   app.use('/api/v1/wayglass', createWayglassRouter({fetchImpl:async (url,options) => {
     upstream = {url,body:JSON.parse(options.body)};
+    if (String(url).includes('/responses')) return {ok:true,status:200,json:async()=>(
+      {model:'fixture-gpt',output:[{content:[{type:'output_text',text:'Authenticated external response.'}]}]})};
     return {ok:true,status:200,json:async()=>({
       model:'qwen3.5:4b',message:{content:'The local vessel is responding.'},done_reason:'stop'
     })};
@@ -73,12 +77,20 @@ test('personal loopback host serves passwordless resident CPU conversation witho
       body:JSON.stringify({route_id:'openai:gpt',input:'No remote route',interaction:{channel:'OOC'}})
     });
     assert.equal(remote.status,403);
+    const signed = await fetch(base+'/respond',{
+      method:'POST',headers:{'content-type':'application/json',authorization:'Bearer fixture-owner-token'},
+      body:JSON.stringify({route_id:'openai:gpt',input:'Use my signed provider route',interaction:{channel:'OOC'}})
+    });
+    const signedBody=await signed.json();
+    assert.equal(signed.status,200,JSON.stringify(signedBody));
+    assert.equal(signedBody.route_id,'openai:gpt');
+    assert.equal(signedBody.output,'Authenticated external response.');
   } finally {
     server.closeAllConnections();
     await new Promise(resolve=>server.close(resolve));
     for (const [key,value] of Object.entries(previous)) {
       const envKey={passwordless:'WAYGLASS_PASSWORDLESS_LOCAL',localModel:'WAYGLASS_LOCAL_MODEL',
-        token:'ARCSWEEP_RUNTIME_TOKEN',spine:'WAYGLASS_SPINE_MODEL'}[key];
+        token:'ARCSWEEP_RUNTIME_TOKEN',openai:'OPENAI_API_KEY',spine:'WAYGLASS_SPINE_MODEL'}[key];
       if(value===undefined)delete process.env[envKey];else process.env[envKey]=value;
     }
   }

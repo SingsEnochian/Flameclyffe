@@ -1196,16 +1196,13 @@ function createWayglassRouter({ inheritanceContext = null, fetchImpl = globalThi
   router.get('/routes', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try {
+      if (await griffStewardAuthorized(req)) {
+        return res.json({schema:'wayglass.route-catalogue/v0.1',routes:publicWayglassRoutes()});
+      }
       if (passwordlessLocalConversation(req)) {
         return res.json({schema:'wayglass.route-catalogue/v0.1',routes:publicWayglassRoutes().filter(route => passwordlessLocalRoutes.has(route.route_id))});
       }
-      if (!await griffStewardAuthorized(req)) {
-        return res.status(401).json({ error: 'Wayglass route catalogue requires House Steward authorization.' });
-      }
-      return res.json({
-        schema: 'wayglass.route-catalogue/v0.1',
-        routes: publicWayglassRoutes(),
-      });
+      return res.status(401).json({ error: 'Wayglass route catalogue requires House Steward authorization.' });
     } catch (_error) {
       // Fail closed; never disclose route data if session verification fails.
       return res.status(503).json({ error: 'Wayglass Steward authorization is unavailable.' });
@@ -1245,7 +1242,7 @@ function createWayglassRouter({ inheritanceContext = null, fetchImpl = globalThi
     // Privacy conscious local-first routing, with an explicit receipt. This is host policy,
     // not an assertion that a character autonomously selected a provider.
     const available = publicWayglassRoutes().filter(r => r.configured);
-    const localOnly = passwordlessLocalConversation(req);
+    const localOnly = passwordlessLocalConversation(req) && !(await griffStewardAuthorized(req).catch(()=>false));
     const preference = localOnly ? ['local:ollama'] :
       ((/^(who am i|what is|why|how|where|first|do you|tell me)/i.test(cleanText(payload.input)) ||
       (autoSeat && /\bEmergence Question\b|\bQuestion [1-6] of 6\b/i.test(cleanText(payload.input))))

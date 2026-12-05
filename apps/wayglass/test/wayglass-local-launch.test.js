@@ -34,9 +34,11 @@ test('root Wayglass entry opens the spatial desktop and retains explicit legacy 
   const field=await readFile(new URL('../src/glass-field.js',import.meta.url),'utf8');
   assert.match(main,/new URLSearchParams\(location\.search\)\.get\('shell'\)!=='legacy'/);
   assert.match(main,/installSpatialDesktop\(\{root,surfaces,mount:mountSurface,close:closeSurface,/);
+  assert.match(main,/requestedSurface:roomQuery\?entry\.surface_id:null/);
   assert.match(main,/sound:wayglassSomaticSound,motion,onFocus:/);
   assert.match(desktop,/let chosen='morphogenesis'/);
   assert.match(desktop,/installWayglassField\(\{host:world,lowPower:true\}\)/);
+  assert.match(desktop,/querySelectorAll\('button,input,select'\)/);
   assert.match(desktop,/installSpatialArtcraftMaterial\(world\)/);
   assert.match(motion,/desktopTransition/);
   assert.match(material,/antialias:false/);

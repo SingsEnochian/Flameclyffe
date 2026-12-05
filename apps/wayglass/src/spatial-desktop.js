@@ -22,7 +22,7 @@ export function selectSpatialWindow(space){
 const fresh=(id,surface,index=0)=>({id,surface,minimized:false,maximized:false,x:62+index*48,y:40+index*38,
   width:Math.min(1050,Math.max(680,innerWidth-90)),height:Math.min(700,Math.max(480,innerHeight-200))});
 
-function readLayout(surfaces,initial){
+export function readLayout(surfaces,initial,requestedSurface){
   const ids=new Set(surfaces.map(s=>s.surface_id));
   let saved;
   try{saved=JSON.parse(localStorage.getItem(KEY));}catch{/* Ignore corrupt shell metadata. */}
@@ -47,13 +47,21 @@ function readLayout(surfaces,initial){
     if(surface){spaces[active-1].windows.push(fresh(1,surface));spaces[active-1].focused=1;}
   }
   const highest=Math.max(0,...spaces.flatMap(s=>s.windows.map(w=>w.id)));
-  return {schema:KEY,active,nextId:Math.max(highest+1,Number(saved?.nextId)||1),spaces};
+  let nextId=Math.max(highest+1,Number(saved?.nextId)||1);
+  if(ids.has(requestedSurface)){
+    const workspace=spaces[active-1];
+    let window=workspace.windows.find(w=>w.surface===requestedSurface);
+    if(!window){window=fresh(nextId++,requestedSurface,workspace.windows.length);workspace.windows.push(window);}
+    window.minimized=false;
+    workspace.focused=window.id;
+  }
+  return {schema:KEY,active,nextId,spaces};
 }
 
-export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,onFocus=()=>{}}){
+export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,requestedSurface,onFocus=()=>{}}){
   const byId=new Map(surfaces.map(s=>[s.surface_id,s]));
   const initial=document.documentElement.dataset.wayglassSurface;
-  const layout=readLayout(surfaces,initial);
+  const layout=readLayout(surfaces,initial,requestedSurface);
   const host=document.createElement('div');host.id='spatial-root';
   host.innerHTML=`<div class="spatial-world" aria-hidden="true"></div>
     <header class="spatial-topbar"><div class="spatial-brand"><span aria-hidden="true">✧</span><div><strong>WAYGLASS</strong><small>One living vessel</small></div></div>
@@ -376,7 +384,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,on
     if(event.key==='Escape'&&!launcher.hidden){event.preventDefault();showLauncher(false);}
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();showLauncher(!launcher.hidden);}
     if(event.key==='Tab'&&!launcher.hidden){
-      const options=[...launcher.querySelectorAll('button,input')].filter(el=>el.getClientRects().length);
+      const options=[...launcher.querySelectorAll('button,input,select')].filter(el=>el.getClientRects().length);
       const first=options[0],last=options.at(-1);
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
       if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}

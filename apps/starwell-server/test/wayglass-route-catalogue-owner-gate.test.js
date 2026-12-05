@@ -58,6 +58,10 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
     const localBody = await local.json();
     assert.deepEqual(new Set(localBody.routes.map(route => route.route_id)),
       new Set(['wayglass:ship','flame:amber:ollama','local:ollama']));
+    const signedLocal = await fetch(url, {headers:{cookie:'hearthgate_session='+issued.token}});
+    assert.equal(signedLocal.status,200,'signed House session remains authorized on loopback');
+    assert.ok((await signedLocal.json()).routes.some(route => route.route_id==='openai:gpt'),
+      'authenticated catalogue retains external routes');
     const proxied = await fetch(url, {headers:{'x-forwarded-for':'127.0.0.1'}});
     assert.equal(proxied.status, 401, 'forwarded caller cannot inherit loopback access');
     const crossOrigin = await fetch(url, {headers:{origin:'https://example.invalid'}});
