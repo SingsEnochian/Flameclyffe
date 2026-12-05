@@ -50,6 +50,11 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
     <footer class="spatial-dock" aria-label="Workspaces"><button type="button" data-spatial="launcher" aria-label="Open application launcher">✧</button><div class="spatial-tasks" aria-label="Open applications"></div><div class="spatial-workspaces"><button type="button" data-workspace="1">1</button><button type="button" data-workspace="2">2</button></div></footer>
     <p class="spatial-status" role="status" aria-live="polite"></p>`;
   document.body.append(host);
+  let artcraftScene=null,materialPaused=false;
+  import('./spatial-artcraft-material.js').then(({installSpatialArtcraftMaterial})=>{
+    artcraftScene=installSpatialArtcraftMaterial(host.querySelector('.spatial-world'));
+    if(materialPaused)artcraftScene.pause();
+  }).catch(()=>{host.dataset.materialStatus='unavailable';});
   const windowHost=host.querySelector('.spatial-windows');
   const launcher=host.querySelector('.spatial-launcher');
   const search=host.querySelector('#spatial-search');
@@ -192,7 +197,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
     switch(button.dataset.spatial){
       case 'launcher':showLauncher(true);break;
       case 'dismiss':showLauncher(false);break;
-      case 'feather':sound.feather();say('Feather held. Release from an application control.');break;
+      case 'feather':sound.feather();materialPaused=true;artcraftScene?.pause();say('Feather held. Release from an application control.');break;
       case 'anchor':persist();say('Desktop layout saved locally. Application checkpoints remain in their own rooms.');break;
       case 'return':void openWindow('wayglass:living-watercolor');break;
     }
