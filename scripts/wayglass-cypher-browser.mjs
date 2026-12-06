@@ -322,8 +322,11 @@ try{
     'Shared motion controls must be reachable from the spatial launcher');
   await page.locator('.spatial-launcher-tools [data-motion-toggle]').focus();
   await page.keyboard.press('Tab');
+  assert.equal(await page.getByRole('combobox',{name:'Wayglass living material theme',exact:true}).evaluate(el=>document.activeElement===el),true,
+    'Living material theme must follow the motion toggle in keyboard traversal');
+  await page.keyboard.press('Tab');
   assert.equal(await environment.evaluate(el=>document.activeElement===el),true,
-    'Living environment must follow the motion toggle in keyboard traversal');
+    'Living environment must follow the material theme in keyboard traversal');
   await page.locator('[data-spatial="cypher"]').click();
   const spatialCypher=page.locator('[data-spatial-cypher-reading]');
   await spatialCypher.waitFor({state:'visible'});
