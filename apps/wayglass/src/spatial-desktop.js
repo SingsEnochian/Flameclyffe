@@ -58,7 +58,7 @@ export function readLayout(surfaces,initial,requestedSurface){
   return {schema:KEY,active,nextId,spaces};
 }
 
-export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,requestedSurface,onFocus=()=>{}}){
+export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,materialThemeControl,requestedSurface,onFocus=()=>{}}){
   const byId=new Map(surfaces.map(s=>[s.surface_id,s]));
   const initial=document.documentElement.dataset.wayglassSurface;
   const layout=readLayout(surfaces,initial,requestedSurface);
@@ -79,6 +79,10 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,re
   // One environmental renderer at a time: living light, authored PBR material, or quiet.
   const world=host.querySelector('.spatial-world');
   const tools=host.querySelector('.spatial-launcher-tools');
+  if(materialThemeControl){const label=document.createElement('label');label.textContent='Living material theme ';label.append(materialThemeControl);tools.append(label);}
+  const featherControl=host.querySelector('[data-spatial="feather"]');
+  const syncFeather=()=>featherControl.setAttribute('aria-pressed',String(sound.snapshot().feather_stopped===true));
+  syncFeather();globalThis.addEventListener('wayglass:feather',syncFeather);
   const environmentLabel=document.createElement('label');
   environmentLabel.textContent='Living environment ';
   const environmentSelect=document.createElement('select');
