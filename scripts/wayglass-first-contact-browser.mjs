@@ -183,7 +183,7 @@ try{
  browser=await chromium.launch({headless:true});receipt.browser_version=browser.version();
  const context=await prepareContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const page=await context.newPage();
- await page.goto(origin,{waitUntil:'networkidle'});
+ await page.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
  await page.locator('[data-surface="living-watercolor"]').waitFor();
  await checkMotionPreferences(page,{profile:'desktop'});
  assert.equal(await page.locator('.wg-auth-overlay:visible').count(),0,'Offline watercolor entry must render without provider login');
@@ -241,15 +241,17 @@ try{
    'Owner must be able to select a bright, readable light paper');
  assert.equal(await page.locator('#wc-paper').getAttribute('aria-pressed'),'false',
    'The paper mode must remain reversible and accessible');
+ const contactDrawer=page.locator('.wc-contact-drawer');
+ if(!(await page.locator('#wc-first-touch').isVisible())) await contactDrawer.locator('summary').click();
  assert.ok(await page.locator('#wc-first-touch').isVisible(),
-   'The real Wyrdrune First Touch orb must be reachable in Watercolour');
+   'The real Wyrdrune First Touch orb must be reachable after opening its instrument drawer');
  await page.locator('[data-wc-touch-mode="expand"]').click();
  assert.equal(await page.locator('[data-wc-touch-mode="expand"]').getAttribute('aria-pressed'),'true',
    'Touch profile must be selectable without starting a model or making a network call');
  await page.locator('[data-wc-touch-mode="repair"]').click();
  await page.locator('#wc-focus-paint').click();
  assert.equal(await page.locator('.wc-workbench').isVisible(),false,'Focus mode must reclaim canvas space');
- assert.match(await page.locator('#wc-focus-paint').textContent(),/Show workbench/);
+ assert.match(await page.locator('#wc-focus-paint').textContent(),/Show instruments/);
  await page.locator('#wc-focus-paint').click();
  assert.equal(await page.locator('.wc-workbench').isVisible(),true,'Focus mode must be reversible');
  // Actual browser gesture -> captured host executes the real native Wyrdrune
@@ -404,7 +406,7 @@ try{
   isMobile:true,hasTouch:true,reducedMotion:'reduce',
  });
  const tabletPage=await tablet.newPage();
- await tabletPage.goto(origin,{waitUntil:'networkidle'});
+ await tabletPage.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
  await tabletPage.locator('#wc-fluid').waitFor();
  const tabletToggle=tabletPage.locator('#wc-instruments-toggle');
  assert.equal(await tabletToggle.isVisible(),true,'iPad needs a touch-visible instrument drawer');
@@ -434,7 +436,7 @@ try{
  await tablet.close();
 
  const mobile=await prepareContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
- const touchPage=await mobile.newPage();await touchPage.goto(origin,{waitUntil:'networkidle'});
+ const touchPage=await mobile.newPage();await touchPage.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
  const touchCanvas=touchPage.locator('#wc-fluid');await touchCanvas.waitFor();
  await checkMotionPreferences(touchPage,{profile:'mobile',touch:true});
  assert.equal(await touchPage.locator('.wc-deck').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Mobile contribution controls must fit without horizontal clipping');

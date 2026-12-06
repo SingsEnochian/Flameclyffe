@@ -1,0 +1,91 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "codex/wayglass-integration-bake",
+  "changed_systems": [
+    "apps/wayglass/",
+    "apps/starwell-server/wayglass/",
+    "scripts/wayglass-"
+  ],
+  "existing_systems": "Wayglass already has a spatial shell, a shared motion choreography controller, the glass-field morphogenesis renderer, MaterialCraft PBR assets, a local Ollama route registry, and a loopback-bound server-secure entry point. The repository also contains the source-faithful Wyrdrune cypher and canonical WITH-001 WTL program.",
+  "root_problem": "Those existing organs were present but not joined to the default desktop, while ordinary personal model discovery and conversation still presented a House Steward authorization gate.",
+  "reuse_decision": "Extend the existing spatial desktop, motion controller, glass-field renderer, local route registry, secure server entry points, and Ubuntu and Windows launchers; do not create another runtime or renderer. Reuse the existing Wyrdrune cypher with the canonical WITH-001 source as an on-demand spatial instrument.",
+  "integration_impact": "The change touches the default Wayglass entry, Watercolor conversation, local model route catalogue and response path, GPU field lifecycle, desktop transitions, and personal host launch configuration. The spatial shell also exposes a non-modal WITH-001 glyph reading using the existing cypher; it does not execute WTL or play audio.",
+  "complete_operation": "Make the spatial desktop the default, expose Living Light and MaterialCraft as mutually exclusive environmental modes, connect existing choreography, and restore passwordless local model access only to direct loopback callers. Provide an on-demand source-faithful WITH-001 Wyrdrune reading in the spatial launcher.",
+  "verification_plan": "Run Wayglass unit and host integration tests, the Wayglass production build, the full Ubuntu setup and boot workflow, and the Windows installer workflow; then perform owner-side live inference and browser visual smoke tests.",
+  "return_continuity": "Keep the existing saved desktop layout, Watercolor browser continuity, model route receipts, private checkpoint store, and Feather stop state intact across the shell and runtime changes.",
+  "remaining_boundaries": "CI and source checks are not a live installation; Ubuntu and Windows runtime activation, GPU measurements, real model response, and before-and-after browser evidence remain pending.",
+  "withness_wholeness": "One existing renderer owns the spatial background at a time, one motion controller coordinates interactions, and local cognition stays separate from protected remote administration and private stores. The Wyrdrune panel reads the canonical WITH-001 source deterministically, while remaining non-executing and silent.",
+  "existing_evidence": [
+    "apps/wayglass/src/spatial-desktop.js",
+    "apps/wayglass/src/glass-field.js",
+    "apps/wayglass/src/motion-choreography.js",
+    "apps/starwell-server/wayglass/router.js",
+    "apps/starwell-server/server-secure.js",
+    "scripts/wayglass-ubuntu.sh",
+    "apps/wayglass/src/wyrdrune-cypher.js",
+    "lib/wyrdrune/with-001.wtl"
+  ],
+  "decision": "extend",
+  "verification_commands": [
+    "npm run wayglass:test",
+    "npm run wayglass:test:host",
+    "npm run wayglass:build",
+    "bash -n scripts/wayglass-ubuntu.sh",
+    "bash scripts/wayglass-ubuntu.sh setup"
+  ],
+  "live_verified": false,
+  "faeberpunk": {
+    "materials_interactions": {
+      "status": "changed",
+      "evidence": "Existing glass-field morphogenesis and MaterialCraft are now selectable, mutually exclusive spatial environments; live rendering remains unverified."
+    },
+    "watercolour_entry": {
+      "status": "changed",
+      "evidence": "The root entry now selects the spatial desktop by default, and ordinary Watercolor no longer offers a House Steward sign-in prompt."
+    },
+    "eightfold_mobius": {
+      "status": "unchanged",
+      "evidence": "The WTL and Eightfold Möbius execution engines were not modified by this desktop and local inference integration."
+    },
+    "harmony_chaos": {
+      "status": "unchanged",
+      "evidence": "Existing Wyrdrune sound composition and audio routing were preserved without changing their source or playback behaviour."
+    },
+    "codex_rich_text": {
+      "status": "unchanged",
+      "evidence": "The Codex rich text and writing surfaces were not changed by this integration pass."
+    },
+    "real_route_presence": {
+      "status": "changed",
+      "evidence": "A direct loopback route catalogue and local Ollama response path now bypass owner sign-in only for approved local routes."
+    },
+    "sensory_accessibility": {
+      "status": "changed",
+      "evidence": "The shared motion controller, reduced-motion preference, Feather stop and low-power renderer budget now govern the spatial environment."
+    },
+    "feather_return": {
+      "status": "changed",
+      "evidence": "Feather events stop shared visual motion and the renderer lifecycle; return continuity storage remains untouched."
+    },
+    "before_after": {
+      "status": "blocked",
+      "evidence": "No live Ubuntu or Windows installation, browser screenshot, or iPad session was available during this source-only pass."
+    },
+    "browser_ipad": {
+      "status": "blocked",
+      "evidence": "No live Ubuntu or Windows installation, browser screenshot, or iPad session was available during this source-only pass."
+    },
+    "accessibility": {
+      "status": "changed",
+      "evidence": "Existing touch and keyboard window controls are retained, with the shared motion control moved into the spatial launcher."
+    },
+    "ci": {
+      "status": "changed",
+      "evidence": "Route boundary, desktop entry, motion and local launcher tests were added; CI execution is pending or still being repaired."
+    },
+    "blocked": {
+      "status": "blocked",
+      "evidence": "No live Ubuntu or Windows installation, browser screenshot, or iPad session was available during this source-only pass."
+    }
+  }
+}

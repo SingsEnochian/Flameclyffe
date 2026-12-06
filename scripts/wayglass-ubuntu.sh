@@ -45,6 +45,19 @@ check_node(){
 health(){ curl -fsS --max-time 3 "$BASE/api/v1/wayglass/healthz" | node -e 'let s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{try{const b=JSON.parse(s);if(b.schema!=="wayglass.host-health/v0.1"||b.status!=="ready")process.exitCode=1}catch{process.exitCode=1}})' ; }
 smoke(){
   health
+  local html js_refs bundle js spatial_found=0 legacy_found=0
+  html="$(curl -fsS --max-time 10 "$BASE/wayglass/")"
+  js_refs="$(printf '%s' "$html" | grep -oE '(src|href)="[^"]+\.js"' | sed -E 's/^(src|href)="([^"]+)"$/\2/' | sort -u)"
+  [[ -n "$js_refs" ]] || die 'Wayglass root did not expose JavaScript assets.'
+  while IFS= read -r bundle; do
+    [[ -n "$bundle" ]] || continue
+    if [[ "$bundle" == ./* ]]; then bundle="/wayglass/${bundle#./}"; fi
+    js="$(curl -fsS --max-time 10 "$BASE$bundle")"
+    if grep -q 'spatial-root' <<<"$js"; then spatial_found=1; fi
+    if grep -q 'legacy' <<<"$js"; then legacy_found=1; fi
+  done <<<"$js_refs"
+  [[ "$spatial_found" -eq 1 ]] || die 'Served Wayglass assets are missing the spatial desktop.'
+  [[ "$legacy_found" -eq 1 ]] || die 'Served Wayglass assets are missing the explicit legacy recovery switch.'
   for route in /wayglass/ /wayglass/spatial.html /arcsweep/ /arcsweep/code-loom/ /arcsweep/pilot-deck/; do
     curl -fsS --max-time 10 "$BASE$route" >/dev/null
     printf 'OK %s\n' "$route"
@@ -65,6 +78,57 @@ setup(){
   (cd "$HOST" && node -e 'const DB=require("better-sqlite3");const d=new DB(":memory:");d.prepare("select 1").get();d.close()')
   build
 }
+update(){
+  check_node
+  command -v git >/dev/null || die 'Git is required to update the canonical checkout.'
+  local branch local_head remote_head attempt
+  branch="$(git branch --show-current)"
+  [[ "$branch" == "wayglass/ubuntu-daily-driver" ]] || die 'Switch to the canonical wayglass/ubuntu-daily-driver branch before updating.'
+  [[ -z "$(git status --porcelain)" ]] || die 'Working tree is not clean. Commit or safely back up local changes before updating.'
+  git fetch --prune origin "$branch"
+  local_head="$(git rev-parse HEAD)"
+  remote_head="$(git rev-parse FETCH_HEAD)"
+  if [[ "$local_head" == "$remote_head" ]]; then
+    echo 'Wayglass source is already current; rebuilding and verifying the staged installation.'
+  elif git merge-base --is-ancestor "$local_head" "$remote_head"; then
+    git merge --ff-only FETCH_HEAD || die 'Canonical update was not a fast-forward; no local work was overwritten.'
+  else
+    die 'Local branch has diverged or is ahead. No source was changed; reconcile it before updating.'
+  fi
+  setup
+  if command -v systemctl >/dev/null && systemctl --user is-active --quiet wayglass-ubuntu.service; then
+    systemctl --user restart wayglass-ubuntu.service || die 'Build staged, but the user service could not restart.'
+    for attempt in {1..30}; do
+      if health 2>/dev/null; then smoke; echo 'Wayglass updated, restarted and smoke-checked.'; return; fi
+      sleep 1
+    done
+    die 'The service restarted but did not become healthy within 30 seconds. Inspect logs.'
+  elif health 2>/dev/null; then
+    echo 'Build staged. A manually launched host is still running; restart that process with Ctrl+C, then run start.'
+  else
+    echo 'Build staged. Start Wayglass with start or service-start.'
+  fi
+}
+detect_local_model(){
+  if [[ -n "${WAYGLASS_LOCAL_MODEL:-}" ]] || grep -qE '^[[:space:]]*WAYGLASS_LOCAL_MODEL[[:space:]]*=' "$CONFIG" 2>/dev/null; then return; fi
+  local selected
+  selected="$(node --env-file-if-exists="$CONFIG" --input-type=module -e '
+    import {selectLocalModel} from "./scripts/wayglass-local.mjs";
+    const endpoint=process.env.WAYGLASS_OLLAMA_URL||process.env.OLLAMA_URL||"http://127.0.0.1:11434/api/chat";
+    const tagsUrl=endpoint.replace(/\/api\/chat\/?$/,"").replace(/\/$/,"")+"/api/tags";
+    let names=[];
+    try {
+      const response=await fetch(tagsUrl,{signal:AbortSignal.timeout(1800)});
+      if(response.ok){const data=await response.json();names=Array.isArray(data.models)?data.models.map(item=>item.name).filter(Boolean):[];}
+    } catch {}
+    const model=selectLocalModel(names);
+    if(model)process.stdout.write(model);
+  ')"
+  if [[ -n "$selected" ]]; then
+    export WAYGLASS_LOCAL_MODEL="$selected"
+    printf 'Wayglass: selected installed local model %s\n' "$selected"
+  fi
+}
 start(){
   check_node
   [[ -f "$HOST/public/wayglass/index.html" && -f "$HOST/public/arcsweep/index.html" ]] || die 'Run setup or build first.'
@@ -79,8 +143,14 @@ start(){
       export WAYGLASS_OLLAMA_URL="http://$gateway:11434/api/chat"
     fi
   fi
+  detect_local_model
   printf 'Wayglass: %s/wayglass/\nArcSweep: %s/arcsweep/\nData: %s\n' "$BASE" "$BASE" "$HEARTHGATE_DATA_DIR"
   cd "$HOST"
+  # Passwordless conversation is enabled only because server-secure binds loopback.
+  # An explicit shell or ubuntu.env value of 0 can disable this personal-host feature.
+  if [[ -z "${WAYGLASS_PASSWORDLESS_LOCAL+x}" ]] && ! grep -qE '^[[:space:]]*WAYGLASS_PASSWORDLESS_LOCAL[[:space:]]*=' "$CONFIG" 2>/dev/null; then
+    export WAYGLASS_PASSWORDLESS_LOCAL=1
+  fi
   exec node --env-file-if-exists="$CONFIG" server-secure.js
 }
 doctor(){
@@ -208,6 +278,7 @@ UNIT
 }
 case "${1:-help}" in
   setup) setup ;;
+  update) update ;;
   build) build ;;
   start) start ;;
   doctor) doctor ;;
@@ -229,5 +300,5 @@ case "${1:-help}" in
   service-start) systemctl --user start wayglass-ubuntu.service ;;
   service-stop) systemctl --user stop wayglass-ubuntu.service ;;
   logs) journalctl --user -u wayglass-ubuntu.service -n 100 --no-pager ;;
-  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|build|start|doctor|smoke|preflight|anchor|operate|studio|goal|goal-service-install|goal-service-start|goal-service-stop|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
+  *) echo 'Usage: bash scripts/wayglass-ubuntu.sh {setup|update|build|start|doctor|smoke|preflight|anchor|operate|studio|goal|goal-service-install|goal-service-start|goal-service-stop|service-install|service-start|service-stop|logs|tending-install|tending-start|tending-stop|tending-status|tending-once}' ;;
 esac

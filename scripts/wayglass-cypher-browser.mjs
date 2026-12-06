@@ -45,6 +45,7 @@ async function checkWatercolour(page,profile){
  const stage=page.locator('.wc-stage');
  await stage.waitFor({state:'visible'});
  const countBefore=await page.locator('#wc-events').innerText();
+ await page.clock.runFor(2500);
  await page.waitForFunction(()=>{
   const stage=document.querySelector('.wc-stage');
   return Number(stage?.dataset.ambientCycles||0)>=1;
@@ -310,6 +311,36 @@ try{
   await page.clock.install();
   page.on('pageerror',error=>receipt.page_errors.push(String(error.stack||error)));
   await page.goto(origin,{waitUntil:'networkidle'});
+  await page.locator('#spatial-root').waitFor({state:'visible'});
+  const spatialLauncher=page.locator('[data-spatial="launcher"]:visible').first();
+  await spatialLauncher.click();
+  const environment=page.locator('[aria-label="Living environment"]');
+  await environment.waitFor({state:'visible'});
+  assert.ok(['morphogenesis','quiet'].includes(await environment.inputValue()),
+    'Spatial desktop must default to living light or its graceful quiet fallback');
+  assert.ok(await page.locator('.spatial-launcher-tools [data-motion-toggle]').count()===1,
+    'Shared motion controls must be reachable from the spatial launcher');
+  await page.locator('.spatial-launcher-tools [data-motion-toggle]').focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.getByRole('combobox',{name:'Wayglass living material theme',exact:true}).evaluate(el=>document.activeElement===el),true,
+    'Living material theme must follow the motion toggle in keyboard traversal');
+  await page.keyboard.press('Tab');
+  assert.equal(await environment.evaluate(el=>document.activeElement===el),true,
+    'Living environment must follow the material theme in keyboard traversal');
+  await page.locator('[data-spatial="cypher"]').click();
+  const spatialCypher=page.locator('[data-spatial-cypher-reading]');
+  await spatialCypher.waitFor({state:'visible'});
+  await spatialCypher.waitFor({state:'attached'});
+  await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='reading');
+  await page.clock.runFor(2500);
+  await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='english');
+  assert.ok(await spatialCypher.locator('[data-cypher-line]').count()>0,
+    'Spatial glyph reading must render compiled Wyrdrune source lines');
+  assert.match(await page.locator('.spatial-cypher-head strong').innerText(),/WITH-001/);
+  await page.locator('[data-spatial-cypher-close]').click();
+  // These scenarios exercise the standalone Watercolour instruments. Keep
+  // their legacy shell explicit; the ordinary root entry is tested above.
+  await page.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
   for(const check of [checkWatercolour,checkWatercolourChat,checkCodex,checkWriting]){
    receipt.active_step={profile,check:check.name};
    console.log(JSON.stringify({status:'checking',...receipt.active_step}));

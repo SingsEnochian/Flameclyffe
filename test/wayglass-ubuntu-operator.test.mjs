@@ -136,3 +136,21 @@ test('operator inventory uses the actual organ registries',async()=>{
  assert.ok(inventory.registered.every(o=>o.declaredCapabilities.length>0));
  assert.ok(inventory.registered.some(o=>o.operatorRelatedActions.length===0));
 });
+
+test('Ubuntu personal launcher enables passwordless conversation only behind loopback binding',async()=>{
+ const launcher=await readFile(new URL('../scripts/wayglass-ubuntu.sh',import.meta.url),'utf8');
+ const server=await readFile(new URL('../apps/starwell-server/server-secure.js',import.meta.url),'utf8');
+ const electron=await readFile(new URL('../apps/starwell-server/electron/main.js',import.meta.url),'utf8');
+ const local=await readFile(new URL('../scripts/wayglass-local.mjs',import.meta.url),'utf8');
+ assert.match(launcher,/WAYGLASS_PASSWORDLESS_LOCAL=1/);
+ assert.match(launcher,/grep -qE .*WAYGLASS_PASSWORDLESS_LOCAL/);
+ assert.ok(server.includes('127.0.0.1'));
+ assert.ok(electron.includes("WAYGLASS_PASSWORDLESS_LOCAL: process.env.WAYGLASS_PASSWORDLESS_LOCAL ?? '1'"));
+ assert.ok(local.includes("WAYGLASS_PASSWORDLESS_LOCAL: process.env.WAYGLASS_PASSWORDLESS_LOCAL ?? '1'"));
+ assert.ok(launcher.includes('update(){'));
+ assert.ok(launcher.includes('git merge --ff-only FETCH_HEAD'));
+ assert.ok(launcher.includes('selectLocalModel(names)'));
+ assert.ok(launcher.includes('/api/tags'));
+ assert.ok(launcher.includes("grep -q 'spatial-root'"));
+ assert.ok(launcher.includes("grep -q 'legacy'"));
+});

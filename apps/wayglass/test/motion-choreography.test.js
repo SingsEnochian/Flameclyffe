@@ -73,3 +73,19 @@ test('teardown removes listeners, cancels animation, unsubscribes and clears con
  for(const listeners of f.preference.listeners.values())assert.equal(listeners.size,0);
  move(f);assert.equal(f.frames.size,0);
 });
+
+test('desktop transitions share choreography controls and stop under Feather',()=>{
+ const f=fixture();const calls=[];
+ f.scope.CustomEvent=class{constructor(type,init){this.type=type;this.detail=init?.detail;}};
+ f.scope.dispatchEvent=event=>f.scope.emit(event.type,event);
+ const controls=element();f.controller.attachControls(controls);
+ assert.equal(controls.children.length,2);
+ const target={animate:(frames,options)=>{calls.push({frames,options});return {finished:Promise.resolve(),cancel(){}};}};
+ f.controller.desktopTransition(target,'open');
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].options.duration,280);
+ f.scope.emit('wayglass:feather',{detail:{stopped:true}});
+ f.controller.desktopTransition(target,'restore');
+ assert.equal(calls.length,1,'Feather prevents further transitions');
+ f.controller.destroy();
+});

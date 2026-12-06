@@ -22,7 +22,7 @@ export function selectSpatialWindow(space){
 const fresh=(id,surface,index=0)=>({id,surface,minimized:false,maximized:false,x:62+index*48,y:40+index*38,
   width:Math.min(1050,Math.max(680,innerWidth-90)),height:Math.min(700,Math.max(480,innerHeight-200))});
 
-function readLayout(surfaces,initial){
+export function readLayout(surfaces,initial,requestedSurface){
   const ids=new Set(surfaces.map(s=>s.surface_id));
   let saved;
   try{saved=JSON.parse(localStorage.getItem(KEY));}catch{/* Ignore corrupt shell metadata. */}
@@ -47,13 +47,21 @@ function readLayout(surfaces,initial){
     if(surface){spaces[active-1].windows.push(fresh(1,surface));spaces[active-1].focused=1;}
   }
   const highest=Math.max(0,...spaces.flatMap(s=>s.windows.map(w=>w.id)));
-  return {schema:KEY,active,nextId:Math.max(highest+1,Number(saved?.nextId)||1),spaces};
+  let nextId=Math.max(highest+1,Number(saved?.nextId)||1);
+  if(ids.has(requestedSurface)){
+    const workspace=spaces[active-1];
+    let window=workspace.windows.find(w=>w.surface===requestedSurface);
+    if(!window){window=fresh(nextId++,requestedSurface,workspace.windows.length);workspace.windows.push(window);}
+    window.minimized=false;
+    workspace.focused=window.id;
+  }
+  return {schema:KEY,active,nextId,spaces};
 }
 
-export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=()=>{}}){
+export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,materialThemeControl,requestedSurface,onFocus=()=>{}}){
   const byId=new Map(surfaces.map(s=>[s.surface_id,s]));
   const initial=document.documentElement.dataset.wayglassSurface;
-  const layout=readLayout(surfaces,initial);
+  const layout=readLayout(surfaces,initial,requestedSurface);
   const host=document.createElement('div');host.id='spatial-root';
   host.innerHTML=`<div class="spatial-world" aria-hidden="true"></div>
     <header class="spatial-topbar"><div class="spatial-brand"><span aria-hidden="true">✧</span><div><strong>WAYGLASS</strong><small>One living vessel</small></div></div>
@@ -61,15 +69,81 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
       <div class="spatial-actions"><button type="button" data-spatial="feather" aria-label="Feather stop sensory activity">Feather</button><button type="button" data-spatial="anchor" aria-label="Save desktop layout">Anchor layout</button><button type="button" data-spatial="return" aria-label="Return to Living Watercolor">Return</button></div></header>
     <main class="spatial-desktop" aria-label="Wayglass spatial desktop"><div class="spatial-intro"><small data-spatial-number>WORKSPACE 01</small><h1>Space for what matters now.</h1><p>Open an instrument. The rest of the vessel can breathe.</p></div><div class="spatial-windows"></div></main>
     <div class="spatial-launcher-scrim" data-spatial="scrim" hidden aria-hidden="true"></div>
-    <aside id="spatial-launcher" class="spatial-launcher" role="dialog" aria-modal="true" aria-label="Open applications" hidden><div class="spatial-launcher-head"><label for="spatial-search">Open an application</label><button type="button" data-spatial="dismiss" aria-label="Close launcher">×</button></div><input id="spatial-search" type="search" placeholder="Search the vessel" autocomplete="off"><div class="spatial-app-list"></div><div class="spatial-launcher-tools"><button type="button" data-spatial="anchor">Save desktop layout</button></div></aside>
+    <aside id="spatial-launcher" class="spatial-launcher" role="dialog" aria-modal="true" aria-label="Open applications" hidden><div class="spatial-launcher-head"><label for="spatial-search">Open an application</label><button type="button" data-spatial="dismiss" aria-label="Close launcher">×</button></div><input id="spatial-search" type="search" placeholder="Search the vessel" autocomplete="off"><div class="spatial-app-list"></div><div class="spatial-launcher-tools"><button type="button" data-spatial="cypher">ᚹ Wyrdrune reading</button><button type="button" data-spatial="anchor">Save desktop layout</button></div></aside>
+    <aside class="spatial-cypher-panel" data-spatial-cypher role="region" aria-label="Wyrdrune reading" hidden><div class="spatial-cypher-head"><div><strong>WITH-001 · Wyrdrune</strong><small>Source-faithful reading · no execution or sound</small></div><button type="button" data-spatial-cypher-close aria-label="Close Wyrdrune reading">×</button></div><div class="spatial-cypher-reading" data-spatial-cypher-reading></div></aside>
     <footer class="spatial-dock" aria-label="Applications and workspaces"><button type="button" data-spatial="launcher" aria-label="Open application launcher" aria-controls="spatial-launcher" aria-expanded="false">✧ <span>Apps</span></button><div class="spatial-tasks" aria-label="Open applications"></div><div class="spatial-workspaces"><button type="button" data-workspace="1" aria-label="Workspace 1">1</button><button type="button" data-workspace="2" aria-label="Workspace 2">2</button></div></footer>
     <p class="spatial-status" role="status" aria-live="polite"></p>`;
   document.body.append(host);
-  let artcraftScene=null,materialPaused=false;
-  import('./spatial-artcraft-material.js').then(({installSpatialArtcraftMaterial})=>{
-    artcraftScene=installSpatialArtcraftMaterial(host.querySelector('.spatial-world'));
-    if(materialPaused)artcraftScene.pause();
-  }).catch(()=>{host.dataset.materialStatus='unavailable';});
+  motion?.attachControls(host.querySelector('.spatial-launcher-tools'));
+  const transition=(target,kind)=>motion?.desktopTransition(target,kind);
+  // One environmental renderer at a time: living light, authored PBR material, or quiet.
+  const world=host.querySelector('.spatial-world');
+  const tools=host.querySelector('.spatial-launcher-tools');
+  if(materialThemeControl){const label=document.createElement('label');label.textContent='Living material theme ';label.append(materialThemeControl);tools.append(label);}
+  const featherControl=host.querySelector('[data-spatial="feather"]');
+  const syncFeather=()=>featherControl.setAttribute('aria-pressed',String(sound.snapshot().feather_stopped===true));
+  syncFeather();globalThis.addEventListener('wayglass:feather',syncFeather);
+  const environmentLabel=document.createElement('label');
+  environmentLabel.textContent='Living environment ';
+  const environmentSelect=document.createElement('select');
+  environmentSelect.setAttribute('aria-label','Living environment');
+  for(const [value,title] of [['morphogenesis','Living light'],['material','MaterialCraft obsidian'],['quiet','Quiet background']]){
+    const option=document.createElement('option');option.value=value;option.textContent=title;environmentSelect.append(option);
+  }
+  environmentLabel.append(environmentSelect);tools.append(environmentLabel);
+  const rendererStatus=document.createElement('span');rendererStatus.setAttribute('role','status');tools.append(rendererStatus);
+  const cypherPanel=host.querySelector('[data-spatial-cypher]');
+  const cypherReadingHost=host.querySelector('[data-spatial-cypher-reading]');
+  let cypherReading=null,cypherEpoch=0;
+  async function showCypher(){
+    const epoch=++cypherEpoch;cypherReading?.stop();cypherReading=null;
+    cypherPanel.hidden=false;host.querySelector('[data-spatial-cypher-close]')?.focus({preventScroll:true});cypherReadingHost.textContent='Preparing the canonical WITH-001 reading…';
+    try{
+      const {animateSpatialWithness}=await import('./spatial-cypher.js');
+      if(epoch!==cypherEpoch||cypherPanel.hidden)return;
+      cypherReading=animateSpatialWithness(cypherReadingHost);
+    }catch(error){if(epoch===cypherEpoch)cypherReadingHost.textContent='Wyrdrune reading unavailable: '+String(error?.message||error);}
+  }
+  function closeCypher(restoreFocus=true){cypherEpoch++;cypherReading?.stop();cypherReading=null;cypherPanel.hidden=true;if(restoreFocus)host.querySelector('[data-spatial="launcher"]')?.focus({preventScroll:true});}
+  let artcraftScene=null,lightScene=null,materialPaused=motion?.snapshot().enabled===false,renderEpoch=0;
+  let chosen='morphogenesis';
+  try{const saved=localStorage.getItem('wayglass.spatial-environment/v1');if(['morphogenesis','material','quiet'].includes(saved))chosen=saved;}catch{}
+  environmentSelect.value=chosen;
+  async function setEnvironment(mode){
+    const epoch=++renderEpoch;
+    artcraftScene?.destroy();artcraftScene=null;lightScene?.destroy();lightScene=null;
+    world.dataset.environment=mode;rendererStatus.textContent='Loading environment…';
+    try{
+      if(mode==='morphogenesis'){
+        const {installWayglassField}=await import('./glass-field.js');
+        if(epoch!==renderEpoch)return;
+        lightScene=installWayglassField({host:world,lowPower:true});
+        if(!lightScene)throw Error('WebGL unavailable');
+        if(!materialPaused)globalThis.dispatchEvent(new CustomEvent('wayglass:morphogenesis',{detail:{form:'bloom',durationMs:1800,source:'desktop-environment'}}));
+      }else if(mode==='material'){
+        const {installSpatialArtcraftMaterial}=await import('./spatial-artcraft-material.js');
+        if(epoch!==renderEpoch)return;
+        artcraftScene=installSpatialArtcraftMaterial(world);
+        if(materialPaused)artcraftScene.pause();
+        if(world.dataset.materialStatus==='webgl-unavailable')throw Error('WebGL unavailable');
+      }
+      rendererStatus.textContent=mode==='quiet'?'Quiet background active':'Environment selected';
+    }catch{
+      if(epoch!==renderEpoch)return;
+      artcraftScene?.destroy();artcraftScene=null;lightScene?.destroy();lightScene=null;
+      world.dataset.environment='quiet';environmentSelect.value='quiet';rendererStatus.textContent='GPU environment unavailable; quiet background active';
+    }
+  }
+  environmentSelect.addEventListener('change',()=>{try{localStorage.setItem('wayglass.spatial-environment/v1',environmentSelect.value);}catch{}void setEnvironment(environmentSelect.value);});
+  globalThis.addEventListener('wayglass:motion',event=>{
+    materialPaused=event.detail?.enabled!==true;
+    if(materialPaused)artcraftScene?.pause();else artcraftScene?.resume?.();
+  });
+  globalThis.addEventListener('wayglass:feather',event=>{
+    if(event.detail?.stopped===true){materialPaused=true;artcraftScene?.pause();}
+  });
+  globalThis.addEventListener('pagehide',()=>{++renderEpoch;artcraftScene?.destroy();lightScene?.destroy();closeCypher(false);},{once:true});
+  void setEnvironment(chosen);
   host.querySelector('[data-spatial-shortcut]').textContent=/Mac|iPhone|iPad/i.test(navigator.platform)?'⌘ K':'Ctrl K';
   const desktop=host.querySelector('.spatial-desktop');
   const windowHost=host.querySelector('.spatial-windows');
@@ -206,17 +280,23 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
     return view;
   }
   async function showWorkspace(number){
+    const changed=layout.active!==number;
     layout.active=number;
     const pending=space().windows.map(record=>ensureMounted(record,number));
-    focusAvailable();
     await Promise.all(pending);
-    if(layout.active===number)say(`Workspace ${number}.`);
+    if(layout.active===number){
+      // The selected room is ready only after restored windows finish mounting.
+      // A later mount would otherwise overwrite its active-surface marker.
+      focusAvailable();
+      if(changed)transition(windowHost,'workspace');
+      say(`Workspace ${number}.`);
+    }
   }
   async function openWindow(surfaceId){
     if(!byId.has(surfaceId))return;
     if(!launcher.hidden)showLauncher(false,null,false);
     let record=space().windows.find(w=>w.surface===surfaceId);
-    if(record){record.minimized=false;focus(record);views.get(record.id)?.element.focus();return;}
+    if(record){const wasMinimized=record.minimized;record.minimized=false;focus(record);const view=views.get(record.id);view?.element.focus();if(wasMinimized)transition(view?.element,'restore');return;}
     const index=space().windows.length;record=fresh(layout.nextId++,surfaceId,index);
     if(index===1&&!compact.matches&&area().width>1100){
       const first=space().windows[0];
@@ -228,25 +308,25 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
     const pending=ensureMounted(record,workspace);
     focus(record);views.get(record.id)?.element.focus();
     await pending;
-    if(layout.active===workspace&&space().focused===record.id)say(`${byId.get(surfaceId).label} opened.`);
+    if(layout.active===workspace&&space().focused===record.id){transition(views.get(record.id)?.element,'open');say(`${byId.get(surfaceId).label} opened.`);}
   }
   async function navigate(surfaceId){
     if(!byId.has(surfaceId))return;
     const existing=space().windows.find(w=>w.surface===surfaceId);
-    if(existing){existing.minimized=false;focus(existing);views.get(existing.id)?.element.focus();return;}
+    if(existing){const wasMinimized=existing.minimized;existing.minimized=false;focus(existing);const view=views.get(existing.id);view?.element.focus();if(wasMinimized)transition(view?.element,'restore');return;}
     const current=space().windows.find(w=>w.id===space().focused);
     if(!current){await openWindow(surfaceId);return;}
     const view=views.get(current.id);if(!view)return;
     current.surface=surfaceId;current.minimized=false;
     view.element.querySelector('.spatial-window-title').textContent=byId.get(surfaceId).label;
     view.element.setAttribute('aria-label',`${byId.get(surfaceId).label} application window`);
-    await mount(surfaceId,view.root);focus(current);say(`${byId.get(surfaceId).label} opened.`);
+    await mount(surfaceId,view.root);focus(current);transition(view.element,'open');say(`${byId.get(surfaceId).label} opened.`);
   }
   async function closeWindow(record){
     const view=views.get(record.id),workspace=layout.active,current=space();
     current.windows=current.windows.filter(w=>w.id!==record.id);
     if(view){view.element.remove();views.delete(record.id);}
-    focusAvailable();focusTask(current.focused);
+    focusAvailable();focusTask(current.focused);transition(tasks,'close');
     if(view)await close(view.root);
     if(layout.active===workspace)say('Application closed.');
   }
@@ -260,12 +340,13 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
   }
   function showLauncher(open,trigger,restoreFocus=true){
     if(open===!launcher.hidden)return;
+    if(open&&!cypherPanel.hidden)closeCypher(false);
     if(open)launcherTrigger=trigger||document.activeElement;
     launcher.hidden=!open;scrim.hidden=!open;
     for(const region of shellRegions)region.inert=open;
     for(const button of launcherButtons)button.setAttribute('aria-expanded',String(open));
     if(open){
-      search.value='';paintApps();
+      search.value='';paintApps();transition(launcher,'launcher');
       // A tap reveals apps without an unsolicited mobile keyboard covering the list.
       (compact.matches?launcher.querySelector('[data-spatial="dismiss"]'):search).focus();
     }else if(restoreFocus){
@@ -276,6 +357,7 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
   host.addEventListener('click',event=>{
     if(event.target===scrim){showLauncher(false);return;}
     const button=event.target.closest('button');if(!button)return;
+    if(button.hasAttribute('data-spatial-cypher-close')){closeCypher();return;}
     if(button.dataset.surfaceId){void openWindow(button.dataset.surfaceId);return;}
     if(button.dataset.workspace){void showWorkspace(Number(button.dataset.workspace));return;}
     if(button.dataset.task){const record=space().windows.find(w=>w.id===Number(button.dataset.task));if(record){record.minimized=false;focus(record);views.get(record.id)?.element.focus();}return;}
@@ -283,14 +365,15 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
     if(action){const record=space().windows.find(w=>w.id===Number(button.closest('[data-window-id]')?.dataset.windowId));if(!record)return;
       if(action==='close')void closeWindow(record);
       if(action==='minimize'){
-        record.minimized=true;focusAvailable();focusTask(record.id);
+        record.minimized=true;focusAvailable();focusTask(record.id);transition(tasks,'minimize');
         say(`${byId.get(record.surface).label} minimized. Restore it from the dock.`);
       }
-      if(action==='maximize'){record.maximized=!record.maximized;focus(record);}
+      if(action==='maximize'){record.maximized=!record.maximized;focus(record);transition(views.get(record.id)?.element,'maximize');}
       return;}
     switch(button.dataset.spatial){
       case 'launcher':showLauncher(true,button);break;
       case 'dismiss':showLauncher(false);break;
+      case 'cypher':showLauncher(false);void showCypher();break;
       case 'feather':sound.feather();materialPaused=true;artcraftScene?.pause();say('Feather held. Release from an application control.');break;
       case 'anchor':showLauncher(false);persist();say('Desktop layout saved locally. Application checkpoints remain in their own rooms.');break;
       case 'return':void openWindow('wayglass:living-watercolor');break;
@@ -324,10 +407,11 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,onFocus=(
     if(view.record.id===space().focused)updateURL(surfaceId);paint();
   });
   document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!cypherPanel.hidden){event.preventDefault();closeCypher();return;}
     if(event.key==='Escape'&&!launcher.hidden){event.preventDefault();showLauncher(false);}
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();showLauncher(!launcher.hidden);}
     if(event.key==='Tab'&&!launcher.hidden){
-      const options=[...launcher.querySelectorAll('button,input')].filter(el=>el.getClientRects().length);
+      const options=[...launcher.querySelectorAll('button,input,select')].filter(el=>el.getClientRects().length);
       const first=options[0],last=options.at(-1);
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
       if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}

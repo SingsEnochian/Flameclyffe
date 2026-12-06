@@ -28,7 +28,7 @@ try{
   const page=await context.newPage();const writes=[],errors=[];
   page.on('request',request=>{if(request.method()==='POST')writes.push(request.url());});
   page.on('pageerror',error=>errors.push(error.message));
-  const url=new URL(origin);url.searchParams.set('room','universal-codex');
+  const url=new URL(origin);url.searchParams.set('room','universal-codex');url.searchParams.set('shell','legacy');
   await page.goto(url.href,{waitUntil:'networkidle'});
   await page.waitForFunction(()=>document.documentElement.dataset.wayglassSurface==='wayglass:universal-codex');
   const initial=await view(page);

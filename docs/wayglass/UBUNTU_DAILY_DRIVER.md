@@ -18,7 +18,7 @@ cd ~/WholePizza-Ubuntu
 bash scripts/wayglass-ubuntu.sh setup
 bash scripts/wayglass-ubuntu.sh start
 ```
-Open http://127.0.0.1:3000/wayglass/?profile=focus&room=writing for lighter writing, http://127.0.0.1:3000/wayglass/ for full vessel, or http://127.0.0.1:3000/arcsweep/ for ArcSweep. Both are served from the same origin. Ctrl+C stops the foreground host. Closing the browser does not stop the host.
+Open http://127.0.0.1:3000/wayglass/ for the spatial desktop, or http://127.0.0.1:3000/arcsweep/ for ArcSweep. The spatial desktop is now the default root entry and starts with Living Light. Open Apps to choose Living Light, MaterialCraft Obsidian or Quiet, and to summon the source-faithful WITH-001 Wyrdrune reading. The reading is visual only: it does not execute WTL or play sound. The prior shell remains available explicitly at http://127.0.0.1:3000/wayglass/?shell=legacy; for a lighter legacy Writing Room use `?shell=legacy&profile=focus&room=writing`. Both applications are served from the same origin. Ctrl+C stops the foreground host. Closing the browser does not stop the host.
 
 ## Persistent service (optional)
 
@@ -30,7 +30,15 @@ bash scripts/wayglass-ubuntu.sh doctor
 ```
 The systemd user service restarts after crashes; it is not enabled at login automatically. On WSL without systemd use foreground start. Stop with service-stop and inspect with logs. Do not run two hosts on port 3000. The host is loopback-only. Do not publish port 3000 to the internet or LAN; cross-device access requires a separately reviewed authenticated gateway or private SSH forwarding.
 
-Data defaults to ~/.local/share/wayglass/hearthgate and Loom to its eightfold-loom subdirectory. Set HEARTHGATE_DATA_DIR and WAYGLASS_LOOM_DIRECTORY explicitly to existing verified data if migrating. Back up private data first; no automatic migration or deletion. Other legacy stores must be audited individually. Cloud credentials and existing House authentication are configured separately, never committed. Ollama is optional; the launcher does not download a model or call a provider.
+## Updating the daily driver
+
+On a clean checkout of the canonical `wayglass/ubuntu-daily-driver` branch, update with:
+```bash
+bash scripts/wayglass-ubuntu.sh update
+```
+The updater refuses a dirty or divergent checkout, fetches only the canonical branch, fast-forwards without overwriting local commits, reinstalls/builds/stages the existing applications, and restarts the user service if it is already active. It then checks host health and verifies that the served `/wayglass/` entry bundle contains the spatial desktop and explicit legacy recovery switch. If the host was started manually, the updater stages the build but asks you to restart that foreground process yourself. It never kills an unrelated listener on port 3000.
+
+Data defaults to ~/.local/share/wayglass/hearthgate and Loom to its eightfold-loom subdirectory. Set HEARTHGATE_DATA_DIR and WAYGLASS_LOOM_DIRECTORY explicitly to existing verified data if migrating. Back up private data first; no automatic migration or deletion. Other legacy stores must be audited individually. The local Ollama route probes installed tags at host start when `WAYGLASS_LOCAL_MODEL` is not explicitly set in the shell or `ubuntu.env`. It prefers `qwen3.5:4b`, then the existing Ornith and Codebooga choices, then the first installed model; set `WAYGLASS_LOCAL_MODEL` explicitly to override. It never downloads weights. Ollama inference defaults to CPU so the RTX 3060's VRAM remains available for the spatial renderer; set `WAYGLASS_LOCAL_COMPUTE_MODE=auto` in `ubuntu.env` to allow GPU offload. Cloud credentials and privileged House authentication are configured separately, never committed. Ordinary personal model conversation is passwordless on the direct loopback host only; Ubuntu enables `WAYGLASS_PASSWORDLESS_LOCAL=1` by default because `server-secure.js` binds to `127.0.0.1`. Set `WAYGLASS_PASSWORDLESS_LOCAL=0` in `~/.config/wayglass/ubuntu.env` to disable it. The exception rejects forwarded/proxy and cross-origin callers, exposes only local Ollama routes, and does not grant access to private checkpoints, administrative routes or remote providers. Remote web deployments remain authenticated and do not inherit this local exception. Ollama is optional; the launcher does not download a model or call a provider.
 
 ## Recovery and testing
 
@@ -38,7 +46,7 @@ Data defaults to ~/.local/share/wayglass/hearthgate and Loom to its eightfold-lo
 - smoke: health endpoint and both built applications, including ArcSweep subroutes.
 - preflight: existing contract checks, Loom, host, UI and ArcSweep tests and builds.
 - anchor: local atomic metadata receipt with branch commit and next steps; not a full workspace checkpoint. Use existing Writing Room checkpoint and Loom Hold/Resume for authored state.
-- Focus profile disables the global WebGL field and Watercolor ambient animation. Nursery animation suspends while hidden. Full mode and all rooms remain available. Focus is not a guarantee of zero GPU use in every room.
+- The spatial desktop runs one environmental renderer at a time. Living Light uses the existing glass-field morphogenesis renderer with a low-power pixel ratio and 30 fps draw cap; MaterialCraft Obsidian is an alternative, and Quiet disables the environmental renderer. Feather, reduced-motion preferences and hidden-page state govern animation. The explicit legacy shell remains available; its `profile=focus` mode disables the global WebGL field and Watercolour ambient animation. Nursery animation suspends while hidden. Focus is not a guarantee of zero GPU use in every room.
 - Unsaved Writing Room input is retained locally by conversation; existing chat vault records pending delivery. Provider retries remain explicit to avoid duplicate external calls or costs. Cloud reconciliation, all-store migration, authenticated cross-device access and native desktop packaging remain separate work.
 
 CI is intended to validate Ubuntu builds and headless smoke before promotion; check the actual run result. The new branch is isolated from wayglass/current and main.

@@ -11,6 +11,17 @@ on:
       - 'netlify/functions/_shared/**'
       - 'package*.json'
       - '.github/workflows/whole-pizza-ubuntu.yml'
+  pull_request:
+    branches: [wayglass/ubuntu-daily-driver]
+    paths:
+      - 'apps/**'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'data/**'
+      - 'netlify/functions/_shared/**'
+      - 'package*.json'
+      - '.github/workflows/whole-pizza-ubuntu.yml'
   workflow_dispatch:
 permissions:
   contents: read
