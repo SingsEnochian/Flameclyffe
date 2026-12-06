@@ -476,4 +476,5 @@ installMaterialLayout({helm,dock:utilityDock});
 installWayglassStoryComposition({observe:subscribeWayglassObserver});
 if(spatialMode)spatialDesktop=installSpatialDesktop({root,surfaces,mount:mountSurface,close:closeSurface,
   requestedSurface:roomQuery?entry.surface_id:null,
+  materialThemeControl:livingThemeSelect,
   sound:wayglassSomaticSound,motion,onFocus:activeRoot=>{spatialActiveRoot=activeRoot||root;}});
