@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-05T23:46:04.258Z",
+  "generated_at": "2026-12-06T05:35:57.120Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-05T18:45",
+    "time": "2026-12-06T00:30",
     "sky": "Night",
     "current": {
-      "time": "2026-12-05T18:45",
+      "time": "2026-12-06T00:30",
       "interval": 900,
-      "temperature_2m": 70.7,
-      "relative_humidity_2m": 97,
+      "temperature_2m": 69.7,
+      "relative_humidity_2m": 95,
       "is_day": 0,
       "precipitation": 0,
       "rain": 0,
-      "weather_code": 0,
-      "cloud_cover": 2,
-      "pressure_msl": 1019.4,
-      "wind_speed_10m": 4.4,
-      "wind_direction_10m": 141
+      "weather_code": 45,
+      "cloud_cover": 63,
+      "pressure_msl": 1018.9,
+      "wind_speed_10m": 0.6,
+      "wind_direction_10m": 145
     }
   },
   "space_weather": {
     "kp": {
-      "value": 2,
-      "time_tag": "2026-12-05T18:00:00",
-      "a_running": 7
+      "value": 3,
+      "time_tag": "2026-12-06T00:00:00",
+      "a_running": 15
     },
     "solar_wind": {
-      "time_tag": "2026-12-05T23:41:00Z",
-      "bz": -2,
-      "bt": 7,
+      "time_tag": "2026-12-06T05:31:00Z",
+      "bz": 2,
+      "bt": 8,
       "density": null,
-      "speed": 376
+      "speed": 397
     }
   },
   "moon": {
-    "age_days": 26.08,
-    "illumination": 12.9,
+    "age_days": 26.32,
+    "illumination": 11.2,
     "name": "Waning Crescent"
   },
   "field": {
-    "P": 0.5311111111111109,
-    "C": 0.7204761904761905,
-    "R": 0.7466666666666667,
-    "E": 0.8059340659340659,
-    "M": 0.129,
-    "A": 0.7569230769230769,
+    "P": 0.5255555555555552,
+    "C": 0.32000000000000006,
+    "R": 0.7008333333333334,
+    "E": 0.8196703296703297,
+    "M": 0.11199999999999999,
+    "A": 0.5223076923076924,
     "Q": null,
-    "dpdt": 0.7466666666666667,
+    "dpdt": 0.7008333333333334,
     "dynamic_axes": [
       "P",
       "C",
