@@ -26,6 +26,14 @@ test('parked work is captured but cannot slip into implementation',()=>{
 test('another integration PR is not silently authorised',()=>{
  const x=fixture();x.impact.entries[0].focus_router.integration_pr=676;assert.throws(()=>check(x),/#583\/#661/);
 });
+test('declared successor accepts new work while preserving historical #661 receipts',()=>{
+ const x=fixture();x.impact.authoritative_pr=701;x.register.governance.one_ship_authoritative_pr=701;
+ x.impact.entries.push({change_id:'successor',focus_router:{...x.impact.entries[0].focus_router,
+  integration_pr:701,routing:'successor-train'}});
+ assert.deepEqual(check(x),{law:LAW_ID,checked_entries:2,mission_issue:583,integration_pr:701});
+ x.register.governance.one_ship_authoritative_pr=676;
+ assert.throws(()=>check(x),/successor must match/);
+});
 test('missing duplicate review or Return marker fails closed',()=>{
  const x=fixture();x.impact.entries[0].focus_router.duplicate_review=' ';assert.throws(()=>check(x),/duplicate_review/);
  x.impact.entries[0].focus_router.duplicate_review='Existing candidates reviewed.';

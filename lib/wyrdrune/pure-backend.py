@@ -354,6 +354,11 @@ class Execution:
             if _is_unknown(condition):
                 return dict(UNKNOWN)
             return self.expression(node["yes"] if condition else node["no"], locals_, depth)
+        if kind == "when":
+            condition = self._truth(self.expression(node["test"], locals_, depth), "when")
+            if _is_unknown(condition):
+                return dict(UNKNOWN)
+            return self.expression(node["yes"] if condition else node["no"], locals_, depth)
         if kind == "access":
             target = self.expression(node["target"], locals_, depth)
             key = self.expression(node["key"], locals_, depth)
@@ -450,12 +455,6 @@ class Execution:
                 if len(args) != len(params):
                     raise TypeError("Operator " + name + " expects " + str(len(params)) + " arguments")
                 return self.expression(operator["body"], dict(zip(params, args)), depth + 1)
-            if name == "pick":
-                if (len(args) != 2 or not isinstance(args[0], list) or not args[0]
-                        or isinstance(args[1], bool) or not isinstance(args[1], (int, float))
-                        or not math.isfinite(args[1])):
-                    raise TypeError("pick(options,index) requires a non-empty list and finite number")
-                return args[0][math.floor(args[1]) % len(args[0])]
             if name in PURE_OPERATIONS:
                 arity, operation = PURE_OPERATIONS[name]
                 if len(args) != arity:

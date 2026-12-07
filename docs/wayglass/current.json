@@ -284,19 +284,21 @@
   "governance": {
     "one_ship_contract": "docs/wayglass/ONE_SHIP_DIRECTIVE.md",
     "contract_version": "2026-11-22",
-    "status": "integrated-in-review-on-pr-661",
+    "status": "reconciled-in-review-on-pr-701-ci-pending",
     "change_impact_manifest": "docs/wayglass/CHANGE_IMPACT.json",
     "change_impact_validator": "scripts/verify-one-ship-impact.mjs",
     "single_mission_issue": 583,
-    "current_reconciliation_train_pr": 661,
+    "current_reconciliation_train_pr": 701,
+    "historical_reconciliation_train_pr": 661,
+    "one_ship_authoritative_pr": 701,
     "source_pr": 677,
     "propagation_rule": "every meaningful implementation change updates the impact manifest in the same change set and passes exact-head validation",
     "focus_router_law": "docs/wayglass/FOCUS_ROUTER_LAW_V0_1.md",
     "focus_router_law_id": "WAYGLASS-LAW-FOCUS-001",
     "focus_router_prerequisite": true,
     "focus_router_queue_issue": 583,
-    "focus_router_integration_pr": 661,
-    "focus_router_status": "owner-adopted-candidate-in-review-on-pr-661"
+    "focus_router_integration_pr": 701,
+    "focus_router_status": "successor-in-review-on-pr-701"
   },
   "custom_domain_deployment": {
     "hostname": "wayglass.world",

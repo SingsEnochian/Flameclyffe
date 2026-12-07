@@ -23,7 +23,7 @@ Preserve module boundaries and historical source lineage where technically usefu
 
 ## 3. One integration train, eight active lanes
 
-Issue #583 remains the single whole-ship mission. PR #661 is the current One Ship reconciliation train unless exact-head inspection establishes a successor. Keep all eight functional lanes active and coordinated through that train and one exact-head evidence manifest:
+Issue #583 remains the single whole-ship mission. PR #701 is the current One Ship integration review against `wayglass/current`, after reconciling the #661 draft train. Keep all eight functional lanes active and coordinated through that review and one exact-head evidence manifest. #661 remains open as a historical draft; release is held until exact-head checks and owner gates pass:
 
 1. Owner authority, kernel, authentication and Waygates.
 2. Native Wyrdrune language, compiler/runtime and capability effects.
@@ -38,13 +38,13 @@ The lanes are functional responsibilities, not eight duplicate PRs, eight assume
 
 ## 4. Pull-request discipline
 
-Before opening a PR, inspect the canonical head, PR #661, #583, and every relevant open candidate. Prefer a selective, provenance-preserving port into the existing train or existing scoped PR.
+Before opening a PR, inspect the canonical head, PR #701, historical draft #661, #583, and every relevant open candidate. Prefer a selective, provenance-preserving port into the existing integration review or existing scoped PR.
 
-A new PR is justified only when it has a genuinely independent review/acceptance boundary, cannot safely be incorporated into the existing train, and no existing PR already represents the same work. Its body must explain why a separate PR is necessary and link #583 and #661. Never create a PR solely because a subsystem has a separate name. Never open duplicate epics or parallel integration trains. Preserve source branches; do not blind-merge, force-push, or replace whole files from stale branches.
+A new PR is justified only when it has a genuinely independent review/acceptance boundary, cannot safely be incorporated into the existing train, and no existing PR already represents the same work. Its body must explain why a separate PR is necessary and link #583 and current review #701. Never create a PR solely because a subsystem has a separate name. Never open duplicate epics or parallel integration trains. Preserve source branches; do not blind-merge, force-push, or replace whole files from stale branches.
 
 ## 4a. Mandatory Focus Router Law · WAYGLASS-LAW-FOCUS-001
 
-**Engineering prerequisite:** Every Wayglass worker, agent, CI change, code edit and PR must first follow [Focus Router and Return](./FOCUS_ROUTER_LAW_V0_1.md). Classify work in existing #583; compare existing candidates and canonical source; default to the one #661 train; document deduplication, finish line and Return marker in the impact manifest. Implement NOW work only. A separately justified PR requires owner-approved exception. New ideas themselves are never blocked.
+**Engineering prerequisite:** Every Wayglass worker, agent, CI change, code edit and PR must first follow [Focus Router and Return](./FOCUS_ROUTER_LAW_V0_1.md). Classify work in existing #583; compare existing candidates and canonical source; default to the declared #701 successor review while preserving #661 history; document deduplication, finish line and Return marker in the impact manifest. Implement NOW work only. A separately justified PR requires owner-approved exception. New ideas themselves are never blocked.
 
 **Enforcement:** `scripts/verify-one-ship-impact.mjs` checks the declaration and refuses unclassified/parked changes, missing Return, and parallel-train routing. A passing check does not establish real-world review, installed OS, or production release.
 
