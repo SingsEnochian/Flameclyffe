@@ -284,9 +284,11 @@ async function checkWriting(page,profile){
    scrollTo(0,scrollY+initial.bottom-clearBottom);
    const rect=button.getBoundingClientRect();
    const y=(rect.top+rect.bottom)/2;
-   const hits=[rect.left+8,(rect.left+rect.right)/2,rect.right-8]
-    .map(x=>button.contains(document.elementFromPoint(x,y)));
+   const hitElements=[rect.left+8,(rect.left+rect.right)/2,rect.right-8]
+    .map(x=>document.elementFromPoint(x,y));
+   const hits=hitElements.map(target=>button.contains(target));
    return {id,hits,height:rect.height,translate:getComputedStyle(button).translate,
+    interceptedBy:hitElements.map(target=>button.contains(target)?null:target?.outerHTML.slice(0,400)),
     rect:{top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right},
     centre:{x:(rect.left+rect.right)/2,y},viewport:{height:innerHeight,width:innerWidth},
     pageScroll:scrollY,maxScroll:document.documentElement.scrollHeight-innerHeight,

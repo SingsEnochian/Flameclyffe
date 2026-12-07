@@ -229,6 +229,11 @@ export async function mountArcSweepWritingSurface(root) {
     "  <footer class=\"wg-receipt tiny\"><span class=\"keyboard-hint\">Keyboard: Alt+I/O channel · Alt+R route · Alt+W write · Ctrl/Cmd+Enter send</span></footer>\n",
     "</section>\n",
   ].join('');
+  // Writing controls stay under the pointer while the room's ambient motion runs.
+  // The shared choreography and magnet styles both honour this existing marker.
+  root.querySelectorAll('.glass-chip,.send-jewel').forEach(control=>{
+    control.dataset.wgStaticControl='';
+  });
 
   root.querySelectorAll('[data-wayglass-room]').forEach(button => button.addEventListener('click', () => globalThis.__wayglassOS?.mount(button.dataset.wayglassRoom)));
 
