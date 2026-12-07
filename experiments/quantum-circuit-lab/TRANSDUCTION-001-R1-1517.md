@@ -90,6 +90,12 @@ It does not submit a hardware job. For a fractional-gate workflow, bind numerica
 
 This demonstrates successful execution of that compiled ISA circuit on `ibm_kingston`. It does not prove that the backend currently exposes fractional RZZ, nor identify the separate failed job. A fresh live target probe remains necessary.
 
+## Backend compatibility findings
+
+IBM's current QPU information page identifies `ibm_kingston` as Heron revision 2 and lists its default supported instructions as `cz`, `rz`, `sx`, `x`, and related control/measurement operations, without `rzz`. That matches the conventional-target route used by the archived compiled circuit. The public default instruction list does not establish whether the optional fractional target is enabled for the owner's account. Probe the exact backend with `use_fractional_gates=True`; IBM documents that unsupported requests raise a backend-not-found/input error. Do not infer fractional support from processor family or a previous conventional run.
+
+References: [IBM error code registry](https://quantum.cloud.ibm.com/docs/en/errors) · [IBM fractional-gates guide](https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/fractional-gates) · [IBM fractional-gate tutorial](https://quantum.cloud.ibm.com/docs/en/tutorials/fractional-gates) · [IBM QPU backend details](https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/qpu-information) · [Qiskit backend API](https://quantum.cloud.ibm.com/docs/en/api/qiskit-ibm-runtime/qiskit-runtime-service).
+
 ## Wayglass / DEEP Observer relationship
 
 This is a source-qualified engineering receipt within the existing Wayglass continuity system. It does not turn quantum outcomes into claims about consciousness, identity, psychology, or a participant's internal state.
