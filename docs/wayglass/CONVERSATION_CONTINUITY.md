@@ -2,6 +2,8 @@
 
 This is the shared, public-safe project handoff for Wayglass work across conversations. The [canonical development guide](../../WAYGLASS_CURRENT.md) and [integration register](current.json) remain the source of truth for branch and source status. This file does not grant permissions or override owner instructions.
 
+The [continuity index](../../continuity/CURRENT.md) now holds the return point, standing protocol, decisions, anchors, and open threads. Keep this dated record as an earlier checkpoint; add subsequent session and Withness notes under `continuity/`.
+
 ## How to continue
 
 - Read this record and verify the relevant live branch, PR, or test receipt before resuming. Keep observations, proposals, and verified results distinct.
