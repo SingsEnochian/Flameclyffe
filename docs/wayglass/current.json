@@ -221,9 +221,43 @@
       "target": "wayglass/current",
       "source_base": "baf0a96a04c0f0e6c9f30105e8c020c04bcfc8ca",
       "status": "priority-zero-material-delivery-verification",
-      "scope": ["shipwide-faeberpunk-material-owner", "bundled-material-fonts", "registered-room-deep-links", "responsive-room-and-permission-label-reflow", "source-staging-served-build-receipts", "all-room-chromium-and-webkit-captures"],
+      "scope": [
+        "shipwide-faeberpunk-material-owner",
+        "bundled-material-fonts",
+        "registered-room-deep-links",
+        "responsive-room-and-permission-label-reflow",
+        "source-staging-served-build-receipts",
+        "all-room-chromium-and-webkit-captures"
+      ],
       "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
       "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
+    }
+  ],
+  "research_records": [
+    {
+      "id": "TRANSDUCTION-001-R1-IBM-1517",
+      "date": "2026-12-07",
+      "status": "stage-v-sign-preserving-correction-derived-and-matrix-checked; live-backend-transpilation-pending",
+      "record": "experiments/quantum-circuit-lab/TRANSDUCTION-001-R1-1517.md",
+      "harness": "experiments/quantum-circuit-lab/transduction_001_r1_stage_v.py",
+      "workbench_page": "https://chatgpt.com/space/page_12a6b4616000819195a6193107c9a370",
+      "related": [
+        "docs/wayglass/DEEP_OBSERVER_WAYGLASS_INHERITANCE_2026-10-08.md",
+        "apps/wayglass/src/living-observer-model.js",
+        "apps/wayglass/src/surfaces/living-observer.js"
+      ],
+      "hardware_receipt": {
+        "job_id": "dcb8rf4o36ts73d5be4g",
+        "backend": "ibm_kingston",
+        "status": "Completed",
+        "shots": 3333,
+        "compiled_isa_contains_rzz": false
+      },
+      "validation": {
+        "two_qubit_unitary_max_abs_difference": 0,
+        "new_hardware_job_submitted": false,
+        "failed_1517_job_id": "not-recovered"
+      }
     }
   ]
 }
