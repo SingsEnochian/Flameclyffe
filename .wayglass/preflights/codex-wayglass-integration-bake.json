@@ -4,16 +4,18 @@
   "changed_systems": [
     "apps/wayglass/",
     "apps/starwell-server/wayglass/",
-    "scripts/wayglass-"
+    "scripts/wayglass-",
+    "lib/wayglass-",
+    ".github/workflows/wayglass-"
   ],
   "existing_systems": "Wayglass already has a spatial shell, a shared motion choreography controller, the glass-field morphogenesis renderer, MaterialCraft PBR assets, a local Ollama route registry, and a loopback-bound server-secure entry point. The repository also contains the source-faithful Wyrdrune cypher and canonical WITH-001 WTL program.",
-  "root_problem": "Those existing organs were present but not joined to the default desktop, while ordinary personal model discovery and conversation still presented a House Steward authorization gate.",
+  "root_problem": "The daily-driver PR and older One Ship train carried overlapping, conflicting Wayglass work. The default spatial desktop also needed local model access and protected House routes to retain their distinct authority checks.",
   "reuse_decision": "Extend the existing spatial desktop, motion controller, glass-field renderer, local route registry, secure server entry points, and Ubuntu and Windows launchers; do not create another runtime or renderer. Reuse the existing Wyrdrune cypher with the canonical WITH-001 source as an on-demand spatial instrument.",
   "integration_impact": "The change touches the default Wayglass entry, Watercolor conversation, local model route catalogue and response path, GPU field lifecycle, desktop transitions, and personal host launch configuration. The spatial shell also exposes a non-modal WITH-001 glyph reading using the existing cypher; it does not execute WTL or play audio.",
   "complete_operation": "Make the spatial desktop the default, expose Living Light and MaterialCraft as mutually exclusive environmental modes, connect existing choreography, and restore passwordless local model access only to direct loopback callers. Provide an on-demand source-faithful WITH-001 Wyrdrune reading in the spatial launcher.",
-  "verification_plan": "Run Wayglass unit and host integration tests, the Wayglass production build, the full Ubuntu setup and boot workflow, and the Windows installer workflow; then perform owner-side live inference and browser visual smoke tests.",
+  "verification_plan": "Run Wayglass app, host, Loom, contract, ArcSweep, iPad, staged server and browser suites. Verify exact-head GitHub checks for the PR retargeted to wayglass/current; leave live inference and physical-device verification as separate gates.",
   "return_continuity": "Keep the existing saved desktop layout, Watercolor browser continuity, model route receipts, private checkpoint store, and Feather stop state intact across the shell and runtime changes.",
-  "remaining_boundaries": "CI and source checks are not a live installation; Ubuntu and Windows runtime activation, GPU measurements, real model response, and before-and-after browser evidence remain pending.",
+  "remaining_boundaries": "Local suites and browser emulation are not a live installation. Exact-head CI, Ubuntu and Windows runtime activation, GPU measurements, real model response, physical iPad testing, and approved visual baselines remain separate gates.",
   "withness_wholeness": "One existing renderer owns the spatial background at a time, one motion controller coordinates interactions, and local cognition stays separate from protected remote administration and private stores. The Wyrdrune panel reads the canonical WITH-001 source deterministically, while remaining non-executing and silent.",
   "existing_evidence": [
     "apps/wayglass/src/spatial-desktop.js",
@@ -37,7 +39,7 @@
   "faeberpunk": {
     "materials_interactions": {
       "status": "changed",
-      "evidence": "Existing glass-field morphogenesis and MaterialCraft are now selectable, mutually exclusive spatial environments; live rendering remains unverified."
+      "evidence": "Existing glass-field morphogenesis and MaterialCraft are selectable spatial environments; local Chromium and WebKit material interaction checks passed, while a physical installation remains unverified."
     },
     "watercolour_entry": {
       "status": "changed",
@@ -69,11 +71,11 @@
     },
     "before_after": {
       "status": "blocked",
-      "evidence": "No live Ubuntu or Windows installation, browser screenshot, or iPad session was available during this source-only pass."
+      "evidence": "Local Chromium and WebKit screenshots were captured as candidates, but no approved visual reference or live installation exists for a before-and-after comparison."
     },
     "browser_ipad": {
       "status": "blocked",
-      "evidence": "No live Ubuntu or Windows installation, browser screenshot, or iPad session was available during this source-only pass."
+      "evidence": "Local Chromium and WebKit iPad-size emulation passed browser checks; no physical iPad session or live installation has been verified."
     },
     "accessibility": {
       "status": "changed",
@@ -85,7 +87,7 @@
     },
     "blocked": {
       "status": "blocked",
-      "evidence": "No live Ubuntu or Windows installation, browser screenshot, or iPad session was available during this source-only pass."
+      "evidence": "Physical installation, real local-model replies, physical iPad and GPU measurements remain unverified; browser emulation is separately recorded."
     }
   }
 }
