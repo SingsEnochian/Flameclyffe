@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { resolveCharacterSeat, publicCharacterSeats } = require('../../apps/starwell-server/wayglass/character-seats.cjs');
 
-test('Bitty Twi is a distinct registered fictional seat with documented Echo Index provenance', () => {
+test('Bitty Twi is a distinct registered voice seat with documented Echo Index provenance', () => {
   const seat = resolveCharacterSeat('bitty-twi');
   assert.equal(seat.id, 'bitty-twi');
   assert.match(seat.canon_ref, /3f370290d9c4816a92a5f4366c9da88f/);
