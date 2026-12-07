@@ -9,9 +9,9 @@ import {
 import { WATERCOLOR_MODES, resolveWatercolorMode, inviteWatercolorMode,
   extractWatercolorProgramProposal } from '../watercolor-modes.js';
 import { listWayglassRoutes } from '../route-client.js';
-import { signInHouseSteward } from '../house-steward-session.js';
 import { wayglassSomaticSound, SOUND_EVENTS, WAYGLASS_FEATHER_EVENT } from '../somatic-sound.js';
 import {createWatercolorContinuity} from '../watercolor-continuity.js';
+import {createWatercolorImageResolver} from '../watercolor-image-resolver.js';
 import { journeyLedger } from '../journey-before-destination.js';
 import {synchronizeJourneyFeather} from './journey-before-destination.js';
 import {touchWayglass} from '../first-touch-client.js';
@@ -67,7 +67,8 @@ export async function mountLivingWatercolorSurface(root) {
   paused=featherStopped;
   if(featherStopped&&!wayglassSomaticSound.snapshot().feather_stopped)wayglassSomaticSound.feather();
   const motionQuery=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let reduced=motionQuery?.matches??false;
+  const focusMode=()=>globalThis.document?.documentElement?.dataset.wayglassRuntimeProfile==='focus';
+  let reduced=focusMode()||(motionQuery?.matches??false);
   root.innerHTML=[
     '<section class="wg-surface wc-surface" data-surface="living-watercolor">',
       '<header class="wg-surface-head glass-panel wc-head">',
@@ -84,25 +85,33 @@ export async function mountLivingWatercolorSurface(root) {
           '<div class="wc-live-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>',
           '<div class="wc-live-insight" role="status" aria-live="polite"><strong id="wc-live-title">Ambient current · listening</strong><small id="wc-live-detail">Local pigment moves independently. No agent activity claimed.</small></div>',
           '<canvas id="wc-fluid" class="wc-fluid" aria-label="Watercolor canvas. Drag a finger, mouse or Pencil to paint; use arrow keys to move and Enter or Space to paint." aria-describedby="wc-paint-help wc-word-paint-status" tabindex="0"></canvas>',
+          '<canvas id="wc-resolved-image" aria-label="Resolved image overlay, reversible to flowing pigment" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;object-fit:contain" aria-hidden="true"></canvas>',
+          '<div class="wc-image-tools" style="position:absolute;top:4.5rem;right:1rem;z-index:5;display:flex;gap:.35rem;flex-wrap:wrap;max-width:70%">',
+            '<button type="button" id="wc-image-emerge" class="glass-chip">Resolve image</button>',
+            '<label class="glass-chip" for="wc-image-file">Reference image</label><input type="file" id="wc-image-file" accept="image/png,image/jpeg,image/webp,image/gif" style="max-width:11rem">',
+            '<button type="button" id="wc-image-dissolve" class="glass-chip">Dissolve image</button>',
+          '</div>',
           '<div class="wc-stage-meta" aria-hidden="true">WAYGLASS / AQUARELLE / PREMAQC</div>',
           '<button id="wc-instruments-toggle" type="button" class="wc-instruments-toggle glass-chip" aria-controls="wc-workbench" aria-expanded="false" aria-label="Open or close Wayglass instruments">✦ Instruments</button>',
-          '<button id="wc-focus-paint" type="button" class="wc-focus-paint glass-chip" aria-pressed="false">Focus painting</button>',
+          '<button id="wc-focus-paint" type="button" class="wc-focus-paint glass-chip" aria-pressed="false" aria-controls="wc-workbench">Focus painting</button>',
           '<span class="wc-brush-cursor" id="wc-brush-cursor" aria-hidden="true"></span>',
           '<p class="wc-paint-help" id="wc-paint-help"><span>Paint with a finger or Pencil. The watercolour responds to your gesture.</span> ',
           '<span id="wc-word-paint-status" role="status"></span></p>',
-          '<section class="wc-faepunk-touch" aria-label="Wyrdrune touch engine">',
-            '<span class="wc-faepunk-kicker">✧ FIRST CONTACT / FAEpunk</span>',
-            '<div class="wc-faepunk-touch-main"><button id="wc-first-touch" type="button" class="wc-faepunk-orb" aria-describedby="wc-touch-description wc-touch-status" aria-label="Touch Wayglass: run an authenticated Wyrdrune simulation">',
-              '<span class="wc-faepunk-orb-halo" aria-hidden="true">✧</span><span class="wc-faepunk-orb-label">Touch</span></button>',
-              '<div class="wc-faepunk-touch-meta"><strong>Touch the current</strong>',
-              '<p id="wc-touch-description">A real Wyrdrune run, a visible response. Synthetic test data only.</p></div></div>',
-            '<div class="wc-faepunk-modes" role="group" aria-label="Wyrdrune co-evolution profile">',
-              '<button type="button" data-wc-touch-mode="repair" aria-pressed="true">Soothe</button>',
-              '<button type="button" data-wc-touch-mode="expand" aria-pressed="false">Bloom</button></div>',
-            '<p id="wc-touch-status" class="wc-faepunk-status" role="status" aria-live="polite">Ready for an owner-authorised test pulse. No live model or production changes.</p>',
-          '</section>',
         '</div>',
         '<div id="wc-workbench" class="wc-workbench">',
+          '<details class="wc-contact-drawer"><summary>First Contact · Wyrdrune pulse</summary>',
+            '<section class="wc-faepunk-touch" aria-label="Wyrdrune touch engine">',
+              '<span class="wc-faepunk-kicker">✧ FIRST CONTACT / FAEpunk</span>',
+              '<div class="wc-faepunk-touch-main"><button id="wc-first-touch" type="button" class="wc-faepunk-orb" aria-describedby="wc-touch-description wc-touch-status" aria-label="Touch Wayglass: run an authenticated Wyrdrune simulation">',
+                '<span class="wc-faepunk-orb-halo" aria-hidden="true">✧</span><span class="wc-faepunk-orb-label">Touch</span></button>',
+                '<div class="wc-faepunk-touch-meta"><strong>Touch the current</strong>',
+                '<p id="wc-touch-description">A real Wyrdrune run, a visible response. Synthetic test data only.</p></div></div>',
+              '<div class="wc-faepunk-modes" role="group" aria-label="Wyrdrune co-evolution profile">',
+                '<button type="button" data-wc-touch-mode="repair" aria-pressed="true">Soothe</button>',
+                '<button type="button" data-wc-touch-mode="expand" aria-pressed="false">Bloom</button></div>',
+              '<p id="wc-touch-status" class="wc-faepunk-status" role="status" aria-live="polite">Ready for an owner-authorised test pulse. No live model or production changes.</p>',
+            '</section>',
+          '</details>',
           '<div class="wc-deck glass-panel" aria-label="Wayglass collaborative expression desk">',
             '<div class="wc-deck-header"><div><span class="eyebrow">Voice &amp; work surface</span>',
             '<h2 id="wc-title">Dream</h2></div><span class="wc-model-state" id="wc-route-state">Checking model routes</span></div>',
@@ -119,7 +128,6 @@ export async function mountLivingWatercolorSurface(root) {
               '<select id="wc-route" aria-label="Wayglass model route"></select>',
               '<button id="wc-invite" type="button" class="send-jewel" disabled>Invite Wayglass</button>',
               '<button id="wc-first-contact" type="button" class="glass-chip" disabled>Invite a first hello</button>',
-               '<button id="wc-house-signin" type="button" class="glass-chip" hidden>House Steward sign-in</button>',
             '</div>',
             '<div class="wc-feedback tiny" id="wc-feedback" role="status">What would you like to try together?</div>',
             '<div class="wc-continuity-actions"><button type="button" class="glass-chip" id="wc-save-return">Save conversation</button><button type="button" class="glass-chip" id="wc-recover-return">Recover conversation</button></div>',
@@ -181,7 +189,39 @@ export async function mountLivingWatercolorSurface(root) {
   function listen(target,type,handler){target.addEventListener(type,handler);cleanups.push(()=>target.removeEventListener(type,handler));}
   const q=id=>root.querySelector('#'+id);
   const canvas=q('wc-fluid'),stage=root.querySelector('.wc-stage');
+  const imageResolver=createWatercolorImageResolver(q('wc-resolved-image'));
+  imageResolver.feather(featherStopped);
+  let imageFrameTime=0,imageSeed=0;
+  listen(q('wc-image-emerge'),'click',()=>{
+    if(stopped||featherStopped)return;
+    imageResolver.emerge(++imageSeed*31);
+    paint();
+  });
+  listen(q('wc-image-dissolve'),'click',()=>{
+    if(stopped||featherStopped)return;
+    imageResolver.dissolve();
+    paint();
+  });
+  listen(q('wc-image-file'),'change',async event=>{
+    if(stopped||featherStopped)return;
+    const file=event.target.files?.[0];
+    if(!file)return;
+    try{await imageResolver.resolveFile(file);if(!stopped&&!featherStopped)paint();}catch(error){
+      if(!stopped)q('wc-image-file').title=String(error.message);
+    }
+    event.target.value='';
+  });
   const instrumentsToggle=q('wc-instruments-toggle'),surface=root.querySelector('.wc-surface');
+  const focusButton=q('wc-focus-paint');
+  function setPaintingFocus(focused){
+    surface.classList.toggle('wc-focus',focused);
+    surface.classList.toggle('wc-instruments-open',!focused);
+    focusButton.textContent=focused?'Show instruments':'Focus painting';
+    focusButton.setAttribute('aria-pressed',String(focused));
+    instrumentsToggle.setAttribute('aria-expanded',String(!focused));
+    instrumentsToggle.textContent=focused?'✦ Instruments':'✦ Close instruments';
+  }
+  if(globalThis.document?.documentElement?.dataset.spatialShell==='true')setPaintingFocus(true);
   // The Living Watercolour is a place first. Desktop instruments are a real
   // drawer: opening it reallocates space instead of occluding the drawing area.
   listen(instrumentsToggle,'click',()=>{
@@ -219,7 +259,6 @@ export async function mountLivingWatercolorSurface(root) {
   let paperIsDark=true,keyboardCursor={x:.5,y:.5};
   const title=q('wc-title'),intent=q('wc-intent'),voice=q('wc-voice'),feedback=q('wc-feedback');
   const route=q('wc-route'),routeState=q('wc-route-state'),invite=q('wc-invite');
-  const houseSignIn=q('wc-house-signin');
   const modeButtons=[...root.querySelectorAll('[data-wc-mode]')];
   const activeMode=()=>resolveWatercolorMode(mode);
   let session='wc-'+(globalThis.crypto?.randomUUID?.()||String(Date.now()));
@@ -294,6 +333,7 @@ export async function mountLivingWatercolorSurface(root) {
     if(painted.size&&!settledPixels)settledPixels=settled.pixels({background});
     const underlay=painted.size?settledPixels:null;
     bitmap.data.set(fluid.pixels({background,underlay}));
+    imageResolver.setPigmentPixels(bitmap.data,fluid.width,fluid.height);
     off.putImageData(bitmap,0,0);
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(w&&h){
@@ -325,10 +365,14 @@ export async function mountLivingWatercolorSurface(root) {
           ctx.restore();
         }
       }
+      const now=globalThis.performance?.now?.()??0;
+      imageResolver.render(cw,ch,imageFrameTime?Math.max(0,now-imageFrameTime):16);
+      imageFrameTime=now;
     }
   }
   function frame(ts) {
-    if(stopped)return;
+    animationId=0;
+    if(stopped||reduced||globalThis.document?.hidden||root.closest('.spatial-window')?.hidden)return;
     if(!paused&&!reduced){
       // Breathing is an original *visual* field, never an invented agent or route event.
       // Only the sourced bus below increments the work counter.
@@ -451,19 +495,21 @@ export async function mountLivingWatercolorSurface(root) {
           }
           body.before(controls,note,display,original);
           note.hidden=native.executable;
-          function play({focus=false,still=false}={}){
+          function play({focus=false,still=false,direction='english'}={}){
             voiceCypher?.stop();
             display.hidden=false;
             const reduce=still||reduced||featherStopped||document.documentElement.dataset.wgMotion==='off';
+            reveal.textContent=native.executable?(direction==='wyrdrune'?'Reveal Wyrdrune':'Reveal English'):'Reveal original words';
             reveal.hidden=reduce;
             if(focus&&!reduce)reveal.focus({preventScroll:true});
             const onComplete=()=>{
               if(document.activeElement===reveal)replay.focus({preventScroll:true});
               reveal.hidden=true;
+              if(native.executable)replay.textContent=direction==='english'?'Return to Wyrdrune':'Read in British English';
             };
             if(native.executable){
               voiceCypher=animateWyrdruneCypher(display,{
-                source:native.source,reducedMotion:reduce,...cypherRunOptions(readCypherPace()),onComplete,
+                source:native.source,direction,reducedMotion:reduce,...cypherRunOptions(readCypherPace()),onComplete,
               });
             }else{
               const line=document.createElement('p');
@@ -476,7 +522,9 @@ export async function mountLivingWatercolorSurface(root) {
               voiceCypher={stop:run.reveal};
             }
           }
-          replay.addEventListener('click',()=>play({focus:true}));
+          replay.addEventListener('click',()=>play({
+            focus:true,direction:native.executable&&display.getAttribute('data-cypher-state')==='english'?'wyrdrune':'english',
+          }));
           reveal.addEventListener('click',()=>voiceCypher?.stop());
           play({still:!animateLatest||turn!==turns.at(-1)});
         }
@@ -519,61 +567,16 @@ export async function mountLivingWatercolorSurface(root) {
       }
       routeId=routes.find(r=>r.route_id==='wayglass:ship' && r.configured)?.route_id||routes.find(r=>r.route_id==='local:ollama' && r.configured)?.route_id||null;
       route.value=routeId||'';
-      houseSignIn.hidden=true;
       invite.disabled=!routeId||featherStopped;
       q('wc-first-contact').disabled=!routeId||featherStopped;
       routeState.textContent=routeId==='wayglass:ship'?'Wayglass ship voice selected · ready to invite':routeId?'Model route selected · not the Wayglass ship seat':'No model route available';
     }catch(error){
       if(stopped)return;
       routeId=null;route.replaceChildren();invite.disabled=true;q('wc-first-contact').disabled=true;
-      const needsSignIn=/House Steward authorization|Steward identity|Sign in with your local House/i.test(String(error?.message||''));
-      houseSignIn.hidden=!needsSignIn;
-      routeState.textContent=needsSignIn?'House Steward sign-in required':'Model route offline';
-      feedback.textContent=needsSignIn?'Canvas remains available. Sign in to House to invite a model route.':'Canvas works offline; model route requires the Wayglass host.';
+      routeState.textContent='Local model offline';
+      feedback.textContent='Canvas remains available. Start the personal Wayglass host or reconnect the local model.';
     }
   }
-  // Never store the local Steward credential, and never claim a route was
-  // connected until the host establishes an HttpOnly House session.
-  listen(houseSignIn,'click',()=>{
-    if(stopped)return;
-    const dialog=document.createElement('dialog');
-    dialog.className='wayglass-authorization';
-    dialog.setAttribute('aria-labelledby','wc-house-title');
-    dialog.innerHTML='<form method="dialog" class="wayglass-authorization__form">'+
-      '<p class="wayglass-authorization__eyebrow">WAYGLASS · HOUSE</p>'+
-      '<h2 id="wc-house-title">House Steward sign-in</h2>'+
-      '<p>Use your privately configured local House credential. This form does not store it.</p>'+
-      '<label for="wc-house-credential">Steward credential</label>'+
-      '<input id="wc-house-credential" type="password" autocomplete="off" spellcheck="false" required maxlength="4096">'+
-      '<p class="wayglass-authorization__error" role="alert" aria-live="polite"></p>'+
-      '<button type="submit" value="sign-in">Sign in</button>'+
-      '<button type="button" data-wc-house-cancel>Cancel</button></form>';
-    root.append(dialog);
-    const form=dialog.querySelector('form');
-    const field=dialog.querySelector('input');
-    const errorField=dialog.querySelector('[role="alert"]');
-    const submit=form.querySelector('button[type="submit"]');
-    const cancel=form.querySelector('[data-wc-house-cancel]');
-    const close=()=>{if(dialog.open)dialog.close();dialog.remove();};
-    cancel.addEventListener('click',close);
-    dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-    form.addEventListener('submit',async event=>{
-      event.preventDefault();
-      if(submit.disabled)return;
-      const credential=field.value;
-      field.value='';
-      submit.disabled=true;
-      try{
-        await signInHouseSteward(credential);
-        close();
-        if(!stopped){feedback.textContent='House session verified. Discovering model routes…';await loadRoutes();}
-      }catch(error){
-        if(!stopped){errorField.textContent=error?.message||'House authorization failed.';field.focus();}
-      }finally{submit.disabled=false;}
-    });
-    dialog.showModal();
-    field.focus();
-  });
   listen(route,'change',()=>{
     routeId=route.value||null;
     routeState.textContent=routeId==='wayglass:ship'?'Wayglass ship voice selected': 'External model route · not Wayglass voice';
@@ -583,7 +586,8 @@ export async function mountLivingWatercolorSurface(root) {
     const notes=q('wc-voice-notes').value.trim(),author=q('wc-voice-author').value.trim();
     if(notes&&!author){feedback.textContent='Add who authored the voice notes before sharing them.';q('wc-voice-author').focus();return;}
     busy=true;invite.disabled=true;q('wc-first-contact').disabled=true;
-    const authorText=prompt.value.trim(),requestedMode=mode,requestedRoute=routeId,epoch=++requestEpoch;
+    const requestedMode=mode,requestedRoute=routeId,epoch=++requestEpoch;
+    const authorText=requestedRoute==='wayglass:ship'?prompt.value:prompt.value.trim();
     const request={mode:requestedMode,authorText,routeId:requestedRoute,sessionId:session};
     feedback.textContent='Inviting a '+activeMode().label.toLowerCase()+' contribution…';
     try{
@@ -680,12 +684,12 @@ export async function mountLivingWatercolorSurface(root) {
   listen(brushSize,'input',()=>{
     q('wc-brush-size-label').textContent=brushSize.value+'%';
   });
-  listen(q('wc-focus-paint'),'click',()=>{
-    const focused=root.querySelector('.wc-surface').classList.toggle('wc-focus');
-    q('wc-focus-paint').textContent=focused?'Show workbench':'Focus painting';
-    q('wc-focus-paint').setAttribute('aria-pressed',String(focused));
+  listen(focusButton,'click',()=>{
+    const focused=!surface.classList.contains('wc-focus');
+    setPaintingFocus(focused);
     paint();
-    feedback.textContent=focused?'Canvas focus is on. Use Show workbench to return.':'Workbench restored.';
+    if(focused)canvas.focus({preventScroll:true});
+    feedback.textContent=focused?'Painting fills the room. Use Show instruments to return.':'Instruments restored.';
   });
   listen(q('wc-paper'),'click',()=>{
     paperIsDark=!paperIsDark;
@@ -805,12 +809,12 @@ export async function mountLivingWatercolorSurface(root) {
       if(featherStopped){
         if(journeyLedger.snapshot().feather_stopped)journeyLedger.resume({confirmed:true});
         wayglassSomaticSound.releaseFeather({confirmed:true});
-        featherStopped=false;
+        featherStopped=false;imageResolver.feather(false);
         feedback.textContent='Feather released by your explicit choice. Sound remains off.';
       }else{
         if(!journeyLedger.snapshot().feather_stopped)journeyLedger.supportFold('feather');
         wayglassSomaticSound.feather();
-        featherStopped=true;paused=true;pointerId=null;lastPointer=null;requestEpoch++;busy=false;
+        featherStopped=true;imageResolver.feather(true);paused=true;pointerId=null;lastPointer=null;requestEpoch++;busy=false;
         touchEpoch++;touchAbort?.abort();touchAbort=null;touchOrb.disabled=true;
         root.querySelector('.wc-faepunk-touch').dataset.running='false';
         touchStatus.textContent='Feather held. The touch engine is paused.';
@@ -964,13 +968,13 @@ export async function mountLivingWatercolorSurface(root) {
     synchronizeJourneyFeather(event.detail);
     if(event.detail.stopped){
       voiceCypher?.stop();
-      featherStopped=true;paused=true;pointerId=null;lastPointer=null;requestEpoch++;busy=false;
+      featherStopped=true;imageResolver.feather(true);paused=true;pointerId=null;lastPointer=null;requestEpoch++;busy=false;
       touchEpoch++;touchAbort?.abort();touchAbort=null;touchOrb.disabled=true;
       root.querySelector('.wc-faepunk-touch').dataset.running='false';
       touchStatus.textContent='Feather held. The touch engine is paused.';
       scoreStatus.textContent='Wyrdrune stopped by Feather.';
     }else if(event.detail.confirmed===true){
-      featherStopped=false;
+      featherStopped=false;imageResolver.feather(false);
       touchOrb.disabled=false;
       touchStatus.textContent='Feather released by explicit action. Touch when ready.';
     }
@@ -993,8 +997,8 @@ export async function mountLivingWatercolorSurface(root) {
   if(localSaveWarning)feedback.textContent='Saved conversation was not auto-opened: '+localSaveWarning;
   else if(continuity.snapshot().turns.length)feedback.textContent='Saved conversation restored · '+continuity.snapshot().turns.length+' turns.';
   const onMotionPreference=()=>{
-    reduced=motionQuery?.matches??false;
-    if(reduced){
+    reduced=focusMode()||(motionQuery?.matches??false);
+    if(reduced||globalThis.document?.hidden||root.closest('.spatial-window')?.hidden){
       globalThis.cancelAnimationFrame?.(animationId);animationId=0;lastFrame=0;
       paint();
     }else if(!animationId&&!stopped){
@@ -1005,7 +1009,11 @@ export async function mountLivingWatercolorSurface(root) {
   };
   motionQuery?.addEventListener?.('change',onMotionPreference);
   cleanups.push(()=>motionQuery?.removeEventListener?.('change',onMotionPreference));
-  if(!reduced)animationId=globalThis.requestAnimationFrame(frame);
+  globalThis.document?.addEventListener?.('visibilitychange',onMotionPreference);
+  cleanups.push(()=>globalThis.document?.removeEventListener?.('visibilitychange',onMotionPreference));
+  globalThis.addEventListener?.('wayglass:spatial-visibility',onMotionPreference);
+  cleanups.push(()=>globalThis.removeEventListener?.('wayglass:spatial-visibility',onMotionPreference));
+  if(!reduced&&!globalThis.document?.hidden&&!root.closest('.spatial-window')?.hidden)animationId=globalThis.requestAnimationFrame(frame);
   else feedback.textContent='Reduced motion enabled. Sourced activity appears as static pigment; ambient movement is off.';
   return {
     destroy(){
@@ -1018,7 +1026,7 @@ export async function mountLivingWatercolorSurface(root) {
       globalThis.removeEventListener?.(WAYGLASS_FEATHER_EVENT,onFeather);
       wayglassSomaticSound.stop();
       globalThis.cancelAnimationFrame?.(animationId);
-      fluid.dispose();settled.dispose();
+      imageResolver.dispose();fluid.dispose();settled.dispose();
     },
     fluid,
   };

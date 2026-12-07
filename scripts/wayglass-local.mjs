@@ -23,7 +23,7 @@ const sleep = ms => new Promise(done => setTimeout(done, ms));
 export function selectLocalModel(names, selected) {
   if (selected) return selected;
   const available = Array.isArray(names) ? names.filter(x => typeof x === 'string' && x.trim()) : [];
-  return ['ornith-1.5:9b', 'ornith-1.5', 'codebooga:latest'].find(x => available.includes(x)) || available[0] || null;
+  return ['qwen3.5:4b', 'ornith-1.5:9b', 'ornith-1.5', 'codebooga:latest'].find(x => available.includes(x)) || available[0] || null;
 }
 async function get(url, timeout = 1100) {
   try {
@@ -33,6 +33,21 @@ async function get(url, timeout = 1100) {
 }
 export function isWayglassHostHealthy(body) {
   return body?.schema === 'wayglass.host-health/v0.1' && body.status === 'ready';
+}
+export async function probePasswordlessLocalRoutes({fetchImpl=globalThis.fetch}={}) {
+  try {
+    const response=await fetchImpl('http://127.0.0.1:3000/api/v1/wayglass/routes',{
+      cache:'no-store',signal:AbortSignal.timeout(1800),
+    });
+    if(response.status===401)return 'disabled-or-stale';
+    if(!response.ok)return 'unverified';
+    const body=await response.json().catch(()=>null);
+    const ids=Array.isArray(body?.routes)?body.routes.map(route=>route?.route_id):[];
+    const allowed=new Set(['wayglass:ship','flame:amber:ollama','local:ollama']);
+    return body?.schema==='wayglass.route-catalogue/v0.1'
+      && ids.includes('local:ollama') && ids.every(id=>allowed.has(id))
+      ?'current':'unexpected-route-scope';
+  } catch { return 'offline'; }
 }
 async function hasWayglassAPI() {
   const response = await get(api);
@@ -104,10 +119,12 @@ async function main() {
   console.log('[Wayglass] Local model:', model || '(none detected)');
   const existingUI=!!(await get(ui));
   const soundscape=await probeLocalSoundscape();
+  const passwordlessRoutes=hostIsUp?await probePasswordlessLocalRoutes():'offline';
   console.log('[Wayglass] Running UI soundscape:',soundscape.frontend);
   console.log('[Wayglass] Running host Wyrdrune route:',soundscape.host);
+  console.log('[Wayglass] Passwordless local conversation:',passwordlessRoutes);
   if (process.argv.includes('--doctor')) {
-    if(soundscape.frontend==='stale-or-not-vite'||soundscape.host==='stale-or-missing-route')
+    if(soundscape.frontend==='stale-or-not-vite'||soundscape.host==='stale-or-missing-route'||(hostIsUp&&process.env.WAYGLASS_PASSWORDLESS_LOCAL!=='0'&&passwordlessRoutes!=='current'))
       console.error('[Wayglass] STALE INSTANCE: stop the old server on 5186 or 3000 before launching this checkout.');
 
     console.log('[Wayglass] Doctor only; no processes started. Open ' + ui + ' once started.');
@@ -119,7 +136,9 @@ async function main() {
     throw new Error('Port 5186 is serving an outdated or unrelated UI. Stop that process and relaunch Wayglass.');
   if(hostIsUp&&soundscape.host!=='current')
     throw new Error('Port 3000 is serving a host without the verified Wyrdrune route. Stop that host and relaunch Wayglass.');
-  const env = { ...process.env, ...(model ? { WAYGLASS_LOCAL_MODEL: model } : {}) };
+  if(hostIsUp&&process.env.WAYGLASS_PASSWORDLESS_LOCAL!=='0'&&passwordlessRoutes!=='current')
+    throw new Error('Port 3000 is serving a host without passwordless local conversation. Stop that host and relaunch this checkout.');
+  const env = { ...process.env, WAYGLASS_PASSWORDLESS_LOCAL: process.env.WAYGLASS_PASSWORDLESS_LOCAL ?? '1', ...(model ? { WAYGLASS_LOCAL_MODEL: model } : {}) };
   if (!hostIsUp) {
     launch(process.execPath, [hostEntry], hostDir, env);
     if (!(await ready(hasWayglassAPI))) throw new Error('Wayglass host healthz did not become ready on 3000. Check its output and port conflicts.');

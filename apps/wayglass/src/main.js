@@ -1,6 +1,6 @@
 import {mountWayglassSoundComposition} from './surfaces/sound-composition.js';
 import {wayglassSomaticSound} from './somatic-sound.js';
-import {wayglassStoryScoreBinding,installWayglassStoryComposition} from './story-score-binding.js';
+import {wayglassStoryScoreBinding,installWayglassStoryComposition,runWayglassStoryScore} from './story-score-binding.js';
 import './styles.css';
 import './authorization.css';
 import './faeberpunk.css';
@@ -10,10 +10,14 @@ import './watercolor-live-field.css';
 import './wyrdrune-cypher-material.css';
 import './runic-light.css';
 import './faeberpunk-materials.css';
+import './spatial-desktop.css';
+import { installSpatialDesktop } from './spatial-desktop.js';
 import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme,installMaterialLayout} from './living-material-theme.js';
 
 document.documentElement.dataset.wgMaterialArchitecture='faeberpunk';
 document.documentElement.dataset.wgLivingTheme=readLivingMaterialTheme();
+const spatialMode=new URLSearchParams(location.search).get('shell')!=='legacy';
+if(spatialMode)document.documentElement.dataset.spatialShell='true';
 
 // Shared optical state, not an independent ritual executor.
 const opticalRoot=document.documentElement;
@@ -50,13 +54,21 @@ import { enterWayglassWorld, leaveWayglassWorld, recoverWayglassDeparture, readV
 import { inspectWayglassDoubleMobius, traverseWayglassDoubleMobius } from './route-client.js';
 import { installVoyageInbox } from './voyage-inbox.js';
 import { createWayglassSpellingController } from './spelling-assistance.js';
-import { mountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, listWayglassSurfaces } from './surface-registry.js';
+import { mountWayglassSurface, unmountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, listWayglassSurfaces } from './surface-registry.js';
 import { mountWayglassWorldContinuitySurface } from './surfaces/world-continuity.js';
+import { mountWayglassWorldDeck } from './surfaces/world-deck.js';
+import { mountWayglassCellGarden } from './surfaces/cell-garden.js';
+import { mountWtlInterfaceAtelier } from './surfaces/wtl-interface-atelier.js';
+import { mountWayglassRuntimeSandbox } from './surfaces/runtime-sandbox.js';
+import './wtl-interface-atelier.css';
+import './surfaces/cell-garden.css';
 import { mountWayglassWritingRoom } from './surfaces/writing-room.js';
+import { mountWayglassProgramWorkbench } from './surfaces/program-workbench.js';
 import { mountWayglassSystemsSurface } from './surfaces/systems.js';
 import { mountWayglassSpectrumSurface } from './surfaces/spectral-field.js';
 import { mountWayglassNativeVoice } from './surfaces/native-voice.js';
 import { mountSomaNova } from './surfaces/soma-nova.js';
+import { mountAmberRoom } from './surfaces/amber-room.js';
 import { mountUniversalCodex } from './surfaces/universal-codex.js';
 import { createWayglassSpectralField } from './spectral-field.js';
 import { mountWayglassVideoAtelier } from './surfaces/video-atelier.js';
@@ -85,13 +97,24 @@ import { WAYGLASS_ENTRY_SURFACE, resolveWayglassEntry } from './wayglass-entry.j
 import { subscribeWayglassObserver } from './living-observer-model.js';
 import { recordRouteAsWonderLight } from './wonder-light.js';
 import { registerWayglassOrgan, listWayglassOrgans } from './organ-registry.js';
+import { createWayglassOSKernel } from './os-kernel.js';
 import { FIRST_WAYGLASS_ORGANS } from './organ-donors.js';
+
+// Shipwide FAEberpunk material and interaction frame loads after room stylesheets.
+import './faeberpunk-ship.css';
 
 const root = document.querySelector('#app');
 
 // Bluebird provider authorization is an explicit connection action.
 // The local entry and other configured provider routes remain independently usable.
-installWayglassField({ host: document.body });
+// Ubuntu daily-driver profile: the full vessel remains selectable without changing source.
+const runtimeProfile = spatialMode || new URLSearchParams(location.search).get('profile') === 'focus' ? 'focus' : 'full';
+document.documentElement.dataset.wayglassRuntimeProfile = runtimeProfile;
+  let faeMaterial = null;
+  if (runtimeProfile === 'full') faeMaterial = installWayglassField({ host: document.body });
+else document.body.dataset.wayglassField = 'css-fallback';
+document.documentElement.dataset.faeberpunk = 'initialised';
+document.documentElement.dataset.faeMaterial = faeMaterial ? 'webgl' : 'opaline-fallback';
 installKeyboardControls({ root: document });
 
 const embodiment = detectEmbodimentCapabilities(globalThis);
@@ -111,6 +134,10 @@ registerWayglassSurface({surface_id:'wayglass:triptych-lift',label:'The Möbius 
 registerWayglassSurface({surface_id:'wayglass:altered-timeline',label:'Altered Timeline · Change and Return',mount:mountWayglassAlteredTimeline});
 
 registerWayglassSurface({surface_id:'wayglass:world-continuity',label:'Wayglass · World & Continuity',mount:mountWayglassWorldContinuitySurface});
+registerWayglassSurface({surface_id:'wayglass:world-deck',label:'Wayglass · Native World Deck',mount:mountWayglassWorldDeck});
+registerWayglassSurface({surface_id:'wayglass:cell-garden',label:'Wyrdrune · Living Cell Garden',mount:mountWayglassCellGarden});
+registerWayglassSurface({surface_id:'wayglass:wtl-interface-atelier',label:'WTL · Living Interface Atelier',mount:mountWtlInterfaceAtelier});
+registerWayglassSurface({surface_id:'wayglass:runtime-sandbox',label:'Wayglass · Runtime Sandbox',mount:mountWayglassRuntimeSandbox});
 
 registerWayglassSurface({
   surface_id: 'wayglass:writing-room',
@@ -122,7 +149,9 @@ registerWayglassSurfaceAlias('arcsweep:deck', 'wayglass:world-continuity');
 registerWayglassSurfaceAlias('arcsweep:writing-room', 'wayglass:writing-room');
 
 registerWayglassSurface({surface_id:'wayglass:soma-nova',label:'Wayglass · Soma Nova',mount:mountSomaNova});
+registerWayglassSurface({surface_id:'wayglass:amber-room',label:'Wayglass · Amber Room',mount:mountAmberRoom});
 registerWayglassSurface({surface_id:'wayglass:universal-codex',label:'Wayglass · Universal Codex',mount:mountUniversalCodex});
+registerWayglassSurface({surface_id:'wayglass:program-workbench',label:'Wayglass · Program Workbench',mount:mountWayglassProgramWorkbench});
 
 
 
@@ -200,6 +229,17 @@ registerWayglassSurface({
   mount: mountWayglassToybox,
 });
 
+// Whole Pizza native kernel composes the current organ and surface registry once.
+const vesselKernel=createWayglassOSKernel({organs:listWayglassOrgans(),surfaces:listWayglassSurfaces()});
+const vesselBootReceipt=vesselKernel.boot();
+globalThis.addEventListener('wayglass:feather',event=>{
+  if(event.detail?.stopped===true)vesselKernel.feather('sensory-feather');
+  else if(event.detail?.stopped===false&&event.detail?.confirmed===true)
+    vesselKernel.releaseFeather({actor:'owner-confirmed',explicit:true});
+});
+globalThis.addEventListener('wayglass:os:feather',()=>{
+  try{globalThis.navigator?.vibrate?.(0);}catch{/* Device owns haptics. */}
+});
 const browserEmbodiment = Object.freeze({
   body_id: 'browser-host',
   body_class: 'host-os',
@@ -213,6 +253,8 @@ const browserEmbodiment = Object.freeze({
 // The registry owns cleanup. Serialize requests so a quick room change cannot
 // leave an earlier async surface subscribed after another room has mounted.
 let mountQueue=Promise.resolve();
+let spatialDesktop=null;
+let spatialActiveRoot=root;
 const spelling=createWayglassSpellingController({document});
 const surfaces=listWayglassSurfaces();
 const shell=document.createElement('nav');
@@ -220,6 +262,13 @@ shell.id='wg-shell-nav';shell.className='wg-shell-nav glass-panel';
 shell.setAttribute('aria-label','Wayglass ship navigation');shell.hidden=true;
 const deckHeading=document.createElement('div');deckHeading.className='wg-deck-heading';
 deckHeading.innerHTML='<span class="wg-hud-kicker">WAYGLASS / NAVIGATION</span><strong>Choose your destination</strong><span class="tiny">Rooms are real working surfaces. No simulated route availability.</span>';
+if(!spatialMode){
+  const desktopLink=document.createElement('a');
+  desktopLink.className='glass-chip wg-spatial-entry';
+  desktopLink.href='./spatial.html';
+  desktopLink.textContent='Open spatial desktop';
+  deckHeading.append(desktopLink);
+}
 shell.append(deckHeading);
 const deckSearch=document.createElement('input');
 deckSearch.type='search';deckSearch.id='wg-deck-search';deckSearch.placeholder='Find a room…';
@@ -339,6 +388,7 @@ function setDeckOpen(open,{focus=false}={}){
 switcher.addEventListener('click',()=>setDeckOpen(shell.hidden,{focus:true}));
 helmNav.addEventListener('click',()=>setDeckOpen(shell.hidden,{focus:true}));
 document.addEventListener('keydown',event=>{
+  if(spatialMode)return;
   if(event.key==='Escape'&&!shell.hidden){event.preventDefault();setDeckOpen(false,{focus:true});}
   else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
     event.preventDefault();setDeckOpen(true,{focus:true});
@@ -362,15 +412,16 @@ subscribeWayglassObserver(record=>{
   routeLabel.textContent='ROUTE / '+record.status.toUpperCase()+(record.route_id?' · '+record.route_id:'');
   helm.dataset.routeState=record.status;
 });
-function mountSurface(surfaceId){
+function mountSurface(surfaceId,target=root){
   const request=mountQueue.then(async()=>{
-    const result=await mountWayglassSurface(surfaceId,root);
+    const result=await mountWayglassSurface(surfaceId,target);
     fullSpectrum.setScope({room:surfaceId});
     fullSpectrum.capture({kind:'world',strength:.55,motion:.32,continuity:.82,intent:.65,
       source_ref:'wayglass:room-crossing'});
-    spelling.apply(root);
-    motion?.arrive(root);
+    spelling.apply(target);
+    motion?.arrive(target);
     document.documentElement.dataset.wayglassSurface=surfaceId;
+    globalThis.dispatchEvent(new CustomEvent('wayglass:surface-mounted',{detail:{surfaceId,root:target}}));
     roomLabel.textContent=shipDeckDestinationLabel(surfaceId,surfaces);
     const activeLocus=faeberpunkLocusForRoom(surfaceId);
     for(const button of locusNav.querySelectorAll('[data-locus-room]')){
@@ -385,9 +436,13 @@ function mountSurface(surfaceId){
   });
   mountQueue=request.catch(()=>{});return request;
 }
+function closeSurface(target=root){
+  const request=mountQueue.then(()=>{unmountWayglassSurface(target);if(target===root)document.documentElement.dataset.wayglassSurface='';});
+  mountQueue=request.catch(()=>{});return request;
+}
 function navigateAndFocus(surfaceId){
-  void mountSurface(surfaceId).then(()=>{
-    const heading=root.querySelector('h1');
+  void (spatialDesktop?spatialDesktop.navigate(surfaceId):mountSurface(surfaceId)).then(()=>{
+    const heading=spatialActiveRoot.querySelector('h1');
     if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
   });
 }
@@ -399,11 +454,24 @@ locusNav.addEventListener('click',event=>{
 
 const wayglass = Object.freeze({
   schema: 'wayglass.os/v0.1',
+  kernel: Object.freeze({
+    schema:vesselKernel.schema,boot:()=>vesselBootReceipt,
+    inspect:()=>vesselKernel.inspect(),system:id=>vesselKernel.system(id),
+    subscribe:listener=>vesselKernel.subscribe(listener),
+    releaseFeather:({actor,confirmed=false}={})=>vesselKernel.releaseFeather({actor,explicit:confirmed===true}),
+  }),
+  storyScore:Object.freeze({
+    inspect:()=>wayglassStoryScoreBinding.checkpoint(),
+    run:runWayglassStoryScore,
+    play:()=>wayglassSomaticSound.composition.startGeneration({confirmed:true}),
+    pause:()=>wayglassSomaticSound.composition.pauseGeneration(),
+  }),
   soundCompositionState:()=>{const s=wayglassSomaticSound.composition.snapshot();return Object.freeze({score_status:s.score_status,generating:s.generating,audio_enabled:s.audio_enabled,sequence:s.sequence,last_error:s.last_error,voice_count:s.layers.length,declared_context:wayglassStoryScoreBinding.getContext()!==null});},
   surfaces: listWayglassSurfaces,
   organs: listWayglassOrgans,
   quadGestalt: readLatestQuadGestalt,
-  mount: mountSurface,
+  mount: surfaceId=>spatialDesktop?spatialDesktop.navigate(surfaceId):mountSurface(surfaceId),
+  open: surfaceId=>spatialDesktop?spatialDesktop.open(surfaceId):mountSurface(surfaceId),
   connectBluebird: () => openWayglassAuthorization(),
   enter: ({ embodiment: entryEmbodiment = {}, ...entry } = {}) => enterWayglassWorld({
     ...entry,
@@ -448,3 +516,7 @@ await wayglass.mount(entry.surface_id);
 installVoyageInbox(utilityDock);
 installMaterialLayout({helm,dock:utilityDock});
 installWayglassStoryComposition({observe:subscribeWayglassObserver});
+if(spatialMode)spatialDesktop=installSpatialDesktop({root,surfaces,mount:mountSurface,close:closeSurface,
+  requestedSurface:roomQuery?entry.surface_id:null,
+  materialThemeControl:livingThemeSelect,
+  sound:wayglassSomaticSound,motion,onFocus:activeRoot=>{spatialActiveRoot=activeRoot||root;}});

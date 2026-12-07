@@ -1,7 +1,7 @@
 'use strict';
 
-// Application boundary acceptance: auth must be verified by the House module,
-// not inferred from socket address, proxy headers, origin or caller-declared role.
+// Application boundary acceptance: only the personal loopback host receives a
+// local-model-only catalogue; remote providers and admin routes still require a verified House session.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
@@ -11,6 +11,7 @@ const router = require('../wayglass/router');
 test('route catalogue refuses unauthenticated and forged callers, then accepts verified Steward', async () => {
   const previous = process.env.ARCSWEEP_RUNTIME_TOKEN;
   const previousSecret = process.env.HOUSE_SESSION_SECRET;
+  const previousPasswordless = process.env.WAYGLASS_PASSWORDLESS_LOCAL;
   const token = 'wayglass-boundary-test-only-' + 'a'.repeat(48);
   process.env.ARCSWEEP_RUNTIME_TOKEN = token;
   delete process.env.HOUSE_SESSION_SECRET;
@@ -19,7 +20,7 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
   const server = app.listen(0, '127.0.0.1');
   try {
     await once(server, 'listening');
-    const url = `http://127.0.0.1:${server.address().port}/api/v1/wayglass/routes`;
+    const url = 'http://127.0.0.1:' + server.address().port + '/api/v1/wayglass/routes';
     const refusals = [
       ['anonymous', {}],
       ['invalid bearer', { authorization: 'Bearer invalid' }],
@@ -50,6 +51,27 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
     const tampered = issued.token.slice(0, -2) + 'xx';
     const refused = await fetch(url, { headers: { cookie: 'hearthgate_session=' + tampered } });
     assert.equal(refused.status, 401, 'altered signed cookie');
+
+    process.env.WAYGLASS_PASSWORDLESS_LOCAL = '1';
+    const local = await fetch(url);
+    assert.equal(local.status, 200, 'direct loopback personal host');
+    const localBody = await local.json();
+    assert.deepEqual(new Set(localBody.routes.map(route => route.route_id)),
+      new Set(['wayglass:ship','flame:amber:ollama','local:ollama']));
+    const signedLocal = await fetch(url, {headers:{cookie:'hearthgate_session='+issued.token}});
+    assert.equal(signedLocal.status,200,'signed House session remains authorized on loopback');
+    assert.ok((await signedLocal.json()).routes.some(route => route.route_id==='openai:gpt'),
+      'authenticated catalogue retains external routes');
+    const proxied = await fetch(url, {headers:{'x-forwarded-for':'127.0.0.1'}});
+    assert.equal(proxied.status, 401, 'forwarded caller cannot inherit loopback access');
+    const crossOrigin = await fetch(url, {headers:{origin:'https://example.invalid'}});
+    assert.equal(crossOrigin.status, 401, 'cross-origin caller cannot inherit loopback access');
+    const localDevUi = await fetch(url, {headers:{origin:'http://127.0.0.1:5186'}});
+    assert.equal(localDevUi.status, 200, 'known loopback Vite UI origin');
+    const localOwner = await fetch(url, {headers:{authorization:'Bearer '+token}});
+    assert.equal(localOwner.status, 200, 'verified owner still receives the full route catalogue');
+    const ownerBody = await localOwner.json();
+    assert.ok(ownerBody.routes.some(route=>route.route_id==='openai:gpt'));
   } finally {
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
@@ -57,5 +79,7 @@ test('route catalogue refuses unauthenticated and forged callers, then accepts v
     else process.env.ARCSWEEP_RUNTIME_TOKEN = previous;
     if (previousSecret === undefined) delete process.env.HOUSE_SESSION_SECRET;
     else process.env.HOUSE_SESSION_SECRET = previousSecret;
+    if (previousPasswordless === undefined) delete process.env.WAYGLASS_PASSWORDLESS_LOCAL;
+    else process.env.WAYGLASS_PASSWORDLESS_LOCAL = previousPasswordless;
   }
 });

@@ -94,11 +94,13 @@ export async function validateSupabaseStewardToken(accessToken, env, fetchImpl =
 export function issueHouseSession(env, now = Date.now(), { expiresAt } = {}) {
   const secret = signingSecret(env);
   if (!secret) throw new Error('House Runtime session signing is not configured.');
-  const defaultTtl = Math.max(300, Math.min(Number(env.get('HOUSE_SESSION_TTL_SECONDS')) || DEFAULT_TTL_SECONDS, MAX_TTL_SECONDS));
-  const issuedAt = Math.floor(now / 1000);
-  const ttl = expiresAt === undefined ? defaultTtl : Math.min(defaultTtl, expiresAt - issuedAt);
-  if (!Number.isSafeInteger(ttl) || ttl <= 0) throw new Error('Invalid House session lifetime.');
-  const claims = { v: VERSION, role: 'steward', iat: issuedAt, exp: issuedAt + ttl, nonce: randomBytes(18).toString('base64url') };
+    const configuredTtl = Math.max(300, Math.min(Number(env.get('HOUSE_SESSION_TTL_SECONDS')) || DEFAULT_TTL_SECONDS, MAX_TTL_SECONDS));
+    const issuedAt = Math.floor(now / 1000);
+    if (expiresAt !== undefined && (!Number.isSafeInteger(expiresAt) || expiresAt <= issuedAt))
+      throw new TypeError('A future verified assertion expiration is required.');
+    const ttl = expiresAt === undefined ? configuredTtl : Math.min(configuredTtl, expiresAt - issuedAt);
+    if (!Number.isSafeInteger(ttl) || ttl <= 0) throw new Error('Invalid House session lifetime.');
+    const claims = { v: VERSION, role: 'steward', iat: issuedAt, exp: issuedAt + ttl, nonce: randomBytes(18).toString('base64url') };
   const payload = encode(JSON.stringify(claims));
   return { token: `${payload}.${signature(payload, secret)}`, claims, ttl };
 }

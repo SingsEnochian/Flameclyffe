@@ -1,6 +1,6 @@
 // SISTRUM-001: kinetic resonance, not a physical collision simulation.
 // Only the WTL program computes the frequency and amplitude of each channel.
-mobius {
+mobius scoped {
   perceive {
     let motion = bridge("gesture","energy");
     let direction = bridge("gesture","direction");

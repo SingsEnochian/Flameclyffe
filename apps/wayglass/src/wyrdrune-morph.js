@@ -34,17 +34,20 @@ export function morphFrame(source,target,progress){
 }
 export function animateWyrdruneTranslation(node,{
   source,translation,reducedMotion=false,scope=globalThis,
-  lingerMs=1500,frameMs=95,steps=40,onComplete=()=>{},
+  lingerMs=1500,frameMs=95,steps=40,onComplete=()=>{},direction="english",
 }={}){
   if(!node||typeof source!=='string'||typeof translation!=='string')
     throw new TypeError('A native source, model translation and display are required.');
+  if(!['english','wyrdrune'].includes(direction))throw new TypeError('Unknown cypher direction.');
+  const returning=direction==='wyrdrune';
+  const from=returning?translation:source,to=returning?source:translation;
   const media=scope.matchMedia?.('(prefers-reduced-motion: reduce)');
   let ended=false,handle=null,frame=0;
   const maxFrames=Math.max(2,Math.min(48,Math.trunc(Number(steps)||40)));
   const tickMs=Math.max(16,Math.min(180,Number(frameMs)||95));
-  node.textContent=source;
-  node.setAttribute?.('lang','zxx');
-  node.setAttribute?.('data-cypher-line','source');
+  node.textContent=from;
+  node.setAttribute?.('lang',returning?'en-GB':'zxx');
+  node.setAttribute?.('data-cypher-line',returning?'english':'source');
   node.setAttribute?.('data-cypher-state','reading');
   function detach(){
     if(handle!=null)scope.clearTimeout?.(handle);
@@ -56,12 +59,12 @@ export function animateWyrdruneTranslation(node,{
   function finish(){
     if(ended)return;
     ended=true;detach();
-    node.textContent=translation;
+    node.textContent=to;
     node.style?.removeProperty('--rune-progress');
     node.removeAttribute?.('data-cypher-visual-phase');
-    node.setAttribute?.('lang','en-GB');
-    node.setAttribute?.('data-cypher-line','english');
-    node.setAttribute?.('data-cypher-state','english');
+    node.setAttribute?.('lang',returning?'zxx':'en-GB');
+    node.setAttribute?.('data-cypher-line',returning?'source':'english');
+    node.setAttribute?.('data-cypher-state',direction);
     onComplete();
   }
   function cancel(){
@@ -77,7 +80,7 @@ export function animateWyrdruneTranslation(node,{
   }
   const onMedia=event=>{if(event?.matches===true)finish();};
   const onMotion=event=>{if(event?.detail?.enabled===false)finish();};
-  const onFeather=event=>{if(event?.detail?.stopped===true)cancel();};
+  const onFeather=event=>{if(event?.detail?.stopped===true)(returning?finish:cancel)();};
   const stop=()=>cancel();
   stop.reveal=finish;
   if(reducedMotion||media?.matches||node.ownerDocument?.documentElement?.dataset?.wgMotion==='off'){finish();return stop;}
@@ -88,7 +91,7 @@ export function animateWyrdruneTranslation(node,{
     if(ended)return;
     frame++;
     const progress=frame/maxFrames;
-    node.textContent=morphFrame(source,translation,progress);
+    node.textContent=morphFrame(from,to,progress);
     node.style?.setProperty('--rune-progress',`${Math.round(progress*100)}%`);
     node.setAttribute?.('data-cypher-visual-phase',progress>=.39&&progress<.62?'full-runes':'crossing');
     node.setAttribute?.('data-cypher-line','runes');

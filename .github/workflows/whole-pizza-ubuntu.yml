@@ -1,0 +1,94 @@
+name: Whole Pizza Ubuntu
+on:
+  push:
+    branches: [wayglass/ubuntu-daily-driver]
+    paths:
+      - 'apps/**'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'data/**'
+      - 'netlify/functions/_shared/**'
+      - 'package*.json'
+      - '.github/workflows/whole-pizza-ubuntu.yml'
+  pull_request:
+    branches: [wayglass/ubuntu-daily-driver]
+    paths:
+      - 'apps/**'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'data/**'
+      - 'netlify/functions/_shared/**'
+      - 'package*.json'
+      - '.github/workflows/whole-pizza-ubuntu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: whole-pizza-ubuntu-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/starwell-server/package-lock.json
+      - name: Ubuntu native prerequisites
+        run: sudo apt-get update && sudo apt-get install -y build-essential python3 pkg-config
+      - name: Isolate test data
+        run: echo "HEARTHGATE_DATA_DIR=$RUNNER_TEMP/wayglass-data" >> "$GITHUB_ENV"
+      - name: Shell syntax
+        run: bash -n scripts/wayglass-ubuntu.sh
+      - name: Install and build both applications
+        run: bash scripts/wayglass-ubuntu.sh setup
+      - name: Contract and runtime tests
+        run: |
+          node --test test/wayglass-ubuntu-operator.test.mjs test/wayglass-ubuntu-tending.test.mjs test/wayglass-ubuntu-studio.test.mjs
+          npm run wayglass:test:loom
+          npm run wayglass:test:host
+          npm run wayglass:test
+          npm run arcsweep:test
+      - name: Boot and restart smoke
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          # Test a genuinely fresh start, not the data already seeded by setup.
+          export HEARTHGATE_DATA_DIR="$RUNNER_TEMP/wayglass-fresh-boot"
+          if bash scripts/wayglass-ubuntu.sh smoke; then
+            echo 'Unexpected running host before launch.' >&2
+            exit 1
+          fi
+          for seed in rooms.json bridges.json signals.json; do
+            test ! -e "$HEARTHGATE_DATA_DIR/$seed"
+          done
+          pid=
+          trap 'if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; cat "$RUNNER_TEMP/wayglass-host.log" || true' EXIT
+          boot() {
+            bash scripts/wayglass-ubuntu.sh start >>"$RUNNER_TEMP/wayglass-host.log" 2>&1 &
+            pid=$!
+            for attempt in {1..60}; do
+              if bash scripts/wayglass-ubuntu.sh smoke; then return 0; fi
+              kill -0 "$pid" || return 1
+              sleep 1
+            done
+            return 1
+          }
+          boot
+          for seed in rooms.json bridges.json signals.json; do
+            test -s "$HEARTHGATE_DATA_DIR/$seed"
+          done
+          node test/wayglass-ubuntu-host-roundtrip.mjs
+          bash scripts/wayglass-ubuntu.sh anchor
+          kill "$pid"
+          wait "$pid" || true
+          pid=
+          boot
+          bash scripts/wayglass-ubuntu.sh doctor

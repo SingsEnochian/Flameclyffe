@@ -182,6 +182,7 @@ export async function mountArcSweepWritingSurface(root) {
     '</section>',
     '<section class="wg-wtl-panel" aria-label="Wyrdrune ritual workbench">',
       '<button type="button" class="glass-chip fae-codex-door" data-wayglass-room="wayglass:universal-codex">◇ Open the Universal Codex</button>',
+      '<button type="button" id="wg-fiction-to-workbench" class="glass-chip">◇ Take draft to living Möbius Workbench</button>',
       '<details id="wg-wtl-details" class="glass-panel">',
         '<summary>Wyrdrune · Eightfold Ritual Workbench</summary>',
         '<p class="tiny">Preview the Eightfold locally. You decide whether to discuss it with your selected model or SpicyChat route; nothing sends automatically.</p>',
@@ -228,6 +229,11 @@ export async function mountArcSweepWritingSurface(root) {
     "  <footer class=\"wg-receipt tiny\"><span class=\"keyboard-hint\">Keyboard: Alt+I/O channel · Alt+R route · Alt+W write · Ctrl/Cmd+Enter send</span></footer>\n",
     "</section>\n",
   ].join('');
+  // Writing controls stay under the pointer while the room's ambient motion runs.
+  // The shared choreography and magnet styles both honour this existing marker.
+  root.querySelectorAll('.glass-chip,.send-jewel').forEach(control=>{
+    control.dataset.wgStaticControl='';
+  });
 
   root.querySelectorAll('[data-wayglass-room]').forEach(button => button.addEventListener('click', () => globalThis.__wayglassOS?.mount(button.dataset.wayglassRoom)));
 
@@ -260,6 +266,16 @@ export async function mountArcSweepWritingSurface(root) {
   const ownershipList = root.querySelector('#wg-ownership-list');
   const thread = root.querySelector('#wg-thread');
   const input = root.querySelector('#wg-input');
+  // Drafts belong to their local conversation, never to a model provider.
+  const draftKey=()=> 'wayglass:writing-draft/v1:'+session;
+  function saveLocalDraft(){
+    try{if(!chatVault)return false;const storage=globalThis.localStorage;if(!storage)return false;
+      if(input.value)storage.setItem(draftKey(),input.value);else storage.removeItem(draftKey());return true;
+    }catch{return false;}
+  }
+  function restoreLocalDraft(){try{return chatVault?(globalThis.localStorage?.getItem(draftKey())||''):'';}catch{return '';}}
+  input.value=restoreLocalDraft();
+  input.addEventListener('input',saveLocalDraft);
   const manuscript=mountFaepunkManuscript(root.querySelector('#fae-manuscript-host'),{
     feather:()=>wayglassSomaticSound.snapshot().feather_stopped,
     onStage:text=>{if(!input.value.trim())input.value=text;
@@ -267,6 +283,18 @@ export async function mountArcSweepWritingSurface(root) {
       input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();},
   });
   const wtlSource=root.querySelector('#wg-wtl-source'),wtlStatus=root.querySelector('#wg-wtl-status');
+  root.querySelector('#wg-fiction-to-workbench')?.addEventListener('click',()=>{
+    const fiction=String(input.value||'').trim();
+    if(!fiction){wtlStatus.textContent='Write or paste fiction into the draft first.';return;}
+    if(fiction.length>12000){wtlStatus.textContent='Fiction exceeds 12000 characters.';return;}
+    try{
+      if(!globalThis.sessionStorage)throw new Error('Session draft handoff unavailable.');
+      globalThis.sessionStorage.setItem('wayglass:fiction-handoff/v1',fiction);
+      const mount=globalThis.__wayglassOS?.mount;
+      if(typeof mount!=='function')throw new Error('Native Workbench route unavailable.');
+      mount('wayglass:program-workbench');
+    }catch(error){wtlStatus.textContent='Draft remains here. Transfer unavailable: '+String(error?.message||error);}
+  });
   const wtlOutput=root.querySelector('#wg-wtl-output'),wtlDiscuss=root.querySelector('#wg-wtl-discuss');
   const WTL_EXAMPLE="mobius {\n perceive { let light = votive(\"Lantern\",\"An offered guiding light\"); }\n compress { let shape = star(8); }\n release { let letter = angelicLetter(1); }\n verify { emit light; }\n integrate { emit shape; }\n choose { emit letter; }\n return { emit \"held\"; }\n transcend { emit 1; }\n}";
   // Wyrdrune's compiled programme is translated without a model call.
@@ -329,21 +357,27 @@ export async function mountArcSweepWritingSurface(root) {
     const draft=draftWyrdruneDiscussion(lastWTLSource,lastWTLPreview);
     const staged=input.value.trim()?input.value.trim()+'\n\n'+draft:draft;
     if(staged.length>11000){wtlStatus.textContent='Draft exceeds 11000 characters. Shorten the composer first.';return;}
-    input.value=staged;input.focus();
+    input.value=staged;saveLocalDraft();input.focus();
     wtlStatus.textContent='WTL staged. Review, choose your route and press Send when you wish.';
   });
 
   const sharedObserverReading = consumeObserverContextForWriting();
-  if (sharedObserverReading) input.value = sharedObserverReading + '\n\n[My question about this observation:]\n';
+  if (sharedObserverReading) input.value = [input.value,sharedObserverReading + '\n\n[My question about this observation:]\n'].filter(Boolean).join('\n\n');
   // Universal Codex stages only an explicitly reviewed text, never sends it.
-  try{
-    const staged=globalThis.sessionStorage?.getItem('wayglass:universal-codex:writing-handoff/v1');
-    if(staged&&staged.length<=11000){
-      const joined=[input.value.trim(),staged].filter(Boolean).join('\n\n');
-      if(joined.length<=11000){input.value=joined;
-        globalThis.sessionStorage?.removeItem('wayglass:universal-codex:writing-handoff/v1');}
-    }
-  }catch{/* Browser session unavailable; do not overwrite a live draft. */}
+  function consumeWritingHandoff(){
+    try{
+      const key='wayglass:universal-codex:writing-handoff/v1';
+      const staged=globalThis.sessionStorage?.getItem(key);
+      if(staged&&staged.length<=11000){
+        const joined=[input.value.trim(),staged].filter(Boolean).join('\n\n');
+        if(joined.length<=11000){input.value=joined;saveLocalDraft();
+          globalThis.sessionStorage?.removeItem(key);input.focus();}
+      }
+    }catch{/* Browser session unavailable; do not overwrite a live draft. */}
+  }
+  consumeWritingHandoff();
+  globalThis.addEventListener?.('wayglass:writing-handoff-staged',consumeWritingHandoff);
+  saveLocalDraft();
 
   // This UI transports text and renders the Wyrdrune score. It does not
   // implement the musical decisions, which live only in the .wtl program.
@@ -647,6 +681,7 @@ export async function mountArcSweepWritingSurface(root) {
   chatNew.addEventListener('click',()=>{
     if(busy){chatSaveStatus.textContent='Finish the active turn before starting another chat.';return;}
     if(!persistChat())return;
+    saveLocalDraft();
     messages.splice(0,messages.length);
     session=sessionId();
     globalThis.sessionStorage?.setItem('wayglass:first-contact-session',session);
@@ -659,6 +694,7 @@ export async function mountArcSweepWritingSurface(root) {
     if(busy){chatSaveStatus.textContent='Finish the active turn before opening a saved chat.';return;}
     const requestedSession=chatPicker.value;
     if(!chatVault||!persistChat())return;
+    saveLocalDraft();
     try{
       const saved=chatVault.open(requestedSession);
       if(!saved)throw new Error('Select a saved conversation');
@@ -673,7 +709,7 @@ export async function mountArcSweepWritingSurface(root) {
       if(last?.route_id==='wayglass:ship'){
         selectedRoute='wayglass:ship';selectedCharacter='wayglass';interaction.setChannel('OOC');
       }else if(last?.route_id){selectedRoute=last.route_id;selectedCharacter='';}
-      characterSelect.value=selectedCharacter;input.value='';
+      characterSelect.value=selectedCharacter;input.value=restoreLocalDraft();
       void loadRoutes();
       refreshState();refreshThread();refreshSavedChats(session);
       receipt.textContent=lastReceipt?'Restored response · '+(lastReceipt.observation_id||lastReceipt.response_id||'unverified receipt'):'No model reply receipt in saved chat';
@@ -885,10 +921,11 @@ export async function mountArcSweepWritingSurface(root) {
     const history = messages.filter(message => message.world_id === activeWorldId && ['user', 'assistant'].includes(message.role) && !message.content.startsWith('[Route error]'))
       .slice(-12).map(message => ({ role: message.role, content: message.content }));
     messages.push({ role: 'user', content: outgoing, channel: current.channel, world_id: activeWorldId, emergence_question_id: emergenceQuestionId, revision_of: correctionOf, delivery_status:'pending' });
-    persistChat();
+    const pendingSaved=persistChat();
     queueStoryScore();
     revisionOf=null;root.querySelector('#wg-revision-note').hidden=true;
     input.value = '';
+    if(pendingSaved)saveLocalDraft();
     refreshThread();
     refreshEmergenceInterview();
 
@@ -1113,7 +1150,9 @@ export async function mountArcSweepWritingSurface(root) {
     messages,
     lastReceipt: () => lastReceipt,
     destroy() {
+      if(!busy)saveLocalDraft();
       globalThis.removeEventListener?.('wayglass:command', handleWayglassCommand);
+      globalThis.removeEventListener?.('wayglass:writing-handoff-staged',consumeWritingHandoff);
       soundscapeDisposed = true;
       if (soundscapeTimer != null) globalThis.clearTimeout(soundscapeTimer);
       soundscapeAbort?.abort();

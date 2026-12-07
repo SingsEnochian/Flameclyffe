@@ -45,6 +45,7 @@ async function checkWatercolour(page,profile){
  const stage=page.locator('.wc-stage');
  await stage.waitFor({state:'visible'});
  const countBefore=await page.locator('#wc-events').innerText();
+ await page.clock.runFor(2500);
  await page.waitForFunction(()=>{
   const stage=document.querySelector('.wc-stage');
   return Number(stage?.dataset.ambientCycles||0)>=1;
@@ -112,11 +113,11 @@ async function checkWatercolourChat(page,profile){
  await openWatercolourChat(page);
  assert.ok((await pigmentPixel(page))[0]>originalPixel[0]+40,'Settled Ship Voice pigment survives reload');
  assert.equal(await display.getAttribute('data-cypher-state'),'english');
- await turn.getByRole('button',{name:'Replay Wyrdrune'}).click();
+ await turn.getByRole('button',{name:/^(Replay Wyrdrune|Return to Wyrdrune)$/}).click();
  assert.equal(await display.getAttribute('data-cypher-state'),'reading');
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.waitForFunction(()=>document.querySelector('.wc-dialogue-response .wg-cypher-veil')?.dataset.cypherState==='english');
- await turn.getByRole('button',{name:'Replay Wyrdrune'}).click();
+ await page.waitForFunction(()=>document.querySelector('.wc-dialogue-response .wg-cypher-veil')?.dataset.cypherState==='wyrdrune');
+ await turn.getByRole('button',{name:'Read in British English'}).click();
  assert.equal(await display.getAttribute('data-cypher-state'),'english');
  await page.emulateMedia({reducedMotion:'no-preference'});
  const instruments=page.locator('#wc-instruments-toggle');
@@ -262,15 +263,79 @@ async function checkWriting(page,profile){
  assert.equal(await reading.isVisible(),true);
  assert.equal(await reading.getAttribute('aria-live'),'off');
  assert.equal(await reading.getAttribute('data-cypher-state'),'reading','Writing must expose its real intermediate at the controlled frame');
+ await page.waitForFunction(()=>document.querySelector('#wg-wtl-gloss')?.getAttribute('data-cypher-state')==='reading');
+ const controlTargets=await page.evaluate(()=>{
+  const before=scrollY;
+  const buttons=['wg-send','wg-score-feather','wg-wtl-cypher-skip'];
+  const results=buttons.map(id=>{
+   const button=document.getElementById(id);
+   const initial=button.getBoundingClientRect();
+   // A fixed dock is a real obstruction, so position the control above
+   // the dock and floating chips, then assert all three pointer samples.
+   const obstacleTop=[...document.querySelectorAll('.wg-helm-loci,.wg-ship-switch,.wg-voyage-inbox')]
+    .filter(node=>{
+      const style=getComputedStyle(node);
+      return style.position==='fixed'&&style.display!=='none'&&style.visibility!=='hidden';
+    })
+    .map(node=>node.getBoundingClientRect())
+    .filter(rect=>rect.width>0&&rect.height>0&&rect.top<innerHeight&&rect.bottom>0)
+    .reduce((min,rect)=>Math.min(min,rect.top),innerHeight);
+   const clearBottom=Math.min(innerHeight-16,obstacleTop-16);
+   scrollTo(0,scrollY+initial.bottom-clearBottom);
+   const rect=button.getBoundingClientRect();
+   const y=(rect.top+rect.bottom)/2;
+   const hitElements=[rect.left+8,(rect.left+rect.right)/2,rect.right-8]
+    .map(x=>document.elementFromPoint(x,y));
+   const hits=hitElements.map(target=>button.contains(target));
+   return {id,hits,height:rect.height,translate:getComputedStyle(button).translate,
+    interceptedBy:hitElements.map(target=>button.contains(target)?null:target?.outerHTML.slice(0,400)),
+    rect:{top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right},
+    centre:{x:(rect.left+rect.right)/2,y},viewport:{height:innerHeight,width:innerWidth},
+    pageScroll:scrollY,maxScroll:document.documentElement.scrollHeight-innerHeight,
+    hitAtCentre:document.elementFromPoint((rect.left+rect.right)/2,y)?.outerHTML.slice(0,240)||null};
+  });
+  scrollTo(0,before);
+  return results;
+ });
+ if(controlTargets.some(target=>target.hits.some(hit=>!hit)))
+  await page.screenshot({path:resolve(output,profile+'-writing-hit-interception.png'),fullPage:true});
+ for(const target of controlTargets){
+  assert.deepEqual(target.hits,[true,true,true],target.id+' must stay clickable across its width: '+JSON.stringify(target));
+  assert.ok(target.height>=44,target.id+' needs a 44px tap target');
+  assert.equal(target.translate,'none',target.id+' must stay in place during motion');
+ }
  await page.locator('#wg-wtl-cypher-skip').click();
  assert.equal(await reading.getAttribute('data-cypher-state'),'english');
  assert.equal(await reading.locator('.wg-cypher-line').first().getAttribute('lang'),'en-GB');
  await source.fill(original+'\n');
  assert.equal(await reading.isVisible(),false,'Source changes invalidate stale translation');
  assert.equal(await source.inputValue(),original+'\n');
- await page.clock.resume();
- receipt.scenarios.push({profile,room:'Writing Room',status:'passed',skip:true,source_invalidation:true,motion_explicitly_reenabled:true});
+   await page.clock.resume();
+   receipt.scenarios.push({profile,room:'Writing Room',status:'passed',skip:true,source_invalidation:true,motion_explicitly_reenabled:true,reachable_controls:controlTargets.map(target=>target.id)});
 }
+async function checkCellGarden(page,profile){
+ // A mounted native room is evidence, not a model call or public production host.
+ // This fixture intentionally denies House ownership on all /api requests.
+ await page.goto(origin+'/?room=cellGarden',{waitUntil:'networkidle'});
+ const garden=page.locator('[data-surface="wayglass-cell-garden"]');
+ await garden.waitFor({state:'visible'});
+ assert.equal(await page.locator('h1').filter({hasText:'The Living Cell Garden'}).isVisible(),true);
+ assert.equal(await page.getByRole('button',{name:'Propose mitosis'}).isDisabled(),true,
+  'Unsigned browser never initiates a daughter proposal');
+ assert.equal(await page.getByRole('button',{name:'Commit hybrid · keep both parents'}).isDisabled(),true);
+ assert.equal(await page.getByRole('button',{name:/Hear the Return marker/}).isDisabled(),true,
+  'Acoustic playback requires a local consented exchange');
+ assert.equal(await garden.getByRole('button',{name:'Listen to colony',exact:true}).isDisabled(),true,
+  'Live listening requires House sign-in');
+ assert.match(await garden.locator('.wg-cell-status').innerText(),/Browser fixture|sign-in|unavailable/i);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const motion=await garden.evaluate(el=>getComputedStyle(el.querySelector('.wg-cell-ecology')).animationName);
+ assert.equal(motion,'none','Reduced motion stays available in the cell ecology');
+ await page.screenshot({path:resolve(output,profile+'-cell-garden-unauthorised.png'),fullPage:true});
+ receipt.scenarios.push({profile,room:'Cell Garden',status:'passed',authorisation:'denied',
+  autonomous_replication:false,acoustic_playback_started:false,reduced_motion:true});
+}
+
 try{
  browser=await chromium.launch({headless:true});
  for(const profile of ['desktop','mobile']){
@@ -292,8 +357,9 @@ try{
     const request=route.request().postDataJSON();
     assert.equal(request.surface_id,'wayglass:living-watercolor');
     assert.equal(request.route_id,'wayglass:ship');
-    assert.match(request.input,/fenced wyrdrune block/);
-    const interrupted=request.input.includes('Continue the interrupted Dream.');
+    const interrupted=request.input==='Continue the interrupted Dream.';
+    assert.equal(request.input,interrupted?'Continue the interrupted Dream.':'Greet the eighth station.',
+      'Both user prompts must survive the route intact');
     const output=interrupted?'```wtl\n'+interruptedDream:chatReply;
     await route.fulfill({json:{schema:'wayglass.route-turn/v0.1',route_id:'wayglass:ship',
       participant_id:'wayglass',provider:'fixture',model:'fixture',output,
@@ -310,12 +376,44 @@ try{
   await page.clock.install();
   page.on('pageerror',error=>receipt.page_errors.push(String(error.stack||error)));
   await page.goto(origin,{waitUntil:'networkidle'});
+  await page.locator('#spatial-root').waitFor({state:'visible'});
+  const spatialLauncher=page.locator('[data-spatial="launcher"]:visible').first();
+  await spatialLauncher.click();
+  const environment=page.locator('[aria-label="Living environment"]');
+  await environment.waitFor({state:'visible'});
+  assert.ok(['morphogenesis','quiet'].includes(await environment.inputValue()),
+    'Spatial desktop must default to living light or its graceful quiet fallback');
+  assert.ok(await page.locator('.spatial-launcher-tools [data-motion-toggle]').count()===1,
+    'Shared motion controls must be reachable from the spatial launcher');
+  await page.locator('.spatial-launcher-tools [data-motion-toggle]').focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.getByRole('combobox',{name:'Wayglass living material theme',exact:true}).evaluate(el=>document.activeElement===el),true,
+    'Living material theme must follow the motion toggle in keyboard traversal');
+  await page.keyboard.press('Tab');
+  assert.equal(await environment.evaluate(el=>document.activeElement===el),true,
+    'Living environment must follow the material theme in keyboard traversal');
+  await page.locator('[data-spatial="cypher"]').click();
+  const spatialCypher=page.locator('[data-spatial-cypher-reading]');
+  await spatialCypher.waitFor({state:'visible'});
+  await spatialCypher.waitFor({state:'attached'});
+  await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='reading');
+  await page.clock.runFor(2500);
+  await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='english');
+  assert.ok(await spatialCypher.locator('[data-cypher-line]').count()>0,
+    'Spatial glyph reading must render compiled Wyrdrune source lines');
+  assert.match(await page.locator('.spatial-cypher-head strong').innerText(),/WITH-001/);
+  await page.locator('[data-spatial-cypher-close]').click();
+  // These scenarios exercise the standalone Watercolour instruments. Keep
+  // their legacy shell explicit; the ordinary root entry is tested above.
+  await page.goto(origin+'/?shell=legacy',{waitUntil:'networkidle'});
   for(const check of [checkWatercolour,checkWatercolourChat,checkCodex,checkWriting]){
    receipt.active_step={profile,check:check.name};
    console.log(JSON.stringify({status:'checking',...receipt.active_step}));
    await check(page,profile);
    console.log(JSON.stringify({status:'passed',...receipt.active_step}));
   }
+    receipt.active_step={profile,check:checkCellGarden.name};
+    await checkCellGarden(page,profile);
   await context.close();
   activePage=null;
  }
