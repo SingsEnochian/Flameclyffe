@@ -1771,6 +1771,40 @@
         "finish_line": "Connect actual runtime and verify receipt ingestion; pending",
         "return_marker": "PR #701 quantum evidence contract checkpoint"
       }
+    },
+    {
+      "change_id": "quantum-evidence-ci",
+      "changed_paths": [
+        ".github/workflows/quantum-evidence.yml",
+        "apps/starwell/test/quantum-evidence.test.mjs"
+      ],
+      "affected_organs": [
+        "DEEP",
+        "PREMAQC",
+        "verification"
+      ],
+      "dependent_checks": [
+        "Quantum evidence workflow",
+        "One Ship impact"
+      ],
+      "provenance": [
+        "8c7e2a89e5f788bf5fa667366dd1b451833891df",
+        "Rowan workflow request"
+      ],
+      "rollback": [
+        "Revert workflow checkpoint"
+      ],
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 701,
+        "routing": "successor-train",
+        "duplicate_review": "Focused receipt checks within existing review; no new runtime or integration train.",
+        "owner_outcome": "Repeatable quantum evidence checks",
+        "finish_line": "Observe exact-head workflow results; hardware ingestion separate",
+        "return_marker": "PR #701 quantum evidence CI"
+      }
     }
   ],
   "authoritative_pr": 701
