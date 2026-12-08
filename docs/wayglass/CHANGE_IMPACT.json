@@ -1553,6 +1553,58 @@
         "finish_line": "Focused outline/import tests and One Ship validator pass locally; exact-head CI and later rendered-font/device evidence remain explicit gates.",
         "return_marker": "Impact metadata repaired for the existing selective port. Hold integration, font-installation and device claims until exact-head evidence exists. Next owner: One Ship #661 train."
       }
+    },
+    {
+      "change_id": "return-engine-cold-receipt-verification-2026-12-08",
+      "changed_paths": [
+        "lib/wayglass-return-task-selection.cjs",
+        "test/wayglass/return-task-selection.test.cjs",
+        "docs/wayglass/current.json"
+      ],
+      "affected_organs": [
+        "Return / continuity",
+        "Wayglass identity and universe continuity",
+        "Wonder and revocation gates",
+        "House route and model attribution",
+        "One Ship evidence train"
+      ],
+      "dependent_checks": [
+        "node --test test/wayglass/return-task-selection.test.cjs test/wayglass/return-task-selection-host.test.cjs",
+        "node scripts/verify-one-ship-impact.mjs",
+        "Gate 7 cold return",
+        "Gate 8 route custody",
+        "exact-head CI",
+        "authorised wayglass:ship to wayglass:crow host execution"
+      ],
+      "provenance": [
+        "Issue #583 and PR #661 One Ship reconciliation train",
+        "Source-before-change PR #661 head cefa2de2fea66b04d5d18434701ca42401168d39",
+        "Canonical wayglass/current observed at e08dc73b4ac0ea8401d961786805bc847043037e",
+        "PR #701 at c174826741ba8de91c131fac19999395aa370617 inspected as an overlapping successor candidate; Return evaluator and host source are unchanged from #661, and no duplicate PR was opened",
+        "A fresh Node process replays the authoritative stop and continuation packet, then verifies receipt, request and continuity hashes without upgrading fixture evidence",
+        "On 2026-12-08 at 15:10:23 GMT, https://wayglass.world/api/v1/wayglass/routes returned HTTP 503 before application headers; zero model calls and no model reply are claimed"
+      ],
+      "rollback": [
+        "Revert the read-only verifier, focused tests and this register/checkpoint update together; no live route, identity, canon, authority or stored participant state is mutated"
+      ],
+      "blockers": [
+        "The public Wayglass route catalogue still returned HTTP 503",
+        "No authorised House session or private loopback was available for a live crossing",
+        "PR #661 and overlapping PR #701 are non-mergeable against the advanced canonical branch and require One Ship reconciliation",
+        "Exact-head CI and an attributable live model response remain required"
+      ],
+      "status": "Cold receipt verification contract and corruption tests pass locally on the existing #661 train; fixture evidence only, with live selection still blocked before model",
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 661,
+        "routing": "existing-train",
+        "duplicate_review": "Extend the existing Return evaluator and receipt schema on #661 only. PR #701 was inspected for overlap; no second Return engine, PR, automation, route or ledger was created.",
+        "owner_outcome": "A returning runtime can reject a corrupted stored selection after departure before treating it as verified work.",
+        "finish_line": "A process-cold verifier replays identity, stop point, next owner, unresolved Wonder, provenance and revocation continuity; accepts only the verified fixture receipt; rejects rehashed invented/revoked work, false closure, false live attribution and unsupported authority claims; focused tests and impact validation pass.",
+        "return_marker": "Cold verification is implemented and locally proven. Hold live-return, integration and deployment claims until exact-head CI and one attributable authenticated host crossing. Next owner: One Ship #661 reconciliation train."
+      }
     }
   ]
 }

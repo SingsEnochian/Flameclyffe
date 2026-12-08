@@ -583,5 +583,59 @@
     "deployment_sha": null,
     "owner_device_accepted": false,
     "release_gate": "No merge, deployment or live returning-model claim from this checkpoint"
+  },
+  "reconciliation_checkpoint_20261208": {
+    "date": "2026-12-08",
+    "mission_issue": 583,
+    "integration_pr": 661,
+    "source_before_change": "cefa2de2fea66b04d5d18434701ca42401168d39",
+    "canonical_development_head": "e08dc73b4ac0ea8401d961786805bc847043037e",
+    "overlap_review": {
+      "pr": 701,
+      "head": "c174826741ba8de91c131fac19999395aa370617",
+      "status": "possible successor candidate inspected; no successor declaration found in issue #583; no duplicate PR opened",
+      "return_source_delta_from_pr_661": "none in evaluator, host adapter or focused tests before this change"
+    },
+    "return_engine_cold_receipt_verification": {
+      "status": "implemented-on-existing-pr-661-train-local-evidence-only",
+      "schema": "wayglass.return-task-selection-receipt-verification/v0.1",
+      "focused_tests": "17 passed, 0 failed",
+      "cold_boundary": "serialized preflight, authoritative stop, continuation packet and receipt read by a fresh Node process",
+      "preserved": [
+        "identity declarations",
+        "stop point",
+        "named next_owner",
+        "unresolved Wonder questions",
+        "provenance",
+        "revoked-source exclusion"
+      ],
+      "rejected": [
+        "false closure after departure",
+        "rehashed invented task",
+        "revoked selected provenance",
+        "false live attribution",
+        "unsupported canon, identity or authority claim"
+      ],
+      "fixture_evidence_upgraded_to_live": false
+    },
+    "live_route_probe": {
+      "observed_at": "2026-12-08T15:10:23Z",
+      "route": "https://wayglass.world/api/v1/wayglass/routes",
+      "status": "HTTP 503 before application headers",
+      "network_probe_count": 1,
+      "model_call_count": 0,
+      "live_model_verified": false,
+      "model_reply": null
+    },
+    "rollback": "Revert the verifier, focused tests, impact entry and this checkpoint together; no live state was mutated.",
+    "blockers": [
+      "No reachable public route catalogue or authorised private House route",
+      "Exact-head CI pending",
+      "PR #661 and PR #701 require reconciliation with the advanced canonical current"
+    ],
+    "next_independent_action": "When an authenticated route is reachable, feed its attributable selection receipt through the cold verifier before accepting the returned task; otherwise reconcile this narrow verifier once into the declared One Ship successor.",
+    "deployment_sha": null,
+    "owner_device_accepted": false,
+    "release_gate": "No merge, deployment, live agent, device acceptance or live returning-model claim from this checkpoint"
   }
 }
