@@ -1736,6 +1736,41 @@
         "finish_line": "Browser cancellation and focus checks pending",
         "return_marker": "PR #701 close reciprocity checkpoint"
       }
+    },
+    {
+      "change_id": "quantum-receipt-premaqc-deep",
+      "changed_paths": [
+        "apps/starwell/src/premaqc-contract.js",
+        "starwell/deep-observer/schemas/premaqc-state-v2.schema.json"
+      ],
+      "affected_organs": [
+        "DEEP Observer",
+        "PREMAQC"
+      ],
+      "dependent_checks": [
+        "receipt validation",
+        "shot count conservation",
+        "Feather and authority",
+        "schema compatibility"
+      ],
+      "provenance": [
+        "6a8ab36ce6d2945a500a32f6fe1420404889d2c8",
+        "Rowan quantum runtime integration request"
+      ],
+      "rollback": [
+        "Revert checkpoint"
+      ],
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 701,
+        "routing": "successor-train",
+        "duplicate_review": "Existing PREMAQC contract and DEEP schema extended; temporal quantum engine retained; no duplicate hardware adapter.",
+        "owner_outcome": "Shared quantum evidence and continuation assessment",
+        "finish_line": "Connect actual runtime and verify receipt ingestion; pending",
+        "return_marker": "PR #701 quantum evidence contract checkpoint"
+      }
     }
   ],
   "authoritative_pr": 701
