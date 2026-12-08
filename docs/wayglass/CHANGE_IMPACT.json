@@ -1703,6 +1703,39 @@
         "finish_line": "Verify opt-in audio, Feather, reduced motion, actual browser timing and close geometry; pending.",
         "return_marker": "PR #701 Lumenweave first cue checkpoint; next owner integration reviewer."
       }
+    },
+    {
+      "change_id": "lumenweave-close-reciprocity",
+      "changed_paths": [
+        "apps/wayglass/src/motion-choreography.js",
+        "apps/wayglass/src/spatial-desktop.js"
+      ],
+      "affected_organs": [
+        "desktop lifecycle",
+        "motion and Feather"
+      ],
+      "dependent_checks": [
+        "close cancellation and focus",
+        "browser motion and audio"
+      ],
+      "provenance": [
+        "344b65b174dd7288d624c200dceff33cbb1d27dc",
+        "Owner approved Lumenweave"
+      ],
+      "rollback": [
+        "Revert checkpoint"
+      ],
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 701,
+        "routing": "successor-train",
+        "duplicate_review": "Extend existing #701 desktop lifecycle; no separate renderer.",
+        "owner_outcome": "Actual application contracts before removal",
+        "finish_line": "Browser cancellation and focus checks pending",
+        "return_marker": "PR #701 close reciprocity checkpoint"
+      }
     }
   ],
   "authoritative_pr": 701

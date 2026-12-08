@@ -118,6 +118,7 @@ export function installMotionChoreography({
     animations.set(target, animation);
     const finish = () => { if (animations.get(target) === animation) animations.delete(target); };
     animation.finished?.then(finish, finish);
+    return animation.finished?.then(()=>undefined,()=>undefined);
   }
   function opticalArrival(target) {
     if (!active() || !target || typeof scope.CustomEvent !== 'function') return;
@@ -144,11 +145,12 @@ export function installMotionChoreography({
       launcher: [{opacity:.35},{opacity:1}],
       maximize: [{opacity:.8},{opacity:1}],
       minimize: [{opacity:.65,transform:'scale(.92)'},{opacity:1,transform:'none'}],
-      close: [{opacity:.65,transform:'scale(.92)'},{opacity:1,transform:'none'}],
+      close: [{opacity:1,clipPath:'inset(0 round 0px)'},{opacity:.65,clipPath:'inset(0 22% round 18px)',offset:.52},{opacity:0,clipPath:'inset(48% 48% round 50%)'}],
     }[kind];
     if (!frames) return;
-    animate(target, frames, cue ? 480 : 200);
+    const completion = animate(target, frames, cue ? 480 : 200);
     if (typeof scope.CustomEvent === 'function') scope.dispatchEvent?.(new scope.CustomEvent('wayglass:material-wake',{detail:{strength:.32,source:'desktop-'+kind}}));
+    return completion;
   }
   function attachControls(host) {
     if (!host || !toggle || !status) return;

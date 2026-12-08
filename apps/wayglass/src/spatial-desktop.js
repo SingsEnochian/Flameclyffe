@@ -325,9 +325,12 @@ export function installSpatialDesktop({root,surfaces,mount,close,sound,motion,ma
   async function closeWindow(record){
     const view=views.get(record.id),workspace=layout.active,current=space();
     current.windows=current.windows.filter(w=>w.id!==record.id);
-    if(view){view.element.remove();views.delete(record.id);}
-    focusAvailable();focusTask(current.focused);transition(tasks,'close');
-    if(view)await close(view.root);
+    if(view){view.element.inert=true;views.delete(record.id);}
+    focusAvailable();focusTask(current.focused);
+    if(view){
+      try{await transition(view.element,'close');}
+      finally{view.element.remove();await close(view.root);}
+    }
     if(layout.active===workspace)say('Application closed.');
   }
   function paintApps(){

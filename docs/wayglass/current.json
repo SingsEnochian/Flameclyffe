@@ -628,12 +628,11 @@
   },
   "lumenweave_checkpoint": {
     "source_base": "c174826741ba8de91c131fac19999395aa370617",
-    "status": "source-candidate-unverified",
+    "status": "close-reciprocity-source-candidate-unverified",
     "scope": "shared desktop transition cue and original pitch envelope",
     "remaining": [
-      "actual window close animation",
-      "workspace durable return",
       "browser/audio verification",
+      "workspace durable return",
       "PREMAQC execution graph"
     ]
   }
