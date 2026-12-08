@@ -7,6 +7,9 @@ export const SOMATIC_SOUND_SCHEMA='wayglass.somatic-soundscape/v1';
 // Shared stop/release event. Releasing Feather never enables audio or haptics.
 export const WAYGLASS_FEATHER_EVENT='wayglass:feather';
 export const SOUND_EVENTS=Object.freeze({
+  'lumen:invoke':{hz:220,pan:0,velocity:.24,duration:.48},
+  'lumen:return':{hz:330,pan:0,velocity:.24,duration:.48},
+  'lumen:close':{hz:330,pan:0,velocity:.20,duration:.48},
   'agent:active':{hz:246,pan:-0.35,velocity:0.3,duration:0.13},
   'route:pending':{hz:220,pan:-0.55,velocity:0.25,duration:0.16},
   'route:responded':{hz:392,pan:0.4,velocity:0.45,duration:0.19},
@@ -142,6 +145,7 @@ export function createSomaticSoundscape({
       const {oscillator,gainNode,panner}=nodes;
       oscillator.type='sine';
       oscillator.frequency.setValueAtTime(voice.frequency_hz,now);
+      if(kind.startsWith('lumen:')) oscillator.frequency.exponentialRampToValueAtTime(kind==='lumen:close'?165:440,now+voice.duration_s);
       gainNode.gain.setValueAtTime(0.00001,now);
       gainNode.gain.linearRampToValueAtTime(voice.gain,now+.009);
       gainNode.gain.exponentialRampToValueAtTime(0.00001,now+voice.duration_s);

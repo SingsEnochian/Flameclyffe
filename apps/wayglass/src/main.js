@@ -371,7 +371,7 @@ applyLivingTheme();
 const utilityDock=document.createElement('nav');utilityDock.className='wg-utility-dock';
 utilityDock.setAttribute('aria-label','Ship tools and voyage messages');utilityDock.append(switcher);
 root.before(helm,utilityDock);root.after(shell);
-const motion=installMotionChoreography({root:document.documentElement,controlsHost:shell,contentRoot:root});
+const motion=installMotionChoreography({root:document.documentElement,controlsHost:shell,contentRoot:root,sound:wayglassSomaticSound});
 function setDeckOpen(open,{focus=false}={}){
   shell.hidden=!open;
   if(open){

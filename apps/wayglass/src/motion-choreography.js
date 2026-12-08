@@ -23,6 +23,7 @@ export function installMotionChoreography({
   contentRoot = null,
   scope = globalThis,
   document = scope.document,
+  sound = null,
   subscribe = subscribeWayglassObserver,
   subscribeActivity = subscribeWatercolorActivity,
 } = {}) {
@@ -132,10 +133,13 @@ export function installMotionChoreography({
   }
   // Desktop actions share the same motion, Feather and accessibility policy.
   function desktopTransition(target, kind) {
-    if (!active() || !target) return;
+    if (!target || disposed || stopped || document.hidden) return;
+    const cue = {open:'lumen:invoke',restore:'lumen:return',close:'lumen:close'}[kind];
+    if (cue) sound?.play(cue);
+    if (!active()) return;
     const frames = {
-      open: [{opacity:.35,transform:'translateY(12px) scale(.975)'},{opacity:1,transform:'none'}],
-      restore: [{opacity:.55,transform:'translateY(8px) scale(.985)'},{opacity:1,transform:'none'}],
+      open: [{opacity:.15,clipPath:'inset(48% 48% round 50%)'},{opacity:.85,clipPath:'inset(0 22% round 18px)',offset:.48},{opacity:1,clipPath:'inset(0 round 0px)'}],
+      restore: [{opacity:.25,clipPath:'inset(42% 42% round 50%)'},{opacity:1,clipPath:'inset(0 round 0px)'}],
       workspace: [{opacity:.6,transform:'translateX(12px)'},{opacity:1,transform:'none'}],
       launcher: [{opacity:.35},{opacity:1}],
       maximize: [{opacity:.8},{opacity:1}],
@@ -143,7 +147,7 @@ export function installMotionChoreography({
       close: [{opacity:.65,transform:'scale(.92)'},{opacity:1,transform:'none'}],
     }[kind];
     if (!frames) return;
-    animate(target, frames, kind === 'open' ? 280 : 200);
+    animate(target, frames, cue ? 480 : 200);
     if (typeof scope.CustomEvent === 'function') scope.dispatchEvent?.(new scope.CustomEvent('wayglass:material-wake',{detail:{strength:.32,source:'desktop-'+kind}}));
   }
   function attachControls(host) {

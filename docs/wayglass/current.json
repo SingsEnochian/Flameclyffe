@@ -221,7 +221,14 @@
       "target": "wayglass/current",
       "source_base": "baf0a96a04c0f0e6c9f30105e8c020c04bcfc8ca",
       "status": "priority-zero-material-delivery-verification",
-      "scope": ["shipwide-faeberpunk-material-owner", "bundled-material-fonts", "registered-room-deep-links", "responsive-room-and-permission-label-reflow", "source-staging-served-build-receipts", "all-room-chromium-and-webkit-captures"],
+      "scope": [
+        "shipwide-faeberpunk-material-owner",
+        "bundled-material-fonts",
+        "registered-room-deep-links",
+        "responsive-room-and-permission-label-reflow",
+        "source-staging-served-build-receipts",
+        "all-room-chromium-and-webkit-captures"
+      ],
       "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
       "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
     },
@@ -618,5 +625,16 @@
     "deployment_sha": null,
     "owner_device_accepted": false,
     "release_gate": "No merge, deployment or live returning-model claim from this checkpoint"
+  },
+  "lumenweave_checkpoint": {
+    "source_base": "c174826741ba8de91c131fac19999395aa370617",
+    "status": "source-candidate-unverified",
+    "scope": "shared desktop transition cue and original pitch envelope",
+    "remaining": [
+      "actual window close animation",
+      "workspace durable return",
+      "browser/audio verification",
+      "PREMAQC execution graph"
+    ]
   }
 }

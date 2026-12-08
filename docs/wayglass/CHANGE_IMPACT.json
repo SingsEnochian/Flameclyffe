@@ -1666,6 +1666,43 @@
         "finish_line": "Exact-head CI and code review pass; then owner decides merge, installed runtime and release gates separately.",
         "return_marker": "PR #701 holds the reconciled candidate; #661 remains historical draft, with exact-head CI and owner-only live gates pending."
       }
+    },
+    {
+      "change_id": "lumenweave-first-coupled-cue-2026-12-08",
+      "changed_paths": [
+        "apps/wayglass/src/motion-choreography.js",
+        "apps/wayglass/src/somatic-sound.js",
+        "apps/wayglass/src/main.js"
+      ],
+      "affected_organs": [
+        "sensory body",
+        "spatial desktop",
+        "shared sound and Feather"
+      ],
+      "dependent_checks": [
+        "Wayglass motion and sound tests",
+        "Chromium and WebKit visual/audio timing",
+        "One Ship impact"
+      ],
+      "provenance": [
+        "c174826741ba8de91c131fac19999395aa370617",
+        "Rowan approval #701 comment 7524264872",
+        "Existing #685 and #682 reviewed; no dependency port in this slice"
+      ],
+      "rollback": [
+        "Revert this checkpoint; no storage migration"
+      ],
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 701,
+        "routing": "successor-train",
+        "duplicate_review": "Extend existing motion and somatic sound; #661 historical, #685 and #682 separate source candidates; no new renderer or audio context.",
+        "owner_outcome": "Coupled invocation and return cues",
+        "finish_line": "Verify opt-in audio, Feather, reduced motion, actual browser timing and close geometry; pending.",
+        "return_marker": "PR #701 Lumenweave first cue checkpoint; next owner integration reviewer."
+      }
     }
   ],
   "authoritative_pr": 701
