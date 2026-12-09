@@ -9,6 +9,9 @@ on:
       - "scripts/wayglass-*.mjs"
       - "scripts/Start-Wayglass.ps1"
       - "lib/wayglass-*.cjs"
+      - "lib/wayglass-genesis-bridge.mjs"
+      - "test/wayglass/genesis*"
+
       - "apps/starwell/**"
       - "apps/project-zero-companion/**"
       - "starwell/deep-observer/schemas/**"
@@ -29,6 +32,9 @@ on:
       - "scripts/wayglass-*.mjs"
       - "scripts/Start-Wayglass.ps1"
       - "lib/wayglass-*.cjs"
+      - "lib/wayglass-genesis-bridge.mjs"
+      - "test/wayglass/genesis*"
+
       - "apps/starwell/**"
       - "apps/project-zero-companion/**"
       - "starwell/deep-observer/schemas/**"
@@ -111,6 +117,10 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: npm run wayglass:deploy:server
 
+      - name: Verify Genesis kernel and bridge
+        working-directory: ${{ github.workspace }}
+        run: node --test test/wayglass/genesis-engine.test.cjs test/wayglass/genesis-bridge.test.mjs
+
       - name: Test local security boundary
         run: npm test
 
@@ -165,6 +175,8 @@ jobs:
             "$starwellRoot/schemas/ipad-somatic-haptic-receipt.schema.json",
             "$companionRoot/index.html",
             "$unpackedRoot/server-secure.js",
+            "$unpackedRoot/wayglass-runtime/loom/lib/wayglass-genesis-engine.cjs",
+            "$unpackedRoot/wayglass-runtime/loom/lib/wayglass-genesis-bridge.mjs",
             "$unpackedRoot/security/local-boundary.js",
             "$unpackedRoot/fontforge/server.js"
           )

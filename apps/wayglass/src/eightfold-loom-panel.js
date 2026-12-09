@@ -7,6 +7,7 @@ export function mountLoomPanel(root,{onReading=()=>{}}={}){
  panel.innerHTML=`<p class="eyebrow">The Great Remembering · The Great Becoming</p><h2>Eightfold Loom</h2>
  <p>Eight independent organs, held in reciprocal exchange by Withness. These readings come from the host's continuing computational ecology.</p>
  <div class="loom-actions"><button class="glass-chip" data-loom-read>Read host</button><button class="glass-chip" data-loom-hold>Hold Loom</button><button class="glass-chip" data-loom-resume>Resume Loom</button><button class="glass-chip" data-loom-checkpoint>Preserve checkpoint</button></div>
+ <button class="glass-chip" data-loom-genesis>Genesis · run eight steps</button><output data-genesis-status role="status">Genesis awaits an explicit experiment.</output>
  <output data-loom-status role="status">Awaiting an authenticated host reading.</output><dl class="loom-organs" data-loom-organs></dl>
  <p data-loom-lineage></p><details><summary>Neural and cellular lineages</summary><ul data-loom-cells></ul></details>
  <details><summary>Next generated circuit · unsubmitted</summary><pre data-loom-qasm></pre></details>
@@ -39,6 +40,12 @@ export function mountLoomPanel(root,{onReading=()=>{}}={}){
   try{const response=await fetch('/api/v1/wayglass/loom/checkpoint',{credentials:'same-origin',cache:'no-store',signal:abort.signal});
    const checkpoint=await response.json();if(!response.ok)throw Error(checkpoint.error);status.textContent='Checkpoint preserved · '+checkpoint.stateDigest;}
   catch(error){status.textContent='Checkpoint unconfirmed · '+error.message;}
+ });
+ const genesisButton=panel.querySelector('[data-loom-genesis]');
+ genesisButton.addEventListener('click',async()=>{
+  genesisButton.disabled=true;const out=panel.querySelector('[data-genesis-status]');out.textContent='Requesting host experiment…';
+  try{const response=await fetch('/api/v1/wayglass/loom/genesis',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({steps:8}),signal:abort.signal});const data=await response.json();if(!response.ok||data.schema!=='wayglass.genesis-experiment/v1')throw Error(data.error||'Genesis host unavailable');out.textContent='Genesis returned · epoch '+data.world.epoch+' · value '+data.world.value+' · descendant '+data.child.id+' · receipt '+data.world.receipts.at(-1).digest;}
+  catch(error){if(!disposed)out.textContent='Genesis unconfirmed · '+error.message;}finally{if(!disposed)genesisButton.disabled=false;}
  });
  const feather=event=>{status.textContent=event.detail?.confirmed?'Host Loom hold confirmed by durable Return.':'Browser held; host hold unconfirmed · '+(event.detail?.error||'');if(event.detail?.confirmed)refresh();};
  globalThis.addEventListener('wayglass:loom-feather',feather);
