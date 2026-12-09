@@ -262,10 +262,10 @@
     {
       "id": "ABSOLUTE-LOOM-001",
       "date": "2026-12-08",
-      "status": "research-charter-created; source-verification-and-WTL-to-Lean-interoperability-experiment-pending",
+      "status": "research-charter-and-repository-reconnaissance-recorded; monoid-to-Lean-bridge-implementation-pending",
       "record": "experiments/ABSOLUTE_LOOM_001.md",
       "baseline_commit": "e08dc73b4ac0ea8401d961786805bc847043037e",
-      "charter_commit": "aa209514d4334972cc4653f30cab969fffbbb2f6",
+      "charter_commit": "befbc007254365de68c6f6fefd4cd18e56743616",
       "scope": [
         "mathematical-unification-hypothesis",
         "absolute-shtuka-source-review",
@@ -274,7 +274,14 @@
         "independent-reproducibility"
       ],
       "evidence_boundary": "Alpoge 2026-12-07 public archive reported as 41 Lean theorem statements with sorry placeholders; no proofs verified; no conjecture claimed solved.",
-      "next": "Inspect canonical WTL parser/AST/typed-IR and test harness; acquire original source archive; implement bounded monoid-to-Lean round-trip proof test."
+      "next": "Inspect canonical WTL parser/AST/typed-IR and test harness; acquire original source archive; implement bounded monoid-to-Lean round-trip proof test.",
+      "reconnaissance": {
+        "runtime": "lib/wyrdrune/wyrdrune.cjs -> runtime.mjs",
+        "existing_ir": "lib/wyrdrune/tensor-ir.cjs (tensor-specific; not a general mathematical IR)",
+        "bridge": "lib/wyrdrune/tensor-wtl-bridge.cjs",
+        "conformance": "lib/wyrdrune/conformance.test.cjs (backend-agnostic; WCE-1 vectors)",
+        "decision": "Design a domain-neutral mathematical signature/term layer; do not overload the eight-phase Möbius grammar or tensor IR."
+      }
     }
   ]
 }
