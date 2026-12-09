@@ -1,0 +1,6 @@
+# 2026-12-08 · Cryptographic agility review
+
+- **What helped:** Reading the canonical `wayglass/current` source and continuity records alongside primary statements from OpenAI, Anthropic, NSA, and NIST. The source review distinguished the Ed25519 AR-anchor building block from SHA-256 digests, HMAC session integrity, OAuth bearer tokens, and the not-yet-enabled passkey design.
+- **What was hard:** The AI-discovered mathematical weaknesses remain undisclosed at the algorithm and method level. Public evidence does not establish that Ed25519, SHA-256, HMAC, or a specific CA algorithm is affected; production use of the AR-anchor helper also remains unverified.
+- **What remains Held:** A complete inventory of production TLS/certificate, authentication, key-establishment, signature, hash/MAC, firmware and code-signing dependencies; confirmation of live AR-anchor use; platform interoperability for post-quantum algorithms.
+- **Where to resume:** Read [the discovery](../discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) and [open thread](../OPEN_THREADS.md). Continue on `wayglass/current` with a read-only dependency inventory before proposing implementation. No cryptographic code, keys, authentication configuration, RLS policy, deployment, or quantum runtime was changed.
