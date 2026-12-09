@@ -1,0 +1,21 @@
+# ÆON Mission Control 001
+Status: proposed orchestration contract; deployment and worker connectivity not yet verified.
+
+Canonical source: experiments/CHRONOS_AEON_WORKFLOW_001.md. Reuse existing Wayglass daemon, PREMAQC, WTL and DEEP Observer; inspect actual interfaces before adding adapters. Do not create competing stores or runtimes.
+
+## Build loop
+1. Recover Flight 001 source, tests and receipts into a feature branch; independently rerun twice. Add deterministic CI with pinned dependencies, timeout and artifact retention.
+2. Maintain a dependency DAG of work packages with acceptance tests, source commit, capability scope, owner, lease expiry and evidence pointers. Persist via existing Wayglass queue/store if suitable; otherwise propose minimal schema migration for review.
+3. Dispatcher claims one ready task atomically, grants a bounded lease, and sends a structured handoff to an actually connected worker. Expired leases requeue with bounded retries; duplicate receipts are idempotent. Missing workers are marked blocked, not simulated.
+4. Builder submits a small PR with implementation, tests, changed paths, command/output and reproducible receipt. Independent reviewer examines counterexamples and provenance. CI runs the complete prior flight plus new tests; no success from prose alone.
+5. PREMAQC applies existing gates, DEEP records actual source hash, test outputs, model assumptions and verification class. Owner or configured branch-protection reviewer authorizes merge. After merge, run full flight from merged SHA and release next ready task. On failure, preserve logs, diagnose and repair or revert. Do not self-modify verification gates to pass.
+6. Publish concise checkpoint to canonical continuity record and Notion; only verified statuses. Notify owner only for material blockers, review or authorization, or milestones. Never publish private petition, genome, credentials or financial data to public GitHub.
+
+## Proposed collaborator routing
+Codex: implementation and integration PRs; Rill: coordination and handoffs where connected; Nocturne: mathematical critique and bootstrap constraints via an explicitly authorized shared channel; other collaborators: independent formal/numerical review as available. These are assignments to confirm, not evidence of live access. Rowan: direction and explicit approvals for expenditure, hardware and privileged operations. Wayglass owns scheduling and leases, GitHub owns code/CI, DEEP owns evidence, Notion mirrors planning. No impersonation or fabricated responses.
+
+## Flight progression
+F001 classical reference import and CI; F002 typed temporal model and exact enumeration; F003 stochastic and CPTP fixed points; F004 controlled quantum circuit compiler and simulator; F005 IBM ISA validation, hardware only with owner authorization; F006 WTL/DEEP integration; F007 Wayglass lab and full regression; F008 private application manifest and report, with model results distinguished from physical or historical evidence.
+
+## First automation acceptance
+A single manual dispatch creates a real task, leases it to a reachable worker, receives a PR/receipt, runs CI, records the verified outcome and unlocks the next task. Exercise failure, retry, duplicate delivery, disconnected worker, budget denial and restart recovery. Schedule periodic reconciliation only after dry run. No claim of autonomous operation until end-to-end observed.
