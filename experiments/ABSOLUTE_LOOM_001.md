@@ -133,3 +133,52 @@ Inspected the canonical `wayglass/current` branch after recording the charter.
 ### Consequence for implementation
 
 Do not force mathematical declarations into the existing eight-phase Möbius grammar, and do not overload the tensor IR. The next implementation design should define a separate, domain-neutral mathematical signature/term layer that can be embedded in the existing WTL compiler pipeline and lowered to Lean. Reuse the current canonical encoding and conformance conventions. First prove the bridge on a monoid; only then consider richer structures.
+
+
+## Research excavation · 2026-12-08
+
+### Primary external research corpus located
+
+A substantial public research programme was found at [JoseBrox/Absolute-shtukas-reverse-engineering](https://github.com/JoseBrox/Absolute-shtukas-reverse-engineering). It is distinct from this Wayglass/Absolute Loom project and has not been forked, modified, or contributed to.
+
+Repository snapshot inspected: main commit `ff756b3ac116acfa7f707cddf66429a04a277cf4`; 324 tree entries, including 65 numbered manuscript chapters (00–64), 83 checkpoint Markdown files, and 45 computational scripts. The live main checkpoint is CP-061. The repository's own workflow explicitly separates proved, conditional, experimental, open, and refuted claims and requires independent review.
+
+### What the research is actually about
+
+The central mathematical problem is not an abstract universal language. It is an intrinsic global arithmetic comparison capable of controlling a stable cotangent/height quantity by reduced bad-prime support plus discriminant:
+`h_psi^st <= (1+epsilon)(r_K+d_K)+C`.
+In the rational four-pointed benchmark, this is equivalent to abc. The manuscript says the global comparison is OPEN. Local metric comparisons, cyclotomic gluing, logarithmic modifications, and arithmetic class constructions do not yet provide the missing global estimate.
+
+The primary constructive branch is F0.5c-C, additive-period geometry. A primitive triple `a+b=c` gives `x=a/c` on the three-punctured projective line and a Legendre elliptic curve `E_x: y^2=z(z-1)(z-x)`. The work studies higher elliptic polylogarithm/Eisenstein classes, local periods, integral étale lattices, filtered comparisons, and their real and p-adic realizations. Its central missing step is a nonzero global relative comparison with independently controlled degree/norm on the same arithmetic object, compatible with shortness and abundance. AP4 remains open; its height transfer is conditional.
+
+The coordinated D/main GRH-covolume workstream seeks shortness, abundance, and an independent lower covolume estimate on the same arithmetic object. This is a separate but coordinated analytic route, not evidence that the Riemann hypothesis or any announced theorem has been proved.
+
+### Candidate absolute-shtuka synthesis located
+
+A separate, unmerged branch F0.5c-F proposes **Metrized Logarithmic Absolute Shtukas** of weight at most two:
+- a global rational filtered spine with a three-step weight filtration;
+- local integral lattices with one-layer logarithmic Frobenius/divided-jet modifications;
+- Archimedean balanced Hodge/pluriform metrics;
+- a three-leg seesaw: short integral columns, second-moment abundance/carrying index, and prime-selectable multi-channel frames.
+
+This is a proposed synthesis, not the unpublished definition announced by Alpöge, and not an established category. Its open promotion gate ULS-P1 requires a genuine prime-selectable multi-channel global comparison that defeats a constructed fake-relation family, gives an independent lower covolume, and pays all local/Archimedean costs without assuming abc/Vojta/GP/AP4. The branch PR #13 remains open and is anchored to an older CP-059 main snapshot; CP-061 on main explicitly leaves ULS-P1 unmet and requests corrections to BP1b, BP4 and BP5.3 at their stated scopes.
+
+A supporting Relative Addition Geometry branch E is also unmerged; its RAG-P1 promotion gate remains unmet.
+
+### Evidence boundary
+
+The December 7 Alpöge release is a 41-file Lean statement archive, not a proof archive. All 41 theorem declarations end in `sorry`; the proposed absolute-shtuka item has no file. The Waterloo notes describe the declarations but explicitly say the files were not compiled and hand-written definitions were not checked against standard definitions. The external research repository uses the announced declarations as targets and does not mirror the archive.
+
+The external repository's many "proved here" labels describe arguments authored in that repository. They are not equivalent to independent expert acceptance or Lean-kernel verification. Its own status ledger and workflow preserve that distinction.
+
+### Strategic correction to Absolute Loom
+
+The earlier WTL-to-Lean monoid round-trip remains a useful enabling engineering test, but it is not the mathematical research itself and should not displace the actual bottleneck. The immediate research task is to understand and independently audit one bounded, source-grounded lemma from the external programme, including its hypotheses, exact inputs, proof dependencies, computational receipts, and unresolved global comparison. WTL/Lean integration should be used where it materially improves that audit, not treated as a substitute for the mathematics.
+
+Primary reading map:
+- External overview: `README.md`, `GUIDE.md`, `MASTER_PLAN.md`, `manuscript/STATUS.md`.
+- Mathematical foundation: `manuscript/00-framework.md` through `03-global-comparison.md`, then `16-global-cornerstone.md`.
+- Current coordinator state: `checkpoints/CP-061-relative-duality-and-global-lifting.md`.
+- Main constructive research: branch `research/F0-5c-C-additive-period-geometry`, handoff `research/additive-period-geometry/HANDOFF.md`, checkpoint CP-C25.
+- Candidate unified shtuka synthesis: branch `research/F0-5c-F-unified-logarithmic-shtukas`, handoff `research/unified-logarithmic-shtukas/HANDOFF.md`, promotion gate ULS-P1.
+- Relative Addition Geometry: `research/relative-addition-geometry/PROMOTION.md`.
