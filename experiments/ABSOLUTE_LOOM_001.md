@@ -118,3 +118,18 @@ If the full materials do not become available, this experiment remains blocked; 
 **Wonder is permission to investigate, not permission to skip verification.**  
 A hypothesis may be bold; its evidence ledger must be exact.  
 A theorem is established here only when its statement is faithful, its proof is complete, and its verification is reproducible.
+
+
+## Repository reconnaissance · 2026-12-08
+
+Inspected the canonical `wayglass/current` branch after recording the charter.
+
+- The runtime entry point is `lib/wyrdrune/wyrdrune.cjs`, delegating to `runtime.mjs`; the current surface language is the eight-phase Möbius execution form.
+- A bounded tensor IR already exists in `lib/wyrdrune/tensor-ir.cjs` with a WTL bridge in `tensor-wtl-bridge.cjs`. This is a useful typed-IR precedent, but it is tensor-domain-specific and must not be misrepresented as a general mathematical IR.
+- The existing `lib/wyrdrune/conformance.test.cjs` harness is backend-agnostic and uses shared WCE-1 canonical encoding vectors, providing a natural pattern for cross-backend conformance.
+- The canonical Soma Nova page already specifies typed AST/IR, capability-scoped execution, provenance receipts, and reuse of the existing Wayglass program store. Absolute Loom must extend these foundations without creating a second executor.
+- The existing Supabase project is healthy; the inspected public schema already contains the canonical Wayglass program, revision, and run tables. No database change is justified for the first experiment.
+
+### Consequence for implementation
+
+Do not force mathematical declarations into the existing eight-phase Möbius grammar, and do not overload the tensor IR. The next implementation design should define a separate, domain-neutral mathematical signature/term layer that can be embedded in the existing WTL compiler pipeline and lowered to Lean. Reuse the current canonical encoding and conformance conventions. First prove the bridge on a monoid; only then consider richer structures.
