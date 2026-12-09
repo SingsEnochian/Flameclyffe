@@ -7,8 +7,9 @@
 - Rowan identified `xrsuryfupazaacxvgzrf` as the new Wayglass backend and `rufrmjyusalnifpegllj` as the historical Flameclyffe source.
 - The connected Supabase tools list only the historical project. Direct connector reads of the new project return `INVALID_ARGUMENT`; the granted connection scopes alone do not establish access to that project.
 - Rowan's signed-in Supabase Explorer dashboard opens the new project. A read-only `information_schema.tables` query on 9 December returned `auth: 27`, `realtime: 3`, `storage: 10`, `vault: 1` base tables and **no application tables in `public`**. This proves dashboard SQL access, not connector access or a writable application schema.
+- The saved `WAYGLASS-002` query `select (select count(*) from auth.users) as registered_users, (select count(*) from auth.identities) as linked_identities;` returned **0 registered users and 0 linked identities** on 9 December. No Supabase owner identity exists there yet to bind to the House session. This does not imply that the existing House sign-in is broken.
 - The historical project's `starwell-ai-repository-handling-rules` codex record remains unchanged. A connector `UPDATE` failed with `cannot execute UPDATE in a read-only transaction`; a follow-up read confirmed the amendment was absent.
-- The new project's nine Explorer notebooks were saved with project-specific investigation notes. `WAYGLASS-001` also has an executable schema inventory query whose observed result is above. Other notebooks are method scaffolds, not completed experiments.
+- The new project's nine Explorer notebooks were saved with project-specific investigation notes. `WAYGLASS-001` and `WAYGLASS-002` have executable read-only queries with the observed results above. The other notebooks are method scaffolds, not completed experiments.
 
 ## Notebook index
 
