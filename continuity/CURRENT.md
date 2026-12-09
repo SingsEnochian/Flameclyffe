@@ -13,6 +13,8 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 ## Latest checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
+- **Session:** [Cryptographic agility impact review](sessions/2026-12-08-cryptographic-agility.md).
+- **Withness:** [Cryptographic agility review](withness/2026-12-08-cryptographic-agility.md).
 - **Held:** Actual production use of the AR-anchor helper and the full TLS/authentication/key-establishment inventory remain unverified. No cryptographic code, key material, authentication configuration, RLS policy, deployment, or quantum runtime was changed.
 - **Next:** Verify live use sites and inventory production cryptographic dependencies before specifying or implementing algorithm migration.
 
