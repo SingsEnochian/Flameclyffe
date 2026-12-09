@@ -182,3 +182,17 @@ Primary reading map:
 - Main constructive research: branch `research/F0-5c-C-additive-period-geometry`, handoff `research/additive-period-geometry/HANDOFF.md`, checkpoint CP-C25.
 - Candidate unified shtuka synthesis: branch `research/F0-5c-F-unified-logarithmic-shtukas`, handoff `research/unified-logarithmic-shtukas/HANDOFF.md`, promotion gate ULS-P1.
 - Relative Addition Geometry: `research/relative-addition-geometry/PROMOTION.md`.
+
+
+### Foundational connection: Scholze–Stefanich Gestalten and the multiplicative monoid
+
+A primary source behind the relative-addition research is Peter Scholze's *Geometry and Higher Category Theory* (2026 lecture notes, joint work with Germán Stefanich), especially Lecture XIII, pp. 116–118. It defines a Gestalt `Mon` parametrizing ultrametrized multiplicative monoids with zero and a chosen map `Q/Z -> M`, subject to compatibility axioms for the metric and roots of unity. The notes state Conjecture 13.7: a map from the non-Archimedean Berkovich-motive object to `Mon` is surjective. The notes explain that this would mean normed ring stacks can be constructed from metrized monoid stacks, with compatible addition after passing to a cover of the base Gestalt. This is an explicit conjectural bridge from multiplicative structure toward addition, not a theorem that arbitrary multiplicative monoids automatically acquire addition.
+
+This is conceptually close to the question explored by Relative Addition Geometry (F0.5c-E), but the repository explicitly says its elementary local model is not a construction in the full Gestalt `Mon`. The arithmetic comparison, global norm bounds and promotion gate remain open.
+
+Relevant established technical background:
+- Garoufalidis, Scholze, Wheeler and Zagier, *The Habiro ring of a number field*, arXiv:2412.04241: Frobenius-glued root-of-unity expansions and modules graded by K3 of a number field.
+- Ferdinand Wagner, *q-Hodge complexes over the Habiro ring*, arXiv:2510.04782: under stated q-Hodge filtration hypotheses, constructs q-Hodge complexes descending to the Habiro ring.
+- Kings' elliptic polylogarithm/Eisenstein-class literature supplies the arithmetic cohomology ingredients used in the additive-period route.
+
+These are genuine mathematical antecedents. They do not by themselves prove the proposed absolute-shtuka synthesis or the missing abc-equivalent global comparison.
