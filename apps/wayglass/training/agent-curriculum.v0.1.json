@@ -2,6 +2,7 @@
   "schema": "wayglass.agent-curriculum/v0.1",
   "doctrine": "docs/wayglass/WAYGLASS_AGENT_DOCTRINE_AND_CURRICULUM_V0_1.md",
   "principle": "Evidence is an instrument, not a gate.",
+  "rules_of_engagement_amendment": "docs/wayglass/WAYGLASS_CORE_RULE.md#rules-of-engagement-amendment--9-december-2026",
   "passages": [
     {
       "id": "orientation",

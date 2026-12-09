@@ -8,6 +8,8 @@
 
 ## Preamble
 
+The 9 December 2026 Rowan-side Rules of Engagement amendment in `docs/wayglass/WAYGLASS_CORE_RULE.md` governs inquiry here: Wonder First, exploration before convergence, and provisional alternatives without a perfection threshold. DEEP Observer and PREMAQC keep measured readings, firsthand witness, interpretations and open hypotheses distinct; factual claims still need their appropriate evidence. Existing consent, privacy, append-only correction and replay boundaries remain in force.
+
 Observer exists to cultivate honest observation.
 
 It does not manufacture meaning, compel outcomes, or replace human judgement. It creates a place where first-hand experience, measured context, human interpretation, generative interpretation, and memory may meet in a transparent, traceable, and continuously examinable dialogue.
