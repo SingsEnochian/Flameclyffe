@@ -265,7 +265,7 @@
       "status": "external-mathematical-research-corpus-located-and-mapped; independent bounded-lemma-audit-pending",
       "record": "experiments/ABSOLUTE_LOOM_001.md",
       "baseline_commit": "e08dc73b4ac0ea8401d961786805bc847043037e",
-      "charter_commit": "e534702c6e763aced15eaaa28bbf9d65ee8d5164",
+      "charter_commit": "a09e9a9081bcf7f8533ffc2099a4f36d23a1e418",
       "scope": [
         "mathematical-unification-hypothesis",
         "absolute-shtuka-source-review",
@@ -292,6 +292,16 @@
         "central_open_problem": "independent global arithmetic comparison / stable cotangent height bound; AP4/GP/abc/Vojta not proved",
         "source_boundary": "41 Lean declarations are statement-only and end in sorry; absolute-shtuka candidate itself has no archive file.",
         "research_map": "experiments/ABSOLUTE_LOOM_001.md"
+      },
+      "foundational_connection": {
+        "source": "Peter Scholze, Geometry and Higher Category Theory (2026), Lecture XIII",
+        "location": "pp. 116-118; Gestalt Mon and Conjecture 13.7",
+        "claim_boundary": "Conjectural surjectivity from non-Archimedean Berkovich motives to ultrametrized multiplicative monoids; would enable normed ring stacks / compatible addition after a base Gestalt cover. Not an established universal addition theorem.",
+        "papers": [
+          "arXiv:2412.04241",
+          "arXiv:2510.04782"
+        ],
+        "note": "The Relative Addition Geometry branch is inspired by this line but does not construct the full Gestalt Mon."
       }
     }
   ]
