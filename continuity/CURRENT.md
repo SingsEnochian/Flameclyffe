@@ -10,6 +10,12 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 2. Check the latest dated entries in [sessions](sessions/), [discoveries](discoveries/), and [withness](withness/), plus the earlier [conversation continuity checkpoint](../docs/wayglass/CONVERSATION_CONTINUITY.md).
 3. Verify the current branch, relevant source, and receipts before treating a prior status as current. Distinguish observed results, proposals, and unknowns.
 
+## Latest checkpoint · 2026-12-08
+
+- **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
+- **Held:** Actual production use of the AR-anchor helper and the full TLS/authentication/key-establishment inventory remain unverified. No cryptographic code, key material, authentication configuration, RLS policy, deployment, or quantum runtime was changed.
+- **Next:** Verify live use sites and inventory production cryptographic dependencies before specifying or implementing algorithm migration.
+
 ## Return point · 2026-12-06
 
 - **Established:** A versioned, public-safe conversation handoff in the existing canonical repository.
