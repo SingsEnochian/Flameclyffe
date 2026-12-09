@@ -262,10 +262,10 @@
     {
       "id": "ABSOLUTE-LOOM-001",
       "date": "2026-12-08",
-      "status": "research-charter-and-repository-reconnaissance-recorded; monoid-to-Lean-bridge-implementation-pending",
+      "status": "external-mathematical-research-corpus-located-and-mapped; independent bounded-lemma-audit-pending",
       "record": "experiments/ABSOLUTE_LOOM_001.md",
       "baseline_commit": "e08dc73b4ac0ea8401d961786805bc847043037e",
-      "charter_commit": "befbc007254365de68c6f6fefd4cd18e56743616",
+      "charter_commit": "e534702c6e763aced15eaaa28bbf9d65ee8d5164",
       "scope": [
         "mathematical-unification-hypothesis",
         "absolute-shtuka-source-review",
@@ -281,6 +281,17 @@
         "bridge": "lib/wyrdrune/tensor-wtl-bridge.cjs",
         "conformance": "lib/wyrdrune/conformance.test.cjs (backend-agnostic; WCE-1 vectors)",
         "decision": "Design a domain-neutral mathematical signature/term layer; do not overload the eight-phase Möbius grammar or tensor IR."
+      },
+      "external_research": {
+        "repository": "JoseBrox/Absolute-shtukas-reverse-engineering",
+        "main_sha": "ff756b3ac116acfa7f707cddf66429a04a277cf4",
+        "latest_checkpoint": "CP-061",
+        "primary_branch": "research/F0-5c-C-additive-period-geometry",
+        "candidate_synthesis_branch": "research/F0-5c-F-unified-logarithmic-shtukas",
+        "synthesis_status": "PR-13-open; ULS-P1-not-satisfied; requires correction/audit at BP1b, BP4, BP5.3",
+        "central_open_problem": "independent global arithmetic comparison / stable cotangent height bound; AP4/GP/abc/Vojta not proved",
+        "source_boundary": "41 Lean declarations are statement-only and end in sorry; absolute-shtuka candidate itself has no archive file.",
+        "research_map": "experiments/ABSOLUTE_LOOM_001.md"
       }
     }
   ]
