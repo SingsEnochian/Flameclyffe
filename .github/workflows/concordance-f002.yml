@@ -1,0 +1,23 @@
+name: CONCORDANCE F002 finite solver tests
+on:
+  push:
+    branches:
+      - research/concordance-f002-wayglass-20261210
+    paths:
+      - 'experiments/concordance-f002/**'
+      - '.github/workflows/concordance-f002.yml'
+  pull_request:
+    paths:
+      - 'experiments/concordance-f002/**'
+      - '.github/workflows/concordance-f002.yml'
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test experiments/concordance-f002/test-solver.cjs
