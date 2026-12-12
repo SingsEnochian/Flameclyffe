@@ -27,7 +27,8 @@ def receipt(**fields):
             "backend": BACKEND, "shots": SHOTS, **fields}
     path = Path(os.environ["IBM_JOB_RECEIPT"])
     path.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(data, sort_keys=True), flush=True)
+    print(json.dumps({key: value for key, value in data.items()
+                      if key not in ("shotRecords", "jointCounts")}, sort_keys=True), flush=True)
 
 
 def load_circuit():
@@ -84,12 +85,13 @@ def main():
             if any(len(bits) != SHOTS for bits in strings.values()):
                 raise ValueError("Provider shot count differs from authorization")
             fields["counts"] = {name: dict(Counter(bits)) for name, bits in strings.items()}
-            fields["jointCounts"] = dict(Counter(
-                " ".join((c, s, o)) for c, s, o in zip(
-                    strings["control"], strings["shuffled"], strings["original"]
-                )
-            ))
+            records = [" ".join((c, s, o)) for c, s, o in zip(
+                strings["control"], strings["shuffled"], strings["original"]
+            )]
+            fields["shotRecords"] = records
+            fields["jointCounts"] = dict(Counter(records))
             fields["jointOrder"] = "control shuffled original"
+            fields["shotOrder"] = "Qiskit sampler array order"
         receipt(**fields)
         return
 
