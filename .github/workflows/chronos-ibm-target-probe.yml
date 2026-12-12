@@ -10,7 +10,7 @@ on:
       circuit:
         description: Authorized circuit
         type: choice
-        options: [original, max1, chronos-foundation-001]
+        options: [original, max1, chronos-foundation-001, astra1, astra2, astra3]
         default: original
       permit:
         description: Exact submission permit (submit only)
@@ -70,9 +70,14 @@ jobs:
           IBM_SUBMISSION_PERMIT: ${{ inputs.permit }}
           IBM_JOB_ID: ${{ inputs.job_id }}
           IBM_JOB_RECEIPT: ${{ runner.temp }}/ibm-job-receipt.json
+          ASTRA_QASM_01_B64: ${{ secrets.ASTRA_QASM_01_B64 }}
+          ASTRA_QASM_02_B64: ${{ secrets.ASTRA_QASM_02_B64 }}
+          ASTRA_QASM_03_B64: ${{ secrets.ASTRA_QASM_03_B64 }}
         run: |
           if [ "${{ inputs.circuit }}" = "chronos-foundation-001" ]; then
             python experiments/quantum-circuit-lab/chronos_foundation_ibm_job.py
+          elif [[ "${{ inputs.circuit }}" == astra* ]]; then
+            python experiments/quantum-circuit-lab/astra_requests_ibm_job.py
           else
             python experiments/quantum-circuit-lab/veilturn_anchor2_ibm_job.py
           fi
