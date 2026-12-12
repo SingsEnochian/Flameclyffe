@@ -23,3 +23,8 @@ test('host authorization, Feather, cut rejection',async()=>{
  await assert.rejects(runExperiment({principal,signal:c.signal}),/Feather/);
  assert.throws(()=>phaseSweep({kind:'chronos.phase-sweep/v1',qubits:2,angles:[0],cut:true}));
 });
+
+test('cannot emit a fabricated simulation without executing CHRONOS',async()=>{
+ const source='mobius scoped { perceive {} compress {} release {} verify { require true; } integrate {} choose {} return { emit {kind:"deep.quantum-observation/v1",evidence:"exact-simulation",hardware:false}; } transcend {} }';
+ await assert.rejects(runExperiment({principal,source}),/Observation does not match/);
+});
