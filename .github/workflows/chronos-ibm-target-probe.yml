@@ -1,6 +1,9 @@
 name: CHRONOS IBM target probe
 on:
   workflow_dispatch:
+  push:
+    branches: ['rarity/ibm-runtime-diagnostic-20261212']
+    paths: ['.github/workflows/chronos-ibm-target-probe.yml', 'experiments/quantum-circuit-lab/transduction_001_r1_stage_v.py']
 permissions:
   contents: read
 jobs:
