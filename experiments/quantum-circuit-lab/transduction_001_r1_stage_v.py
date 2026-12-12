@@ -127,7 +127,9 @@ def main() -> None:
             continue
         qubits = tuple(isa.find_bit(q).index for q in item.qubits)
         if not backend.target.instruction_supported(operation_name=item.operation.name, qargs=qubits):
-            raise RuntimeError("Unsupported physical instruction placement")
+            raise RuntimeError(
+                f"Unsupported physical instruction placement: {item.operation.name} on {qubits}"
+            )
     receipt = {"schema": "chronos.ibm-target-probe/v1", "observed_at": datetime.now(timezone.utc).isoformat(), "backend": backend.name, "authenticated": True, "fractional_rzz": fractional_rzz, "operations": sorted(backend.target.operation_names), "compiled_counts": dict(isa.count_ops()), "depth": isa.depth(), "hardware_job_submitted": False}
     print(json.dumps(receipt, sort_keys=True))
     if os.environ.get("IBM_PROBE_RECEIPT"):
@@ -140,5 +142,8 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print("Diagnostic failed:", type(exc).__name__)
+        if isinstance(exc, RuntimeError) and str(exc).startswith("Unsupported physical instruction placement:"):
+            print("Diagnostic failed:", exc)
+        else:
+            print("Diagnostic failed:", type(exc).__name__)
         raise SystemExit(1) from None
