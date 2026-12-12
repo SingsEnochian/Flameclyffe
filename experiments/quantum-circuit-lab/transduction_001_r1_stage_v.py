@@ -5,6 +5,9 @@ replacement for the complete TRANSDUCTION-001-R1 source circuit and does
 not submit a hardware job.
 """
 from math import pi
+import os
+import json
+from datetime import datetime, timezone
 
 import numpy as np
 from qiskit import QuantumCircuit
@@ -68,21 +71,26 @@ def main() -> None:
         )
     print("PASS: all three two-qubit unitary comparisons")
 
-    service = QiskitRuntimeService()
+    token = os.environ.get('IBM_QUANTUM_TOKEN') or os.environ.get('IBM_CLOUD_API_KEY')
+    instance = os.environ.get('IBM_QUANTUM_INSTANCE')
+    kwargs = {'channel': 'ibm_quantum_platform', 'token': token} if token else {}
+    if instance:
+        kwargs['instance'] = instance
+    service = QiskitRuntimeService(**kwargs)
+    print('Accessible backends:', sorted(b.name for b in service.backends()))
     source = build_stage_v()
     print("Source operations:", source.count_ops())
 
     # Optional capability probe on this exact backend.
+    fractional_rzz = None
     try:
         fractional_backend = service.backend(
             BACKEND_NAME, use_fractional_gates=True
         )
-        print(
-            "Fractional RZZ exposed:",
-            "rzz" in fractional_backend.target.operation_names,
-        )
+        fractional_rzz = "rzz" in fractional_backend.target.operation_names
+        print("Fractional RZZ exposed:", fractional_rzz)
     except Exception as exc:
-        print("Fractional-gate target unavailable:", repr(exc))
+        print("Fractional-gate target unavailable:", type(exc).__name__)
 
     # Portable path: compile for the conventional backend target.
     backend = service.backend(BACKEND_NAME, use_fractional_gates=False)
@@ -114,8 +122,23 @@ def main() -> None:
     print("PASS: transpiled fragment matches the selected backend target")
     print("Depth:", isa.depth())
     print("Two-qubit operations:", isa.num_nonlocal_gates())
+    for item in isa.data:
+        if item.operation.name == "barrier":
+            continue
+        qubits = tuple(isa.find_bit(q).index for q in item.qubits)
+        if not backend.target.instruction_supported(operation_name=item.operation.name, qargs=qubits):
+            raise RuntimeError("Unsupported physical instruction placement")
+    receipt = {"schema": "chronos.ibm-target-probe/v1", "observed_at": datetime.now(timezone.utc).isoformat(), "backend": backend.name, "authenticated": True, "fractional_rzz": fractional_rzz, "operations": sorted(backend.target.operation_names), "compiled_counts": dict(isa.count_ops()), "depth": isa.depth(), "hardware_job_submitted": False}
+    print(json.dumps(receipt, sort_keys=True))
+    if os.environ.get("IBM_PROBE_RECEIPT"):
+        with open(os.environ["IBM_PROBE_RECEIPT"], "w", encoding="utf-8") as out:
+            json.dump(receipt, out, indent=2)
     print("No job submitted. Review the complete experiment before execution.")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        print("Diagnostic failed:", type(exc).__name__)
+        raise SystemExit(1) from None
