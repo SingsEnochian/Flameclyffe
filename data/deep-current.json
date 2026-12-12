@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-11T10:02:52.036Z",
+  "generated_at": "2026-12-12T03:33:43.407Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-11T05:00",
+    "time": "2026-12-11T22:30",
     "sky": "Night",
     "current": {
-      "time": "2026-12-11T05:00",
+      "time": "2026-12-11T22:30",
       "interval": 900,
-      "temperature_2m": 49.5,
-      "relative_humidity_2m": 68,
+      "temperature_2m": 46.7,
+      "relative_humidity_2m": 74,
       "is_day": 0,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 0,
       "cloud_cover": 0,
-      "pressure_msl": 1018.1,
-      "wind_speed_10m": 9.3,
-      "wind_direction_10m": 295
+      "pressure_msl": 1022.6,
+      "wind_speed_10m": 4.5,
+      "wind_direction_10m": 317
     }
   },
   "space_weather": {
     "kp": {
-      "value": 0.67,
-      "time_tag": "2026-12-11T06:00:00",
-      "a_running": 3
+      "value": 2.33,
+      "time_tag": "2026-12-12T00:00:00",
+      "a_running": 9
     },
     "solar_wind": {
-      "time_tag": "2026-12-11T09:59:00Z",
-      "bz": 1,
-      "bt": 6,
+      "time_tag": "2026-12-12T03:29:00Z",
+      "bz": -3,
+      "bt": 5,
       "density": null,
-      "speed": 403
+      "speed": 422
     }
   },
   "moon": {
-    "age_days": 1.97,
-    "illumination": 4.3,
+    "age_days": 2.7,
+    "illumination": 8,
     "name": "Waxing Crescent"
   },
   "field": {
-    "P": 0.5166666666666668,
+    "P": 0.5666666666666669,
     "C": 0.73,
-    "R": 0.8308333333333333,
-    "E": 0.5493956043956043,
-    "M": 0.043,
+    "R": 0.8066666666666666,
+    "E": 0.766043956043956,
+    "M": 0.08,
     "A": 0.7646153846153847,
     "Q": null,
-    "dpdt": 0.8308333333333333,
+    "dpdt": 0.8066666666666666,
     "dynamic_axes": [
       "P",
       "C",
