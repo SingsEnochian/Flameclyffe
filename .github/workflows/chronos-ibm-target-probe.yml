@@ -1,0 +1,35 @@
+name: CHRONOS IBM target probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'qiskit>=2,<3' 'qiskit-ibm-runtime>=0.40,<1' numpy
+      - name: Read-only backend and ISA validation
+        env:
+          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+          IBM_CLOUD_API_KEY: ${{ secrets.IBM_CLOUD_API_KEY }}
+          IBM_QUANTUM_INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
+          IBM_PROBE_RECEIPT: ${{ runner.temp }}/ibm-target-receipt.json
+        run: |
+          if [ -z "$IBM_QUANTUM_TOKEN" ] && [ -z "$IBM_CLOUD_API_KEY" ]; then
+            echo "IBM credential secret not configured for this workflow"
+            exit 1
+          fi
+          python experiments/quantum-circuit-lab/transduction_001_r1_stage_v.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ibm-target-receipt
+          path: ${{ runner.temp }}/ibm-target-receipt.json
+          if-no-files-found: error
+          retention-days: 7
