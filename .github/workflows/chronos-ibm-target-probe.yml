@@ -8,9 +8,9 @@ on:
         options: [probe, submit, status]
         default: probe
       circuit:
-        description: Authorized Anchor 2 circuit variant
+        description: Authorized circuit
         type: choice
-        options: [original, max1]
+        options: [original, max1, chronos-foundation-001]
         default: original
       permit:
         description: Exact submission permit (submit only)
@@ -69,12 +69,17 @@ jobs:
           IBM_JOB_VARIANT: ${{ inputs.circuit }}
           IBM_SUBMISSION_PERMIT: ${{ inputs.permit }}
           IBM_JOB_ID: ${{ inputs.job_id }}
-          IBM_JOB_RECEIPT: ${{ runner.temp }}/veilturn-anchor2-ibm-receipt.json
-        run: python experiments/quantum-circuit-lab/veilturn_anchor2_ibm_job.py
+          IBM_JOB_RECEIPT: ${{ runner.temp }}/ibm-job-receipt.json
+        run: |
+          if [ "${{ inputs.circuit }}" = "chronos-foundation-001" ]; then
+            python experiments/quantum-circuit-lab/chronos_foundation_ibm_job.py
+          else
+            python experiments/quantum-circuit-lab/veilturn_anchor2_ibm_job.py
+          fi
       - uses: actions/upload-artifact@v4
         if: (inputs.quantum_action == 'submit' || inputs.quantum_action == 'status') && always()
         with:
-          name: veilturn-anchor2-ibm-receipt
-          path: ${{ runner.temp }}/veilturn-anchor2-ibm-receipt.json
+          name: ibm-job-receipt
+          path: ${{ runner.temp }}/ibm-job-receipt.json
           if-no-files-found: warn
           retention-days: 30
