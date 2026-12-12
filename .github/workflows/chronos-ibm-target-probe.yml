@@ -7,6 +7,11 @@ on:
         type: choice
         options: [probe, submit, status]
         default: probe
+      circuit:
+        description: Authorized Anchor 2 circuit variant
+        type: choice
+        options: [original, max1]
+        default: original
       permit:
         description: Exact submission permit (submit only)
         type: string
@@ -61,6 +66,7 @@ jobs:
           IBM_CLOUD_API_KEY: ${{ secrets.IBM_CLOUD_API_KEY }}
           IBM_QUANTUM_INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
           IBM_JOB_ACTION: ${{ inputs.quantum_action }}
+          IBM_JOB_VARIANT: ${{ inputs.circuit }}
           IBM_SUBMISSION_PERMIT: ${{ inputs.permit }}
           IBM_JOB_ID: ${{ inputs.job_id }}
           IBM_JOB_RECEIPT: ${{ runner.temp }}/veilturn-anchor2-ibm-receipt.json

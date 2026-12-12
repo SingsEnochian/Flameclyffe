@@ -9,20 +9,33 @@ from pathlib import Path
 from qiskit import qasm3, transpile
 from qiskit.circuit import CircuitInstruction
 from qiskit.circuit.library import RZZGate
-from qiskit.quantum_info import Operator
+from qiskit.quantum_info import Operator, Statevector
 from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
 
 
-SOURCE = Path(__file__).with_name("veilturn-anchor2-20261212.qasm")
-SOURCE_SHA256 = "23190bc01e103095b39fe839461959c989d665de816243014f858aae04ad6b35"
+VARIANT = os.environ.get("IBM_JOB_VARIANT", "original")
+if VARIANT not in ("original", "max1"):
+    raise ValueError("Unknown IBM job circuit variant")
+MAX1 = VARIANT == "max1"
+SOURCE = Path(__file__).with_name(
+    "veilturn-anchor2-max1-20261212.qasm" if MAX1 else "veilturn-anchor2-20261212.qasm"
+)
+SOURCE_SHA256 = (
+    "1fa8a0f4126ab9ad11ea5d6e61bee0b1d458202b1316ea194b48a4e37b029bcb"
+    if MAX1 else "23190bc01e103095b39fe839461959c989d665de816243014f858aae04ad6b35"
+)
 BACKEND = "ibm_kingston"
 SHOTS = 8192
-PERMIT = "veilturn-anchor2-20261212-ibm_kingston-8192-23190bc0"
-TAG = "veilturn-anchor2-20261212-23190bc0"
+PERMIT = (
+    "veilturn-anchor2-max1-20261212-ibm_kingston-8192-1fa8a0f4"
+    if MAX1 else "veilturn-anchor2-20261212-ibm_kingston-8192-23190bc0"
+)
+TAG = "veilturn-anchor2-" + ("max1-1fa8a0f4" if MAX1 else "20261212-23190bc0")
 
 
 def receipt(**fields):
-    data = {"schema": "veilturn-anchor2/ibm-job/v1", "qasmSha256": SOURCE_SHA256,
+    schema = "veilturn-anchor2-max1/ibm-job/v1" if MAX1 else "veilturn-anchor2/ibm-job/v1"
+    data = {"schema": schema, "qasmSha256": SOURCE_SHA256,
             "backend": BACKEND, "shots": SHOTS, **fields}
     output = Path(os.environ["IBM_JOB_RECEIPT"])
     output.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
@@ -34,8 +47,14 @@ def load_circuit():
     if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:
         raise ValueError("QASM differs from the authorized source hash")
     original = qasm3.loads(raw.decode("utf-8"))
-    if original.num_qubits != 8 or original.num_clbits != 8 or original.count_ops().get("measure") != 7:
+    if original.num_qubits != 8 or original.num_clbits != 8 or original.count_ops().get("measure") != (8 if MAX1 else 7):
         raise ValueError("Unexpected circuit dimensions or measurements")
+    if MAX1:
+        if original.count_ops().get("x") != 8 or not math.isclose(
+            Statevector.from_instruction(original.remove_final_measurements(inplace=False))
+            .probabilities_dict().get("11111111", 0), 1.0, abs_tol=1e-12
+        ):
+            raise ValueError("Maximum-one circuit no longer prepares all eight bits")
     gates = [(index, item) for index, item in enumerate(original.data) if item.operation.name == "rzz"]
     if len(gates) != 1:
         raise ValueError("Exactly one RZZ gate is required")
