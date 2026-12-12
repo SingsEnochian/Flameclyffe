@@ -111,7 +111,7 @@ def main() -> None:
     unsupported = {
         item.operation.name
         for item in isa.data
-        if not getattr(item.operation, "directive", False)
+        if item.operation.name != "barrier"
         and item.operation.name not in backend.target.operation_names
     }
     if unsupported:
@@ -122,11 +122,20 @@ def main() -> None:
     print("PASS: transpiled fragment matches the selected backend target")
     print("Depth:", isa.depth())
     print("Two-qubit operations:", isa.num_nonlocal_gates())
+    print("Checking physical instruction placement")
     for item in isa.data:
         if item.operation.name == "barrier":
             continue
         qubits = tuple(isa.find_bit(q).index for q in item.qubits)
-        if not backend.target.instruction_supported(operation_name=item.operation.name, qargs=qubits):
+        try:
+            supported = backend.target.instruction_supported(
+                operation_name=item.operation.name, qargs=qubits
+            )
+        except Exception as exc:
+            raise RuntimeError(
+                f"Target query failed for {item.operation.name} on {qubits}: {type(exc).__name__}"
+            ) from None
+        if not supported:
             raise RuntimeError(
                 f"Unsupported physical instruction placement: {item.operation.name} on {qubits}"
             )
@@ -142,7 +151,9 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        if isinstance(exc, RuntimeError) and str(exc).startswith("Unsupported physical instruction placement:"):
+        if isinstance(exc, RuntimeError) and str(exc).startswith((
+            "Unsupported physical instruction placement:", "Target query failed for "
+        )):
             print("Diagnostic failed:", exc)
         else:
             print("Diagnostic failed:", type(exc).__name__)
