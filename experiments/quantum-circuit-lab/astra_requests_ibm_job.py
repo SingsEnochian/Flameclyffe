@@ -42,7 +42,8 @@ def load_circuit():
     encoded = os.environ.get(f"ASTRA_QASM_0{NUMBER}_B64")
     if not encoded:
         raise ValueError("Private QASM secret is missing")
-    raw = base64.b64decode(encoded, validate=False)
+    # Windows PowerShell can prepend a UTF-8 BOM when piping text into gh.
+    raw = base64.b64decode(encoded.lstrip("\ufeff").strip(), validate=True)
     if hashlib.sha256(raw).hexdigest() != SHA256:
         raise ValueError("QASM differs from the authorized file hash")
     circuit = qasm3.loads(raw.decode("utf-8"))
