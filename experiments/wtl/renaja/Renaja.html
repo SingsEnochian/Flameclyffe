@@ -1,0 +1,96 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Renaja · Wyrdrune</title>
+<style>
+body{background:#091823;color:#f5ead6;margin:6vh auto;padding:0 6%;max-width:720px;font:18px/1.5 Georgia}
+h1{font:48px Georgia;margin:12px 0}small,strong{color:#89dfcf}textarea,pre{box-sizing:border-box;width:100%;background:#112a38;color:#dafaf6;border:1px solid #518886;padding:16px;font:16px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px}
+button{padding:12px 20px;background:#f2c486;color:#10212b;border:0;border-radius:25px;font:bold 16px Georgia;margin:10px 6px 10px 0}
+</style>
+<small>WYRDRUNE  /  EXPERIMENT 001</small>
+<h1>Renaja</h1>
+<p>What if two paths agree on every measurement in one basis, yet lead to opposite outcomes in another?</p>
+<p>Begin with two qubits in the Bell state Φ+. Try a phase flip (Z), a bit flip (X), or both on the first qubit. Each path starts at the same root.</p>
+<label for=source>Wyrdrune · experimental syntax</label>
+<textarea id=source rows=7 spellcheck=false>what if {
+  phase = Z
+  mirror = X
+  dusk = X Z
+  choose phase
+  renaja
+}</textarea>
+<button id=run>Weave</button><button id=back>Renai · return</button><button id=stay>Refuse</button>
+<pre id=out aria-live=polite></pre>
+<p><strong>Renaja</strong> keeps the chosen path and its lineage. <strong>Renai</strong> restores the root and retains the observations. Refuse keeps the current state. Edit the name after choose or choose unchanged.</p>
+<p>Ideal two-qubit simulation. Percentages give the chance of equal bits when both qubits are read in the indicated basis. Each weave begins a fresh trial. Copy the receipt before closing.</p>
+<details><summary>Trial receipt</summary><pre id=log></pre></details>
+<script>
+'use strict';
+// Kelyran lexicon v0.1.0, renai and renaja. Operational meanings proposed here.
+// Run embedded checks with Node from this directory:
+// node -e "require('vm').runInNewContext(require('fs').readFileSync('Renaja.html','utf8').split('<'+'script>')[1].split('</'+'script>')[0],{console})"
+function trial(source) {
+  const lines=source.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(lines.shift()!=='what if {' || lines.pop()!=='}') throw Error('Expected what if { … }');
+  const mode=lines.pop(), pick=/^choose ([a-z]+)$/.exec(lines.pop()||'');
+  if(!pick || !['renai','renaja'].includes(mode)) throw Error('End with choose NAME then renai or renaja');
+  // Real amplitudes in 00,01,10,11 order, scaled by sqrt(2).
+  const root=[1,0,0,1], paths=new Map();
+  function record(name,gates,v) {
+    const [a,b,c,d]=v;
+    paths.set(name,{name,gates,v,ZZ:(a*a+d*d)/2,XX:(1+a*d+b*c)/2});
+  }
+  record('unchanged',[],root);
+  for(const line of lines) {
+    const match=/^([a-z]+)\s*=\s*([XZ](?: +[XZ])*)$/.exec(line);
+    if(!match || paths.has(match[1])) throw Error('Invalid or repeated path: '+line);
+    const gates=match[2].split(/ +/);
+    let v=root;
+    for(const op of gates) {
+      const [a,b,c,d]=v;
+      v=op==='X'?[c,d,a,b]:[a,b,-c,-d];
+    }
+    record(match[1],gates,v);
+  }
+  const choice=paths.get(pick[1]);
+  if(!choice) throw Error('Unknown path '+pick[1]);
+  return {source,paths:[...paths.values()],choice:choice.name,mode,
+    active:mode==='renai'?paths.get('unchanged'):choice,events:[mode]};
+}
+function act(t,action) {
+  if(!['renai','refuse'].includes(action)) throw Error('Unknown action');
+  return {...t,active:action==='renai'?t.paths[0]:t.active,events:[...t.events,action]};
+}
+function check(){
+  const src='what if {\nphase = Z\nmirror = X\ndusk = X Z\necho = Z Z\nchoose phase\nrenaja\n}';
+  const t=trial(src);
+  const assert=x=>{if(!x)throw Error('Regression')};
+  assert(t.paths.map(p=>''+p.ZZ+p.XX).join()==='11,10,01,00,11');
+  assert(t.active.name==='phase' && act(t,'refuse').active===t.active);
+  const back=act(t,'renai');
+  assert(back.active===t.paths[0] && back.paths===t.paths && t.events.length===1);
+  assert(trial(src.replace('renaja','renai')).active.name==='unchanged');
+  assert(trial(src.replace('choose phase','choose unchanged')).active.name==='unchanged');
+  for(const bad of ['phase = H','phase = Z\nphase = X','unchanged = X','other = X']){
+    let failed=false;
+    try{trial(src.replace('phase = Z',bad))}catch{failed=true}
+    assert(failed);
+  }
+}
+check();
+if(typeof document==='undefined') console.log('Renaja checks passed');
+else {
+  const el=id=>document.getElementById(id);
+  let state;
+  function render(){
+    el('out').textContent=state.paths.map(p=>p.name+'   ZZ '+100*p.ZZ+'%   XX '+100*p.XX+'%').join('\n')+
+      '\n\nActive · '+state.active.name+'\n'+state.events.join(' → ');
+    el('log').textContent=JSON.stringify(state,null,2);
+  }
+  el('run').onclick=()=>{
+    try{state=trial(el('source').value);render()}
+    catch(e){el('out').textContent=e.message+'\nPrevious trial preserved.'}
+  };
+  el('back').onclick=()=>{state=act(state,'renai');render()};
+  el('stay').onclick=()=>{state=act(state,'refuse');render()};
+  el('run').click();
+}
+</script></html>
