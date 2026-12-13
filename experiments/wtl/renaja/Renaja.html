@@ -5,28 +5,43 @@ body{background:#091823;color:#f5ead6;margin:6vh auto;padding:0 6%;max-width:720
 h1{font:48px Georgia;margin:12px 0}small,strong{color:#89dfcf}textarea,pre{box-sizing:border-box;width:100%;background:#112a38;color:#dafaf6;border:1px solid #518886;padding:16px;font:16px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px}
 button{padding:12px 20px;background:#f2c486;color:#10212b;border:0;border-radius:25px;font:bold 16px Georgia;margin:10px 6px 10px 0}
 </style>
-<small>WYRDRUNE  /  EXPERIMENT 001</small>
+<small>WYRDRUNE  /  EXPERIMENT 002</small>
 <h1>Renaja</h1>
 <p>What if two paths agree on every measurement in one basis, yet lead to opposite outcomes in another?</p>
 <p>Begin with two qubits in the Bell state Φ+. Try a phase flip (Z), a bit flip (X), or both on the first qubit. Each path starts at the same root.</p>
 <label for=source>Wyrdrune · experimental syntax</label>
-<textarea id=source rows=7 spellcheck=false>what if {
+<textarea id=source rows=8 spellcheck=false>what if {
   phase = Z
   mirror = X
   dusk = X Z
+  distinguish unchanged phase
   choose phase
   renaja
 }</textarea>
 <button id=run>Weave</button><button id=back>Renai · return</button><button id=stay>Refuse</button>
-<pre id=out aria-live=polite></pre>
+<p id=finding></p><pre id=out aria-live=polite></pre>
 <p><strong>Renaja</strong> keeps the chosen path and its lineage. <strong>Renai</strong> restores the root and retains the observations. Refuse keeps the current state. Edit the name after choose or choose unchanged.</p>
 <p>Ideal two-qubit simulation. Percentages give the chance of equal bits when both qubits are read in the indicated basis. Each weave begins a fresh trial. Copy the receipt before closing.</p>
+<h2>Inspect the circuits</h2>
+<p>Each OpenQASM 3 file prepares a fresh pair. These are logical circuits for simulation or transpilation before hardware use.</p>
+<label>Path <select id=path></select></label>
+<label>Basis <select id=basis><option>ZZ</option><option>XX</option><option>YY</option></select></label>
+<pre id=circuit></pre><a style="color:#89dfcf" id=save>Download QASM</a>
+<p>Add a line such as <code>echo = Z Z</code> before <code>distinguish</code>. Change the comparison to <code>distinguish unchanged echo</code> and weave again.</p>
 <details><summary>Trial receipt</summary><pre id=log></pre></details>
 <script>
 'use strict';
 // Kelyran lexicon v0.1.0, renai and renaja. Operational meanings proposed here.
 // Run embedded checks with Node from this directory:
 // node -e "require('vm').runInNewContext(require('fs').readFileSync('Renaja.html','utf8').split('<'+'script>')[1].split('</'+'script>')[0],{console})"
+const bases=['ZZ','XX','YY'];
+function circuit(path,basis){
+  const ops=['OPENQASM 3.0;', 'include "stdgates.inc";','qubit[2] q;','bit[2] c;',
+    'h q[0];','cx q[0], q[1];',...path.gates.map(g=>g.toLowerCase()+' q[0];')];
+  if(basis==='YY') ops.push('sdg q[0];','sdg q[1];');
+  if(basis!=='ZZ') ops.push('h q[0];','h q[1];');
+  return [...ops,'c = measure q;',''].join('\n');
+}
 function trial(source) {
   const lines=source.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(lines.shift()!=='what if {' || lines.pop()!=='}') throw Error('Expected what if { … }');
@@ -36,9 +51,11 @@ function trial(source) {
   const root=[1,0,0,1], paths=new Map();
   function record(name,gates,v) {
     const [a,b,c,d]=v;
-    paths.set(name,{name,gates,v,ZZ:(a*a+d*d)/2,XX:(1+a*d+b*c)/2});
+    paths.set(name,{name,gates,v,ZZ:(a*a+d*d)/2,XX:(1+a*d+b*c)/2,YY:(1-a*d+b*c)/2});
   }
   record('unchanged',[],root);
+  const query=/^distinguish ([a-z]+) ([a-z]+)$/.exec(lines.at(-1)||'');
+  if(query) lines.pop();
   for(const line of lines) {
     const match=/^([a-z]+)\s*=\s*([XZ](?: +[XZ])*)$/.exec(line);
     if(!match || paths.has(match[1])) throw Error('Invalid or repeated path: '+line);
@@ -52,7 +69,11 @@ function trial(source) {
   }
   const choice=paths.get(pick[1]);
   if(!choice) throw Error('Unknown path '+pick[1]);
-  return {source,paths:[...paths.values()],choice:choice.name,mode,
+  const pair=query?query.slice(1):['unchanged',choice.name];
+  const [left,right]=pair.map(name=>paths.get(name));
+  if(!left||!right) throw Error('Unknown comparison path');
+  const distinct=bases.filter(b=>left[b]!==right[b]);
+  return {source,pair,distinct,paths:[...paths.values()],choice:choice.name,mode,
     active:mode==='renai'?paths.get('unchanged'):choice,events:[mode]};
 }
 function act(t,action) {
@@ -64,6 +85,8 @@ function check(){
   const t=trial(src);
   const assert=x=>{if(!x)throw Error('Regression')};
   assert(t.paths.map(p=>''+p.ZZ+p.XX).join()==='11,10,01,00,11');
+  assert(t.distinct.join()==='XX,YY');
+  assert(trial(src.replace('choose phase','choose echo')).distinct.length===0);
   assert(t.active.name==='phase' && act(t,'refuse').active===t.active);
   const back=act(t,'renai');
   assert(back.active===t.paths[0] && back.paths===t.paths && t.events.length===1);
@@ -80,14 +103,30 @@ if(typeof document==='undefined') console.log('Renaja checks passed');
 else {
   const el=id=>document.getElementById(id);
   let state;
+  function show(){
+    const path=state.paths.find(p=>p.name===el('path').value);
+    const basis=el('basis').value;
+    const code=circuit(path,basis);
+    el('circuit').textContent=code;
+    if(el('save').href) URL.revokeObjectURL(el('save').href);
+    el('save').href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));
+    el('save').download='renaja-'+path.name+'-'+basis+'.qasm';
+  }
+  el('path').onchange=el('basis').onchange=show;
   function render(){
-    el('out').textContent=state.paths.map(p=>p.name+'   ZZ '+100*p.ZZ+'%   XX '+100*p.XX+'%').join('\n')+
+    el('finding').textContent=state.pair.join(' and ')+(state.distinct.length?
+      ' differ in '+state.distinct.join(' and ')+'.':' agree in all three tested bases.');
+    el('path').replaceChildren(...state.paths.map(p=>new Option(p.name,p.name)));
+    el('path').value=state.pair[1];
+    el('basis').value=state.distinct[0]||'ZZ';
+    show();
+    el('out').textContent=state.paths.map(p=>p.name+'   ZZ '+100*p.ZZ+'%   XX '+100*p.XX+'%   YY '+100*p.YY+'%').join('\n')+
       '\n\nActive · '+state.active.name+'\n'+state.events.join(' → ');
     el('log').textContent=JSON.stringify(state,null,2);
   }
   el('run').onclick=()=>{
     try{state=trial(el('source').value);render()}
-    catch(e){el('out').textContent=e.message+'\nPrevious trial preserved.'}
+    catch(e){el('finding').textContent='';el('out').textContent=e.message+'\nPrevious trial preserved.'}
   };
   el('back').onclick=()=>{state=act(state,'renai');render()};
   el('stay').onclick=()=>{state=act(state,'refuse');render()};
