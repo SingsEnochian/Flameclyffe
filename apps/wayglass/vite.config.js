@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import {resolve} from 'node:path';
 
 export default defineConfig({
   root: 'apps/wayglass',
@@ -6,6 +7,10 @@ export default defineConfig({
   build: {
     outDir: '../../dist/wayglass',
     emptyOutDir: true,
+    rollupOptions: {input: {
+      main: resolve('apps/wayglass/index.html'),
+      earthGateBreath: resolve('apps/wayglass/earth-gate-breath.html'),
+    }},
   },
   server: {
     host: '127.0.0.1',
