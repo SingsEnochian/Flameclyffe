@@ -5,27 +5,29 @@ body{background:#091823;color:#f5ead6;margin:6vh auto;padding:0 6%;max-width:720
 h1{font:48px Georgia;margin:12px 0}small,strong{color:#89dfcf}textarea,pre{box-sizing:border-box;width:100%;background:#112a38;color:#dafaf6;border:1px solid #518886;padding:16px;font:16px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px}
 button{padding:12px 20px;background:#f2c486;color:#10212b;border:0;border-radius:25px;font:bold 16px Georgia;margin:10px 6px 10px 0}
 </style>
-<small>WYRDRUNE  /  EXPERIMENT 002</small>
+<small>WYRDRUNE  /  EXPERIMENT 003</small>
 <h1>Renaja</h1>
-<p>What if two paths agree on every measurement in one basis, yet lead to opposite outcomes in another?</p>
-<p>Begin with two qubits in the Bell state Φ+. Try a phase flip (Z), a bit flip (X), or both on the first qubit. Each path starts at the same root.</p>
+<p>What if two paths agree on ZZ, XX and YY, yet lead to opposite outcomes in another?</p>
+<p>Begin with two qubits in the Bell state Φ+. Try a phase flip (Z), a bit flip (X), or a Hadamard (H) on the first qubit. Each path starts at the same root.</p>
 <label for=source>Wyrdrune · experimental syntax</label>
-<textarea id=source rows=8 spellcheck=false>what if {
+<textarea id=source rows=10 spellcheck=false>what if {
   phase = Z
   mirror = X
   dusk = X Z
-  distinguish unchanged phase
-  choose phase
+  dawn = H
+  twilight = H X Z
+  distinguish dawn twilight
+  choose dawn
   renaja
 }</textarea>
 <button id=run>Weave</button><button id=back>Renai · return</button><button id=stay>Refuse</button>
 <p id=finding></p><pre id=out aria-live=polite></pre>
 <p><strong>Renaja</strong> keeps the chosen path and its lineage. <strong>Renai</strong> restores the root and retains the observations. Refuse keeps the current state. Edit the name after choose or choose unchanged.</p>
-<p>Ideal two-qubit simulation. Percentages give the chance of equal bits when both qubits are read in the indicated basis. Each weave begins a fresh trial. Copy the receipt before closing.</p>
+<p>Ideal two-qubit simulation. Percentages give the chance of equal bits for each setting. XZ reads the first qubit in X and the second in Z. Each weave begins a fresh trial. Copy the receipt before closing.</p>
 <h2>Inspect the circuits</h2>
 <p>Each OpenQASM 3 file prepares a fresh pair. These are logical circuits for simulation or transpilation before hardware use.</p>
 <label>Path <select id=path></select></label>
-<label>Basis <select id=basis><option>ZZ</option><option>XX</option><option>YY</option></select></label>
+<label>Basis <select id=basis><option>ZZ</option><option>XX</option><option>YY</option><option>XZ</option></select></label>
 <pre id=circuit></pre><a style="color:#89dfcf" id=save>Download QASM</a>
 <p>Add a line such as <code>echo = Z Z</code> before <code>distinguish</code>. Change the comparison to <code>distinguish unchanged echo</code> and weave again.</p>
 <details><summary>Trial receipt</summary><pre id=log></pre></details>
@@ -34,12 +36,13 @@ button{padding:12px 20px;background:#f2c486;color:#10212b;border:0;border-radius
 // Kelyran lexicon v0.1.0, renai and renaja. Operational meanings proposed here.
 // Run embedded checks with Node from this directory:
 // node -e "require('vm').runInNewContext(require('fs').readFileSync('Renaja.html','utf8').split('<'+'script>')[1].split('</'+'script>')[0],{console})"
-const bases=['ZZ','XX','YY'];
+const bases=['ZZ','XX','YY','XZ'];
 function circuit(path,basis){
   const ops=['OPENQASM 3.0;', 'include "stdgates.inc";','qubit[2] q;','bit[2] c;',
     'h q[0];','cx q[0], q[1];',...path.gates.map(g=>g.toLowerCase()+' q[0];')];
   if(basis==='YY') ops.push('sdg q[0];','sdg q[1];');
-  if(basis!=='ZZ') ops.push('h q[0];','h q[1];');
+  if(basis==='XZ') ops.push('h q[0];');
+  else if(basis!=='ZZ') ops.push('h q[0];','h q[1];');
   return [...ops,'c = measure q;',''].join('\n');
 }
 function trial(source) {
@@ -51,19 +54,22 @@ function trial(source) {
   const root=[1,0,0,1], paths=new Map();
   function record(name,gates,v) {
     const [a,b,c,d]=v;
-    paths.set(name,{name,gates,v,ZZ:(a*a+d*d)/2,XX:(1+a*d+b*c)/2,YY:(1-a*d+b*c)/2});
+    // Real Clifford paths have exact agreement probabilities 0, 1/2 or 1.
+    const clean=x=>Math.round(2*x)/2;
+    paths.set(name,{name,gates,v,ZZ:clean((a*a+d*d)/2),XX:clean((1+a*d+b*c)/2),
+      YY:clean((1-a*d+b*c)/2),XZ:clean((1+a*c-b*d)/2)});
   }
   record('unchanged',[],root);
   const query=/^distinguish ([a-z]+) ([a-z]+)$/.exec(lines.at(-1)||'');
   if(query) lines.pop();
   for(const line of lines) {
-    const match=/^([a-z]+)\s*=\s*([XZ](?: +[XZ])*)$/.exec(line);
+    const match=/^([a-z]+)\s*=\s*([XZH](?: +[XZH])*)$/.exec(line);
     if(!match || paths.has(match[1])) throw Error('Invalid or repeated path: '+line);
     const gates=match[2].split(/ +/);
     let v=root;
     for(const op of gates) {
       const [a,b,c,d]=v;
-      v=op==='X'?[c,d,a,b]:[a,b,-c,-d];
+      v=op==='H'?[a+c,b+d,a-c,b-d].map(x=>x/Math.SQRT2):op==='X'?[c,d,a,b]:[a,b,-c,-d];
     }
     record(match[1],gates,v);
   }
@@ -87,12 +93,15 @@ function check(){
   assert(t.paths.map(p=>''+p.ZZ+p.XX).join()==='11,10,01,00,11');
   assert(t.distinct.join()==='XX,YY');
   assert(trial(src.replace('choose phase','choose echo')).distinct.length===0);
+  const test=trial(src.replace('phase = Z','phase = H').replace('mirror = X','mirror = H X Z')
+    .replace('choose phase','distinguish phase mirror\nchoose phase'));
+  assert(test.distinct.join()==='XZ' && test.active.XZ===1 && test.paths[2].XZ===0);
   assert(t.active.name==='phase' && act(t,'refuse').active===t.active);
   const back=act(t,'renai');
   assert(back.active===t.paths[0] && back.paths===t.paths && t.events.length===1);
   assert(trial(src.replace('renaja','renai')).active.name==='unchanged');
   assert(trial(src.replace('choose phase','choose unchanged')).active.name==='unchanged');
-  for(const bad of ['phase = H','phase = Z\nphase = X','unchanged = X','other = X']){
+  for(const bad of ['phase = T','phase = Z\nphase = X','unchanged = X','other = X']){
     let failed=false;
     try{trial(src.replace('phase = Z',bad))}catch{failed=true}
     assert(failed);
@@ -115,12 +124,12 @@ else {
   el('path').onchange=el('basis').onchange=show;
   function render(){
     el('finding').textContent=state.pair.join(' and ')+(state.distinct.length?
-      ' differ in '+state.distinct.join(' and ')+'.':' agree in all three tested bases.');
+      ' differ in '+state.distinct.join(' and ')+'.':' agree in all four tested bases.');
     el('path').replaceChildren(...state.paths.map(p=>new Option(p.name,p.name)));
     el('path').value=state.pair[1];
     el('basis').value=state.distinct[0]||'ZZ';
     show();
-    el('out').textContent=state.paths.map(p=>p.name+'   ZZ '+100*p.ZZ+'%   XX '+100*p.XX+'%   YY '+100*p.YY+'%').join('\n')+
+    el('out').textContent=state.paths.map(p=>p.name+'   ZZ '+100*p.ZZ+'%   XX '+100*p.XX+'%   YY '+100*p.YY+'%   XZ '+100*p.XZ+'%').join('\n')+
       '\n\nActive · '+state.active.name+'\n'+state.events.join(' → ');
     el('log').textContent=JSON.stringify(state,null,2);
   }
