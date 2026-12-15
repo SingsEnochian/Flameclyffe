@@ -1805,6 +1805,57 @@
         "finish_line": "Observe exact-head workflow results; hardware ingestion separate",
         "return_marker": "PR #701 quantum evidence CI"
       }
+    },
+    {
+      "change_id": "return-engine-cold-receipt-verification-successor-port-2026-12-15",
+      "changed_paths": [
+        "lib/wayglass-return-task-selection.cjs",
+        "test/wayglass/return-task-selection.test.cjs",
+        "docs/wayglass/current.json"
+      ],
+      "affected_organs": [
+        "Return and universe continuity",
+        "participant identity and Wonder",
+        "House route and model attribution",
+        "One Ship evidence train"
+      ],
+      "dependent_checks": [
+        "node --test test/wayglass/return-task-selection.test.cjs test/wayglass/return-task-selection-host.test.cjs",
+        "node scripts/verify-one-ship-impact.mjs",
+        "Gate 7 cold return",
+        "Gate 8 route custody",
+        "exact-head CI",
+        "authorised wayglass:ship to wayglass:crow host execution"
+      ],
+      "provenance": [
+        "Issue #583 and authoritative successor PR #701",
+        "PR #701 source before change 83053577d8ef15b832c1d5d31687541eb304f747",
+        "Canonical origin/wayglass/current observed at 055ffb98ae996cbcca24bf85c686ed3444727cd0",
+        "Selective port from historical PR #661 commit 629c62b208e1ce418f885b9e9e6f10d79f39aaaf; no second Return engine, route, ledger, PR or automation",
+        "A fresh Node process replays the authoritative stop and continuation packet, then verifies receipt, request and continuity hashes without upgrading fixture evidence",
+        "On 2026-12-15T15:42:58Z, https://wayglass.world/api/v1/wayglass/routes returned HTTP 503 before application headers; zero model calls and no model reply are claimed"
+      ],
+      "rollback": [
+        "Revert the read-only verifier, focused tests and this register/checkpoint update together; no live route, identity, canon, authority or stored participant state is mutated"
+      ],
+      "blockers": [
+        "The public Wayglass route catalogue returned HTTP 503",
+        "No authorised House session or private loopback is available in this executor",
+        "The One Ship directive and Focus Router contract are not yet present on canonical origin/wayglass/current",
+        "Exact-head CI and an attributable live model response remain required"
+      ],
+      "status": "Cold receipt verifier selectively reconciled into the authoritative successor train; 17 focused tests and One Ship impact validation pass locally; fixture evidence only and live selection remains blocked before model",
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 701,
+        "routing": "successor-train",
+        "duplicate_review": "Compared canonical current, historical #661 at 629c62b and successor #701 at 83053577. Port only the missing cold verifier and its focused corruption tests into #701; no duplicate architecture or branch.",
+        "owner_outcome": "A returning runtime can reject a corrupted stored selection after departure before treating it as verified work.",
+        "finish_line": "A process-cold verifier preserves identity, stop point, next owner, unresolved Wonder, provenance and revocation exclusion; accepts only the verified fixture receipt; rejects rehashed invented/revoked work, false closure, false live attribution and unsupported authority claims; focused tests and impact validation pass.",
+        "return_marker": "Cold verifier reconciled once into PR #701. Hold live-return, integration and deployment claims until exact-head CI and one attributable authenticated host crossing. Next owner: One Ship #701 integration reviewer."
+      }
     }
   ],
   "authoritative_pr": 701

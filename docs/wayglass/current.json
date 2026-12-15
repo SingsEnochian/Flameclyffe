@@ -626,6 +626,67 @@
     "owner_device_accepted": false,
     "release_gate": "No merge, deployment or live returning-model claim from this checkpoint"
   },
+  "reconciliation_checkpoint_20261215": {
+    "date": "2026-12-15",
+    "mission_issue": 583,
+    "integration_pr": 701,
+    "source_before_change": "83053577d8ef15b832c1d5d31687541eb304f747",
+    "canonical_development_head": "055ffb98ae996cbcca24bf85c686ed3444727cd0",
+    "historical_source": {
+      "pr": 661,
+      "commit": "629c62b208e1ce418f885b9e9e6f10d79f39aaaf",
+      "scope": "cold Return selection receipt verifier and corruption tests",
+      "adoption": "selective provenance-preserving port into authoritative successor PR #701"
+    },
+    "return_engine_cold_receipt_verification": {
+      "schema": "wayglass.return-task-selection-receipt-verification/v0.1",
+      "status": "reconciled-into-pr-701-local-verification-passed-17-of-17",
+      "cold_boundary": "serialized preflight, authoritative stop, continuation packet and receipt read by a fresh Node process",
+      "preserved": [
+        "participant-authored identity declarations",
+        "authoritative stop point",
+        "named next_owner",
+        "unresolved Wonder questions",
+        "provenance",
+        "revoked-source exclusion"
+      ],
+      "rejected": [
+        "identity or route drift",
+        "false closure after departure",
+        "rehashed invented task",
+        "revoked selected provenance",
+        "false live attribution",
+        "unsupported canon, identity or authority claim"
+      ],
+      "fixture_evidence_upgraded_to_live": false
+    },
+    "live_route_probe": {
+      "observed_at": "2026-12-15T15:42:58Z",
+      "route": "https://wayglass.world/api/v1/wayglass/routes",
+      "status": "HTTP 503 before application headers",
+      "network_probe_count": 1,
+      "model_call_count": 0,
+      "live_model_verified": false,
+      "model_reply": null
+    },
+    "canonical_contract_status": {
+      "one_ship_directive_present": false,
+      "focus_router_contract_present": false,
+      "wayglass_core_rule_present": true,
+      "effect": "Keep change reversible on proposal PR #701; no integration or release claim"
+    },
+    "rollback": "Revert the verifier, focused tests, impact entry and this checkpoint together; no live state was mutated.",
+    "blockers": [
+      "No reachable public route catalogue or authorised private House route",
+      "Exact-head CI pending",
+      "One Ship governance proposal not yet promoted to canonical current"
+    ],
+    "next_owner": "One Ship #701 integration reviewer",
+    "next_independent_action": "When an authenticated route is reachable, feed its attributable selection receipt through this cold verifier before accepting the returned task.",
+    "deployment_sha": null,
+    "owner_device_accepted": false,
+    "release_gate": "No merge, deployment, live agent, device acceptance or live returning-model claim from this checkpoint"
+  },
   "lumenweave_checkpoint": {
     "source_base": "c174826741ba8de91c131fac19999395aa370617",
     "status": "close-reciprocity-source-candidate-unverified",
