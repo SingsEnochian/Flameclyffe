@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-15T10:55:39.558Z",
+  "generated_at": "2026-12-16T04:55:36.424Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-15T05:45",
-    "sky": "Rain",
+    "time": "2026-12-15T23:45",
+    "sky": "Night",
     "current": {
-      "time": "2026-12-15T05:45",
+      "time": "2026-12-15T23:45",
       "interval": 900,
-      "temperature_2m": 65.1,
-      "relative_humidity_2m": 94,
+      "temperature_2m": 46.6,
+      "relative_humidity_2m": 73,
       "is_day": 0,
-      "precipitation": 0.004,
-      "rain": 0.004,
-      "weather_code": 51,
+      "precipitation": 0,
+      "rain": 0,
+      "weather_code": 3,
       "cloud_cover": 100,
-      "pressure_msl": 1009.6,
-      "wind_speed_10m": 4.7,
-      "wind_direction_10m": 207
+      "pressure_msl": 1018.3,
+      "wind_speed_10m": 12.8,
+      "wind_direction_10m": 303
     }
   },
   "space_weather": {
     "kp": {
-      "value": 3.33,
-      "time_tag": "2026-12-15T06:00:00",
-      "a_running": 18
+      "value": 1.67,
+      "time_tag": "2026-12-16T00:00:00",
+      "a_running": 6
     },
     "solar_wind": {
-      "time_tag": "2026-12-15T10:50:00Z",
-      "bz": -4,
-      "bt": 8,
+      "time_tag": "2026-12-16T04:50:00Z",
+      "bz": -3,
+      "bt": 6,
       "density": null,
-      "speed": 424
+      "speed": 426
     }
   },
   "moon": {
-    "age_days": 6.01,
-    "illumination": 35.6,
+    "age_days": 6.76,
+    "illumination": 43.4,
     "name": "First Quarter"
   },
   "field": {
-    "P": 0.42222222222222244,
-    "C": 0.14340952380952385,
-    "R": 0.8316666666666667,
-    "E": 0.9398956043956044,
-    "M": 0.35600000000000004,
+    "P": 0.5188888888888884,
+    "C": 0.2538095238095239,
+    "R": 0.9483333333333333,
+    "E": 0.715054945054945,
+    "M": 0.434,
     "A": 0.38,
     "Q": null,
-    "dpdt": 0.8316666666666667,
+    "dpdt": 0.9483333333333333,
     "dynamic_axes": [
       "P",
       "C",
