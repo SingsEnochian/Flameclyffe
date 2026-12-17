@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-17T09:26:06.273Z",
+  "generated_at": "2026-12-17T15:57:15.017Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-17T04:15",
-    "sky": "Night",
+    "time": "2026-12-17T10:45",
+    "sky": "Day",
     "current": {
-      "time": "2026-12-17T04:15",
+      "time": "2026-12-17T10:45",
       "interval": 900,
-      "temperature_2m": 40.5,
-      "relative_humidity_2m": 79,
-      "is_day": 0,
+      "temperature_2m": 55.3,
+      "relative_humidity_2m": 78,
+      "is_day": 1,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 0,
-      "cloud_cover": 0,
-      "pressure_msl": 1025.1,
-      "wind_speed_10m": 5.1,
-      "wind_direction_10m": 332
+      "cloud_cover": 2,
+      "pressure_msl": 1024.6,
+      "wind_speed_10m": 8.1,
+      "wind_direction_10m": 354
     }
   },
   "space_weather": {
     "kp": {
       "value": 1.33,
-      "time_tag": "2026-12-17T06:00:00",
+      "time_tag": "2026-12-17T12:00:00",
       "a_running": 5
     },
     "solar_wind": {
-      "time_tag": "2026-12-17T09:21:00Z",
-      "bz": 2,
-      "bt": 6,
+      "time_tag": "2026-12-17T15:52:00Z",
+      "bz": 4,
+      "bt": 5,
       "density": null,
-      "speed": 366
+      "speed": 357
     }
   },
   "moon": {
-    "age_days": 7.95,
-    "illumination": 56,
+    "age_days": 8.22,
+    "illumination": 58.9,
     "name": "First Quarter"
   },
   "field": {
-    "P": 0.5944444444444434,
-    "C": 0.73,
-    "R": 0.75,
-    "E": 0.6388461538461538,
-    "M": 0.56,
-    "A": 0.7646153846153847,
+    "P": 0.648888888888888,
+    "C": 0.7204761904761905,
+    "R": 0.8324999999999999,
+    "E": 0.635,
+    "M": 0.589,
+    "A": 0.9769230769230769,
     "Q": null,
-    "dpdt": 0.75,
+    "dpdt": 0.8324999999999999,
     "dynamic_axes": [
       "P",
       "C",
