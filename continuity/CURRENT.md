@@ -17,6 +17,11 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Held:** Live validation through the existing runtime, including stable event identity across retries, no generation on a silent chat turn, and isolation of private work from guest views. This checkpoint changes no runtime code and records no new hardware execution.
 - **Withness / resume:** The durable receipt makes interruption and recovery inspectable. The hard part is proving the same guarantees across real runtime boundaries. Start with a disposable local test: pause during an in-flight attempt, retry one logical event, and verify the committed state and its receipt agree.
 
+## Mailbox replay follow-up · 2026-12-17
+
+- **Observed in an in-memory model only:** 60 of 60 generated scenarios passed across crash cuts, pause before or after the first delivery attempt, changed payload under a previously saved ID, and silent versus queued participation. The modeled transaction writes the inbox effect and receipt together, and old attempts cannot commit across pause and resume. This is not proof of real storage durability, model dispatch, or delivery.
+- **Held / resume:** In the existing runtime, use a scratch mailbox ID, crash after local commit and before acknowledgement, and retry. Expect one inbox entry, no generation on Silent, and a distinct acknowledgement. Preserve the original on a conflicting replay. Separately verify that a pause survives restart and bars stale work even after an approved resume.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
