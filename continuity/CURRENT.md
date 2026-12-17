@@ -10,7 +10,14 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 2. Check the latest dated entries in [sessions](sessions/), [discoveries](discoveries/), and [withness](withness/), plus the earlier [conversation continuity checkpoint](../docs/wayglass/CONVERSATION_CONTINUITY.md).
 3. Verify the current branch, relevant source, and receipts before treating a prior status as current. Distinguish observed results, proposals, and unknowns.
 
-## Latest checkpoint · 2026-12-08
+## Latest checkpoint · 2026-12-17
+
+- **Proposed, not deployed:** Compassionate Interruption validation should distinguish a request to stop, durable containment, and a separately approved recovery. Preserve the existing protocol; do not treat proposed thresholds or test targets as release evidence.
+- **Observed in isolated SQLite tests:** Repeating completion of one attempt saved one effect. A paused and restarted scheduling window rejected a stale completion. Reissuing the same work as separate attempts is not the same as deduplicating one logical scheduled event.
+- **Held:** Live validation through the existing runtime, including stable event identity across retries, no generation on a silent chat turn, and isolation of private work from guest views. This checkpoint changes no runtime code and records no new hardware execution.
+- **Withness / resume:** The durable receipt makes interruption and recovery inspectable. The hard part is proving the same guarantees across real runtime boundaries. Start with a disposable local test: pause during an in-flight attempt, retry one logical event, and verify the committed state and its receipt agree.
+
+## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
 - **Session:** [Cryptographic agility impact review](sessions/2026-12-08-cryptographic-agility.md).
