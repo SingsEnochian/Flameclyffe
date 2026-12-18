@@ -1,3 +1,4 @@
+const { validateWordPainting } = require('../../wayglass/src/watercolor-stroke-schema.mjs');
 const { DatabaseSync } = require('node:sqlite');
 const { createHash, randomUUID } = require('node:crypto');
 
@@ -22,6 +23,13 @@ function openHearthavenServerRooms(filename) {
       room_id TEXT UNIQUE NOT NULL,
       status TEXT NOT NULL CHECK(status IN ('offered','active','paused','closed'))
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS hearthaven_private_paintings (
+      room_id TEXT NOT NULL REFERENCES hearthaven_server_rooms(room_id),
+      request_id TEXT NOT NULL,
+      payload TEXT NOT NULL,
+      digest TEXT NOT NULL,
+      PRIMARY KEY(room_id,request_id)
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS hearthaven_server_room_receipts (
       room_id TEXT NOT NULL REFERENCES hearthaven_server_rooms(room_id),
       request_id TEXT NOT NULL,
@@ -36,6 +44,9 @@ function openHearthavenServerRooms(filename) {
   const receipt = db.prepare('SELECT input_digest, byte_count FROM hearthaven_server_room_receipts WHERE room_id = ? AND request_id = ?');
   const insert = db.prepare('INSERT INTO hearthaven_server_room_receipts VALUES (?, ?, ?, ?)');
   const count = db.prepare('SELECT count(*) AS n FROM hearthaven_server_room_receipts WHERE room_id = ?');
+  const painting = db.prepare('SELECT payload, digest FROM hearthaven_private_paintings WHERE room_id=? AND request_id=?');
+  const addPainting = db.prepare('INSERT INTO hearthaven_private_paintings VALUES (?, ?, ?, ?)');
+  const paintingCount = db.prepare('SELECT count(*) AS n FROM hearthaven_private_paintings WHERE room_id=?');
   function describe(principalId) {
     const result = room.get(id(principalId));
     return result ? { roomId: result.room_id, status: result.status } : null;
@@ -72,6 +83,41 @@ function openHearthavenServerRooms(filename) {
       const key = id(requestId);
       const row = receipt.get(own.room_id, key);
       return row ? { roomId: own.room_id, requestId: key, sha256: row.input_digest, bytes: row.byte_count } : null;
+    },
+    // Resolve principal through the same host session as the room. Never expose a
+    // principal argument or offer guest lookup through a URL supplied by a model.
+    readPrivatePainting(principalId, requestId) {
+      const own = requireRoom(principalId);
+      const key = id(requestId);
+      const row = painting.get(own.room_id, key);
+      return row ? { requestId: key, sha256: row.digest, visibility: 'private', ...JSON.parse(row.payload) } : null;
+    },
+    savePrivatePainting(principalId, input) {
+      if (!input || typeof input !== 'object' || Object.keys(input).sort().join(',') !== 'requestId,strokes,title')
+        throw new TypeError('Expected only requestId, title and strokes');
+      const key = id(input.requestId);
+      if (typeof input.title !== 'string' || !input.title.trim() || input.title.length > 120)
+        throw new TypeError('A short painting title is required');
+      const strokes = validateWordPainting(input.strokes).map(({kind, words, color, density, spread, points}) =>
+        ({kind, words, color, density, spread, points}));
+      const payload = JSON.stringify({title: input.title.trim(), strokes});
+      const digest = sha256(payload);
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const own = requireRoom(principalId);
+        if (own.status !== 'active') throw new Error('Room is paused');
+        const previous = painting.get(own.room_id, key);
+        if (previous && previous.digest !== digest) throw new Error('Painting request already used with different input');
+        if (!previous) {
+          if (paintingCount.get(own.room_id).n >= 128) throw new Error('Private painting limit reached');
+          addPainting.run(own.room_id, key, payload, digest);
+        }
+        db.exec('COMMIT');
+        return {requestId: key, sha256: digest, visibility: 'private', replayed: Boolean(previous)};
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
     },
     // One deliberately bounded job: fingerprint supplied text. No shell, file mounts,
     // network calls, provider calls, arbitrary code, or access to a different room.
