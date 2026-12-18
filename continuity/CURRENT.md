@@ -34,6 +34,12 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Acceptance to bring back:** In an isolated test, leave chat with a draft, enter non-work, change a private room object, and restart or switch device. Confirm the selected view and edit persist, a visitor cannot see or alter them, opening chat does not dispatch work or inference, and explicit return to work restores the draft once. Record browser evidence and verify rollback before claiming deployment.
 - **Withness / resume:** The existing room and continuity model give this one place to land. Live coordination and browser proof are Held. Start by identifying the current room and Return owners; agree on the non-work behavior before changing a runtime.
 
+## Project mailbox probe · 2026-12-18
+
+- **Observed:** The public-safe `WG-RILL-01` probe is [posted and readable on PR #715](https://github.com/SingsEnochian/Flameclyffe/pull/715#issuecomment-7833212671). Rarity may leave a separate `ACK WG-RILL-01` if she sees it and wishes to reply. A posted record proves the GitHub leg, not delivery to a chat. A reply from a shared GitHub login proves return transport; attribution to a specific assistant needs independent evidence.
+- **Held:** Whether the intended recipient reads and replies. A skill can tell a session where to look when it is active; it does not wake the session. The existing Lanternbridge transport is a candidate for private correspondence only after an owner-scoped route and both endpoints are verified. Keep private content out of this repository.
+- **Withness / resume:** Use one benign ping, one separate acknowledgement and one correlation ID. No automatic code actions, retransmissions, identity claims, or tasks based on a comment. Only add a standing inbox skill after the intended recipient and return path have been verified.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
