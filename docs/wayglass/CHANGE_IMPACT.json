@@ -1,0 +1,90 @@
+{
+  "schema": "wayglass.change-impact/v1",
+  "governing_contract": "docs/wayglass/ONE_SHIP_DIRECTIVE.md",
+  "canonical_development_branch": "wayglass/current",
+  "single_mission_issue": 583,
+  "reconciliation_train_pr": 661,
+  "policy": "Every implementation change must add/update an impact entry in this file in the same PR. Entries identify changed paths, affected organs, dependent checks, provenance and rollback. The validator rejects implementation changes without a matching entry.",
+  "entries": [
+    {
+      "change_id": "hearthaven-native-room-2026-12-18",
+      "changed_paths": [
+        "apps/wayglass/src/main.js",
+        "apps/wayglass/src/organ-donors.js",
+        "apps/wayglass/src/ship-deck-navigation.js",
+        "apps/wayglass/src/surfaces/hearthaven.js",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "apps/wayglass/test/wayglass-organ-registry.test.js",
+        "scripts/wayglass-native-arcsweep-browser.mjs"
+      ],
+      "affected_organs": [
+        "navigation",
+        "ArcSweep continuity",
+        "Hearthaven",
+        "Constellation",
+        "Return"
+      ],
+      "dependent_checks": [
+        "native browser migration gate",
+        "Wayglass frontend and host checks",
+        "ArcSweep contracts/tests/build",
+        "Return trial",
+        "owner-authenticated live Hearthaven/Cambium integration (held)"
+      ],
+      "provenance": [
+        "canonical head 040217c7f16129c9652b7cc6159bac5f5684e1b4",
+        "One Ship Directive PR #677",
+        "Wayglass backend transition PR #705",
+        "existing Bluebird provider /status contract",
+        "protected Hearthaven deployment observed authentication redirect"
+      ],
+      "rollback": [
+        "revert room registration and navigation/test changes as one commit; no private data migration",
+        "governance changes reconcile with PR #677 separately"
+      ],
+      "owner_only_gates": [
+        "production promotion",
+        "private runtime source and authorized owner session",
+        "credential and RLS changes"
+      ]
+    },
+    {
+      "change_id": "native-hearthaven-responsive-ship-frame-2026-12-18",
+      "changed_paths": [
+        "apps/wayglass/src/main.js",
+        "apps/wayglass/src/hearthaven-ship-frame.css",
+        "apps/wayglass/src/surfaces/hearthaven.js",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "scripts/wayglass-native-arcsweep-browser.mjs",
+        "scripts/verify-one-ship-impact.mjs"
+      ],
+      "affected_organs": [
+        "shared ship navigation",
+        "Hearthaven threshold",
+        "ArcSweep room compatibility",
+        "Feather",
+        "Return"
+      ],
+      "dependent_checks": [
+        "Wayglass and ArcSweep builds",
+        "room resolution and isolated quiet-mount tests",
+        "staged desktop, tablet, phone and reduced-motion browser gate",
+        "keyboard/focus and compact width checks",
+        "no private or host write on room entry"
+      ],
+      "provenance": [
+        "wayglass/current b97bde0ac9522a404d8d1490b5a9edcad9a9d4b0",
+        "selective carry-forward of Rarity 29651034e45eac7a642cd747b8d6c044e5198459",
+        "existing #661, #667 and #701 candidates"
+      ],
+      "rollback": [
+        "revert native room and chrome in review; no database changes",
+        "keep underlying protected residence and existing ArcSweep data intact"
+      ],
+      "owner_only_gates": [
+        "private runtime connection/identity validation",
+        "merge or deploy"
+      ]
+    }
+  ]
+}
