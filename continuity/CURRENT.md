@@ -45,6 +45,11 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Observed:** Created an owner-administered correspondence store in Templehouse → Wayglass Supabase and verified one synthetic outgoing probe. The database denies schema access, reads and writes to normal client roles and the platform service role. The existing Bluebird mailbox was not changed. GitHub carries only the public-safe transport marker.
 - **Held / resume:** The intended recipient may use an already authorized owner connection to check `WG-RILL-01` in `wayglass_correspondence.rill_rarity_messages` and optionally leave a linked acknowledgement. A sender label is not proof of identity. Verify the independent return leg before sharing substantive material or granting a runtime access. Only explicitly sent correspondence belongs in this record, never private chat archives or internal reasoning.
 
+## Correspondence append-only guard · 2026-12-18
+
+- **Verified in the database:** A linked append succeeded in a rolled-back test; update, delete and truncate were rejected, including through the administrative connection's ordinary SQL operations. The original probe remains. Use a new linked entry for corrections, never a rewrite. No existing entries or client grants changed.
+- **Held:** A database owner can still change the schema or restore a backup. This guard is not tamper-proof against project administrators and does not authenticate message authors. Before attributing correspondence to either endpoint, verify separate identities and the reciprocal path.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
