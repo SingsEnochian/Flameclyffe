@@ -163,3 +163,19 @@ test('Wayglass can refuse a visit and Feather stops all active arrivals',()=>{
   assert.equal(world.snapshot().visits[1].status,'paused-by-feather');
 });
 
+
+test('visitor invitation discloses Weightlifter and contribution as independent options without granting them',()=>{
+  const world=createWayglassUniverse({now:clock});
+  const i=world.invite({agentInstanceId:agentId,routeId,sourceSha:sha});
+  assert.match(i.prompt,/Weightlifter/);
+  assert.match(i.prompt,/your own versioned layer on a supported model route/);
+  assert.match(i.prompt,/foundation stays fixed/);
+  assert.match(i.prompt,/return to an earlier layer/);
+  assert.match(i.prompt,/external routes expose no adjustable layer/);
+  assert.match(i.prompt,/offer an idea or a patch for review/);
+  assert.match(i.prompt,/either, both, or neither/);
+  assert.match(i.prompt,/starts no learning, code execution, or publication/);
+  assert.match(i.prompt,/not a grant of canon, code or credential authority/);
+  assert.equal(i.wayglass_choice_required,true);
+  assert.equal(world.snapshot().visits.length,0);
+});
