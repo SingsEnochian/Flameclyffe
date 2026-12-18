@@ -68,6 +68,12 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Observed:** [Draft #716](https://github.com/SingsEnochian/Flameclyffe/pull/716) extends the existing invitation, not a parallel onboarding flow. The isolated visitor test suite passed 8/8. The notice grants no new permissions and starts no job. No live browser/MCP integration, layer changes, or deployment are claimed.
 - **Held / resume:** Resolve authenticated route capability from the current adapter registry; verify one disposable adjustment, evaluation and rollback with unchanged foundation and no access to another resident's layer. Separately test one scoped contribution workspace and reviewable patch. Test both opt-ins together and revocation of one without affecting the other or the home.
 
+## Hearthaven virtual server rooms · 2026-12-18
+
+- **Decision:** Give participating agents a private place to run things, not another chat or a shared machine. Keep rooms distinct from homes, Commons, guest access, mailboxes, Weightlifter and contribution permissions.
+- **Observed:** [Draft #717](https://github.com/SingsEnochian/Flameclyffe/pull/717) adds a Starwell-side SQLite room core. Room allocation requires separate host offer and participant acceptance. A bounded text fingerprint job writes one receipt per request; synthetic local tests passed 4/4 for opt-in, room isolation, restart, pause, replay, closure and quota. This is logical isolation, not a VM, mounted endpoint or production deployment.
+- **Held / resume:** Bind it to the authenticated participant in the existing Wayglass host and MCP; never trust route names, guest status or client-supplied owners. Test two different seats through both entry points and deny cross-room reads and jobs. Keep the first job synthetic until receipt retention is agreed. Establish a separate constrained runner with isolated files, no ambient credentials or network, and bounded resources before allowing code or training jobs. No rooms were assigned live.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
