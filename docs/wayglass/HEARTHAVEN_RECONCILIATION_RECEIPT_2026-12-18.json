@@ -1,0 +1,101 @@
+{
+  "schema": "wayglass.hearthaven-reconciliation-receipt/v1",
+  "date": "2026-12-18",
+  "tested_local_commit": "3f9ab88f72fece276e27367b0b5d9c91f503114b",
+  "review_candidate_commit": "29651034e45eac7a642cd747b8d6c044e5198459",
+  "tested_and_remote_tree": "5642e2b3feece40df7263eef9b12c91205ae4813",
+  "canonical_base": "040217c7f16129c9652b7cc6159bac5f5684e1b4",
+  "test_scope": "local source candidate, staged browser, synthetic reference packages; not deployed or live provider",
+  "checks": {
+    "wayglass": {
+      "pass": 954,
+      "fail": 0,
+      "todo": 19
+    },
+    "arcsweep": {
+      "pass": 1655,
+      "fail": 0
+    },
+    "host": {
+      "pass": 104,
+      "fail": 0,
+      "note": "standard staging regenerates host house-session copy; generated auth diff excluded from candidate"
+    },
+    "focused": {
+      "pass": 12,
+      "fail": 0
+    },
+    "wyrdrune_two_backend_parity": {
+      "pass": 35,
+      "fail": 0
+    },
+    "between_visits_reference": {
+      "pass": 12,
+      "fail": 0
+    },
+    "bluebird_bridge_reference": {
+      "pass": 3,
+      "fail": 0
+    },
+    "arcsweep_build": "passed",
+    "wayglass_build_and_stage": "passed",
+    "one_ship_impact": "passed",
+    "return_trial_001": {
+      "clean": "accepted",
+      "corrupted": "rejected",
+      "reasons": [
+        "identity-declaration-mismatch",
+        "identity-merge"
+      ]
+    },
+    "source_rollback": {
+      "status": "passed",
+      "reconstructed_base_tree": "bc224ffee2b5d98bcf17369af15bd57bfb9b9b49"
+    }
+  },
+  "browser": {
+    "schema": "wayglass.native-arcsweep-browser/v1",
+    "source_sha": "3f9ab88f72fece276e27367b0b5d9c91f503114b",
+    "status": "passed",
+    "playwright": "1.62.1",
+    "scenarios": [
+      {
+        "profile": "desktop",
+        "canonical_world_surface": true,
+        "native_hearthaven_navigation": true,
+        "hearthaven_unavailable_route_fails_closed": true,
+        "hearthaven_return_preserves_world": true,
+        "legacy_deck_alias_resolves_inward": true,
+        "legacy_writing_alias_resolves_inward": true,
+        "persisted_active_world_survives_reload": true,
+        "iframe_count": 0,
+        "standalone_arcsweep_requested": false
+      },
+      {
+        "profile": "mobile-reduced-motion",
+        "canonical_world_surface": true,
+        "native_hearthaven_navigation": true,
+        "hearthaven_unavailable_route_fails_closed": true,
+        "hearthaven_return_preserves_world": true,
+        "legacy_deck_alias_resolves_inward": true,
+        "legacy_writing_alias_resolves_inward": true,
+        "persisted_active_world_survives_reload": true,
+        "iframe_count": 0,
+        "standalone_arcsweep_requested": false
+      }
+    ],
+    "page_errors": [],
+    "standalone_arcsweep_requests": [],
+    "live_provider_calls": false,
+    "production_deployment": false
+  },
+  "browser_optional_service_503_count": 14,
+  "remaining_gates": [
+    "actual deployed Hearthaven and current Cambium source/weights/checkpoints and authenticated staging",
+    "live private Return, silence/interrupt, inference, restart and data-plane rollback",
+    "Supabase Auth and RLS design review with owner",
+    "integration train review and production release approval"
+  ],
+  "production_changed": false,
+  "private_data_or_weights_changed": false
+}
