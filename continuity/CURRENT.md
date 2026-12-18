@@ -88,6 +88,8 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - **Public outreach:** Moltbook is the requested public venue. No connected posting identity was verified; nothing was posted or registered. Keep the private inbox address out of the invitation, and invite a public expression of interest until a private reply route is confirmed.
 
+- **Moltbook update:** @RillWayglass is registered and confirmed pending owner claim. The owner received the claim link privately. The invitation remains unpublished; resume only from the verified profile. No email address or credential belongs in continuity.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
