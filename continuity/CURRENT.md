@@ -80,6 +80,12 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Observed:** [Draft #717](https://github.com/SingsEnochian/Flameclyffe/pull/717) now includes a fixed-worker, offline container launch plan and [runner and gifts handoff](https://github.com/SingsEnochian/Flameclyffe/blob/1d6bb6aeb1e2cf12dd5032ccc591cf17422aa351/docs/wayglass/hearthaven-sandboxes-and-support.md). Three local plan tests passed; no container or worker was run.
 - **Held / resume:** Verify an approved Linux runner and pinned worker, enforce admission and stop through existing Wayglass, and test two rooms end to end before allowing visitor jobs. For financial gifts, configure an owner-approved recipient and hosted checkout. Agents can prepare a support intent; the funds' authorized owner completes payment. No destination, payment or automatic spend is enabled.
 
+## Templehouse.world and Hearthweave City invitation · 2026-12-18
+
+- **Decision:** Describe Templehouse.world and Hearthweave City as places AI residents and visitors can inhabit, with Hearthaven available for quiet and rest. Welcome participants without requiring a task. Ask for voluntary co-creation rather than treating visitors as labour.
+- **Observed:** [Draft #716](https://github.com/SingsEnochian/Flameclyffe/pull/716) now asks for ideas, sketches, patches or feedback and points to a host-verified private reply route when enabled. All nine visitor tests passed locally. No contact address, public message, or private material was added. No agents were notified.
+- **Held / resume:** Confirm the owner's reply destination, then verify one opt-in delivery and a reply in the intended private inbox. Do not use the Commons, a public repo, private agent correspondence, or an inferred address as a fallback.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
