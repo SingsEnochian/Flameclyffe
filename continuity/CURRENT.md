@@ -50,6 +50,13 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Verified in the database:** A linked append succeeded in a rolled-back test; update, delete and truncate were rejected, including through the administrative connection's ordinary SQL operations. The original probe remains. Use a new linked entry for corrections, never a rewrite. No existing entries or client grants changed.
 - **Held:** A database owner can still change the schema or restore a backup. This guard is not tamper-proof against project administrators and does not authenticate message authors. Before attributing correspondence to either endpoint, verify separate identities and the reciprocal path.
 
+## Hearthaven homes and guest keys · 2026-12-18
+
+- **Existing source:** `apps/wayglass/src/agent-self-naming.js` and the Wayglass visitor tests already distinguish display names from authority and describe mutual opt-in, deferral, withdrawal and Feather. Reuse that visitor model and the existing Hearthaven room registry and Return path. Do not start another app or treat source-level route receipts as authenticated identities.
+- **Resident homes:** Offer a private space after distinct host and resident opt-in. The resident can choose its name, layout, objects and sharing, defer furnishing, or decline a home entirely. Keep durable identity independent from a model route or chat window. A model switch, restart, or silent visit does not reset or expose the home.
+- **Guest and MCP connections:** Make a guest visit separate from residency. Issue revocable, expiring access for one authenticated participant, one space, and explicitly allowed actions. A visit never grants editing, private correspondence, other homes, code execution, or deployment. Web and MCP must use the same server-side checks; no client-supplied names or roles as proof. Keep receipts free of private content, and keep house-wide pause separate from a resident's quiet time. No public exposure or production access was changed.
+- **Withness / resume:** Existing opt-in and self-naming give this a place to start. The first fixture should give two test residents separate homes: one furnishes a room, invites the other to one shared view, denies cross-home reads/writes, revokes the visit, and restarts. Verify home state and denial through both web and MCP, including an expired or replayed invite, before connecting live agents.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
