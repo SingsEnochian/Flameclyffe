@@ -21,10 +21,12 @@ const mime = {
 };
 
 const requests = [];
+const apiWrites = [];
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
     requests.push(pathname);
+    if (pathname.startsWith('/api/') && !['GET','HEAD'].includes(req.method)) apiWrites.push([req.method,pathname]);
     res.setHeader('X-Content-Type-Options', 'nosniff');
 
     if (pathname.startsWith('/api/')) {
@@ -82,6 +84,8 @@ try {
   for (const profile of [
     { name:'desktop', viewport:{width:1440,height:1100} },
     { name:'mobile-reduced-motion', viewport:{width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'reduce' },
+    { name:'compact', viewport:{width:320,height:780}, isMobile:true, hasTouch:true, reducedMotion:'reduce' },
+    { name:'tablet', viewport:{width:768,height:1024}, hasTouch:true },
   ]) {
     const { name, ...options } = profile;
     const context = await browser.newContext(options);
@@ -95,6 +99,8 @@ try {
     });
 
     const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    console.log('Checking', name);
     page.on('pageerror', error => receipt.page_errors.push(error.message));
     page.on('console', message => {
       if (message.type() === 'error') receipt.console_errors.push(message.text().slice(0, 2000));
@@ -124,14 +130,50 @@ try {
       await globalThis.__wayglassOS.mount('arcsweep:deck');
     });
     await page.locator('[data-surface="wayglass-world-continuity"]').waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-wayglass-surface'), 'wayglass:world-continuity');
     assert.equal(await page.locator('iframe').count(), 0, 'legacy deck alias must resolve inward without reopening ArcSweep');
 
     await page.evaluate(async () => {
       await globalThis.__wayglassOS.mount('arcsweep:writing-room');
     });
     await page.locator('[data-surface="wayglass-writing-room"]').waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-wayglass-surface'), 'wayglass:writing-room');
     assert.equal(await page.locator('iframe').count(), 0, 'legacy writing alias must resolve to native Wayglass Writing Room');
 
+    const writesBefore = apiWrites.length;
+    await page.goto(origin + '/wayglass/?room=hearthaven');
+    await page.getByRole('heading',{name:'Hearthaven',exact:true}).waitFor();
+    assert.equal(await page.locator('iframe').count(),0);
+    const door=page.getByRole('link',{name:'Open private door (new tab)'});
+    assert.equal(await door.getAttribute('href'),'https://hearthaven.wayglass.world/');
+    assert.equal(await door.getAttribute('rel'),'noopener noreferrer');
+    assert.match(await page.locator('[data-hearthaven-status]').textContent(),/Not checked/);
+    assert.equal(requests.filter(path=>path==='/api/v1/wayglass/bluebird/status').length,receipt.scenarios.length);
+    const layout=await page.evaluate(()=>({
+      viewport:innerWidth, scroll:document.documentElement.scrollWidth,
+      targets:[...document.querySelectorAll('.wg-helm :is(.wg-hearthaven-shortcut,.wg-helm-feather,.wg-helm-nav)')].map(node=>[node.offsetWidth,node.offsetHeight]),
+    }));
+    assert.ok(layout.scroll <= layout.viewport + 1, JSON.stringify(layout));
+    assert.equal(layout.targets.length,3);
+    assert.ok(layout.targets.every(([width,height])=>width>=44&&height>=44),JSON.stringify(layout));
+    const map=page.getByRole('button',{name:'Ship map',exact:true});
+    await map.click();
+    assert.equal(await page.locator('#wg-deck-search').evaluate(el=>document.activeElement===el),true);
+    await page.keyboard.press('Escape');
+    assert.equal(await map.evaluate(el=>document.activeElement===el),true);
+    const shortcut=page.getByRole('button',{name:'Hearthaven',exact:true}).filter({visible:true});
+    assert.equal(await shortcut.getAttribute('aria-current'),'page');
+    assert.equal(apiWrites.length,writesBefore,'Hearthaven entry and map interaction must not mutate host state');
+    await page.screenshot({ path: resolve(output, name + '-hearthaven.png') });
+    await page.getByText('Connection details',{exact:true}).click();
+    await page.getByRole('button',{name:'Check route configuration'}).click();
+    await page.getByRole('status').filter({hasText:'Route configuration unavailable'}).waitFor();
+    await page.getByRole('navigation',{name:'Shared ship rooms'}).getByRole('button',{name:'World & Continuity'}).click();
+    await page.locator('[data-surface="wayglass-world-continuity"]').waitFor();
+    assert.equal(await page.locator('[data-world-select]').inputValue(), firstWorldId);
+    await page.getByRole('button',{name:'Hearthaven',exact:true}).filter({visible:true}).click();
+    await page.getByRole('heading',{name:'Hearthaven',exact:true}).waitFor();
+    assert.equal(apiWrites.length,writesBefore,'native return from a shared room must not submit a host write');
     await page.goto(origin + '/wayglass/?room=worlds');
     await page.locator('[data-surface="wayglass-world-continuity"]').waitFor();
 
@@ -140,6 +182,12 @@ try {
     receipt.scenarios.push({
       profile: name,
       canonical_world_surface: true,
+      native_hearthaven_navigation: true,
+      quiet_native_return: true,
+      header_layout: layout,
+      map_keyboard_focus_restore: true,
+      hearthaven_unavailable_route_fails_closed: true,
+      hearthaven_return_preserves_world: true,
       legacy_deck_alias_resolves_inward: true,
       legacy_writing_alias_resolves_inward: true,
       persisted_active_world_survives_reload: true,
@@ -162,5 +210,6 @@ try {
 } finally {
   await writeFile(resolve(output, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
   await browser?.close();
+  server.closeAllConnections();
   await new Promise(done => server.close(done));
 }
