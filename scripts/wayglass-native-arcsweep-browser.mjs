@@ -124,14 +124,29 @@ try {
       await globalThis.__wayglassOS.mount('arcsweep:deck');
     });
     await page.locator('[data-surface="wayglass-world-continuity"]').waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-wayglass-surface'), 'wayglass:world-continuity');
     assert.equal(await page.locator('iframe').count(), 0, 'legacy deck alias must resolve inward without reopening ArcSweep');
 
     await page.evaluate(async () => {
       await globalThis.__wayglassOS.mount('arcsweep:writing-room');
     });
     await page.locator('[data-surface="wayglass-writing-room"]').waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-wayglass-surface'), 'wayglass:writing-room');
     assert.equal(await page.locator('iframe').count(), 0, 'legacy writing alias must resolve to native Wayglass Writing Room');
 
+    await page.goto(origin + '/wayglass/?room=hearthaven');
+    await page.getByRole('heading',{name:'Hearthaven',exact:true}).waitFor();
+    assert.equal(await page.locator('iframe').count(),0);
+    const door=page.getByRole('link',{name:'Enter Hearthaven (new tab)'});
+    assert.equal(await door.getAttribute('href'),'https://hearthaven.wayglass.world/');
+    assert.equal(await door.getAttribute('rel'),'noopener noreferrer');
+    assert.match(await page.locator('[data-hearthaven-status]').textContent(),/Not checked/);
+    assert.equal(requests.filter(path=>path==='/api/v1/wayglass/bluebird/status').length,receipt.scenarios.length);
+    await page.getByRole('button',{name:'Check route configuration'}).click();
+    await page.getByRole('status').filter({hasText:'Route configuration unavailable'}).waitFor();
+    await page.getByRole('navigation',{name:'Shared ship rooms'}).getByRole('button',{name:'World & Continuity'}).click();
+    await page.locator('[data-surface="wayglass-world-continuity"]').waitFor();
+    assert.equal(await page.locator('[data-world-select]').inputValue(), firstWorldId);
     await page.goto(origin + '/wayglass/?room=worlds');
     await page.locator('[data-surface="wayglass-world-continuity"]').waitFor();
 
@@ -140,6 +155,9 @@ try {
     receipt.scenarios.push({
       profile: name,
       canonical_world_surface: true,
+      native_hearthaven_navigation: true,
+      hearthaven_unavailable_route_fails_closed: true,
+      hearthaven_return_preserves_world: true,
       legacy_deck_alias_resolves_inward: true,
       legacy_writing_alias_resolves_inward: true,
       persisted_active_world_survives_reload: true,

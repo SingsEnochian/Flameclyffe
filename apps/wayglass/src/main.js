@@ -50,8 +50,9 @@ import { enterWayglassWorld, leaveWayglassWorld, recoverWayglassDeparture, readV
 import { inspectWayglassDoubleMobius, traverseWayglassDoubleMobius } from './route-client.js';
 import { installVoyageInbox } from './voyage-inbox.js';
 import { createWayglassSpellingController } from './spelling-assistance.js';
-import { mountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, listWayglassSurfaces } from './surface-registry.js';
+import { mountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, resolveWayglassSurfaceId, listWayglassSurfaces } from './surface-registry.js';
 import { mountWayglassWorldContinuitySurface } from './surfaces/world-continuity.js';
+import { HEARTHAVEN_SURFACE, mountHearthaven } from './surfaces/hearthaven.js';
 import { mountWayglassWritingRoom } from './surfaces/writing-room.js';
 import { mountWayglassSystemsSurface } from './surfaces/systems.js';
 import { mountWayglassSpectrumSurface } from './surfaces/spectral-field.js';
@@ -117,6 +118,8 @@ registerWayglassSurface({
   label: 'Wayglass · Writing Room',
   mount: mountWayglassWritingRoom,
 });
+
+registerWayglassSurface({surface_id:HEARTHAVEN_SURFACE,label:'Hearthaven',mount:root=>mountHearthaven(root,{navigate:navigateAndFocus})});
 
 registerWayglassSurfaceAlias('arcsweep:deck', 'wayglass:world-continuity');
 registerWayglassSurfaceAlias('arcsweep:writing-room', 'wayglass:writing-room');
@@ -362,8 +365,9 @@ subscribeWayglassObserver(record=>{
   routeLabel.textContent='ROUTE / '+record.status.toUpperCase()+(record.route_id?' · '+record.route_id:'');
   helm.dataset.routeState=record.status;
 });
-function mountSurface(surfaceId){
+function mountSurface(requestedSurfaceId){
   const request=mountQueue.then(async()=>{
+    const surfaceId=resolveWayglassSurfaceId(requestedSurfaceId);
     const result=await mountWayglassSurface(surfaceId,root);
     fullSpectrum.setScope({room:surfaceId});
     fullSpectrum.capture({kind:'world',strength:.55,motion:.32,continuity:.82,intent:.65,

@@ -231,6 +231,27 @@
       ],
       "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
       "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
+    },
+    {
+      "branch": "rarity/one-ship-hearthaven-20261218",
+      "target": "wayglass/current",
+      "source_base": "040217c7f16129c9652b7cc6159bac5f5684e1b4",
+      "source_prs": [
+        661,
+        677,
+        705
+      ],
+      "status": "candidate-native-residence-navigation-partial-private-runtime-held",
+      "scope": [
+        "canonical-room-registration",
+        "canonical-alias-scope",
+        "existing-protected-residence-door",
+        "read-only-provider-configuration",
+        "shared-room-navigation",
+        "one-ship-impact-governance"
+      ],
+      "report": "docs/wayglass/HEARTHAVEN_RECONCILIATION_2026-12-18.md",
+      "note": "No private state, credentials, weights, production schema or auth changed. No new runtime or inferred Cambium interface."
     }
   ],
   "research_records": [
@@ -304,5 +325,13 @@
         "note": "The Relative Addition Geometry branch is inspired by this line but does not construct the full Gestalt Mon."
       }
     }
-  ]
+  ],
+  "governance": {
+    "one_ship_contract": "docs/wayglass/ONE_SHIP_DIRECTIVE.md",
+    "contract_version": "2026-11-22",
+    "status": "selective-port-of-open-pr-677-candidate-not-promoted",
+    "single_mission_issue": 583,
+    "current_reconciliation_train_pr": 661,
+    "change_propagation": "update affected organ map and impact register with every meaningful change"
+  }
 }

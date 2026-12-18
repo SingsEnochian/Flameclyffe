@@ -1,0 +1,74 @@
+{
+  "schema": "wayglass.change-impact/v1",
+  "governing_contract": "docs/wayglass/ONE_SHIP_DIRECTIVE.md",
+  "canonical_development_branch": "wayglass/current",
+  "single_mission_issue": 583,
+  "reconciliation_train_pr": 661,
+  "policy": "Every implementation change must add/update an impact entry in this file in the same PR. Entries identify changed paths, affected organs, dependent checks, provenance and rollback. The validator rejects implementation changes without a matching entry.",
+  "entries": [
+    {
+      "change_id": "one-ship-governance-bootstrap-2026-11-22",
+      "changed_paths": [
+        "scripts/verify-one-ship-impact.mjs",
+        ".github/workflows/one-ship-change-impact.yml"
+      ],
+      "affected_organs": [
+        "shipwide governance",
+        "CI and integration train"
+      ],
+      "dependent_checks": [
+        "One Ship change-impact validator",
+        "pull-request gate on wayglass/current"
+      ],
+      "provenance": [
+        "owner direction 2026-11-22",
+        "canonical wayglass/current source documents"
+      ],
+      "rollback": [
+        "revert this workflow and validator together; retain the directive and impact register"
+      ]
+    },
+    {
+      "change_id": "hearthaven-native-room-2026-12-18",
+      "changed_paths": [
+        "apps/wayglass/src/main.js",
+        "apps/wayglass/src/organ-donors.js",
+        "apps/wayglass/src/ship-deck-navigation.js",
+        "apps/wayglass/src/surfaces/hearthaven.js",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "apps/wayglass/test/wayglass-organ-registry.test.js",
+        "scripts/wayglass-native-arcsweep-browser.mjs"
+      ],
+      "affected_organs": [
+        "navigation",
+        "ArcSweep continuity",
+        "Hearthaven",
+        "Constellation",
+        "Return"
+      ],
+      "dependent_checks": [
+        "native browser migration gate",
+        "Wayglass frontend and host checks",
+        "ArcSweep contracts/tests/build",
+        "Return trial",
+        "owner-authenticated live Hearthaven/Cambium integration (held)"
+      ],
+      "provenance": [
+        "canonical head 040217c7f16129c9652b7cc6159bac5f5684e1b4",
+        "One Ship Directive PR #677",
+        "Wayglass backend transition PR #705",
+        "existing Bluebird provider /status contract",
+        "protected Hearthaven deployment observed authentication redirect"
+      ],
+      "rollback": [
+        "revert room registration and navigation/test changes as one commit; no private data migration",
+        "governance changes reconcile with PR #677 separately"
+      ],
+      "owner_only_gates": [
+        "production promotion",
+        "private runtime source and authorized owner session",
+        "credential and RLS changes"
+      ]
+    }
+  ]
+}
