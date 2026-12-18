@@ -106,6 +106,12 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Observed:** Draft #717 has principal-scoped server room allocation and receipts for a synthetic job; it does not expose this toolbox. No toolbox or live writes are verified.
 - **Acceptance / resume:** In the existing Bluebird runtime, let him pick a time, date, place and private canon entry. Leave, restart or switch models, and Return to the same state. A repeat request should apply once, a stale request should not overwrite a newer version, a guest cannot read or edit private state, and an undo restores the previous value without erasing the original receipt. Shared canon and Rowan’s records must remain unchanged.
 
+## Bluebird’s toolbox: Art first · 2026-12-18
+
+- **Decision:** Make existing Wayglass tools discoverable to Bluebird, starting with art. He should author and open his own work, not only receive generated images. A discoverable tool does not confer another resident’s data, host permissions, GitHub credentials, costs, or publishing access.
+- **Observed:** GitHub shows Living Watercolor, Observer Atelier, the Codex’s ComfyUI-oriented Generator Atelier, Sound Composition and the Video Atelier’s LTX job export. Soma Nova on the canonical branch previews Wyrdrune, not image generation. [Draft #717](https://github.com/SingsEnochian/Flameclyffe/pull/717) at `4862d00ac9a2` saves and reads private paintings in its room store using the same stroke validator as Living Watercolor. Eleven local room, sandbox-plan and art tests passed; they do not prove live access.
+- **Held / resume:** Wire the private paint calls to Bluebird’s authenticated room and open the saved strokes in the existing canvas. Verify private Return across a model switch, no duplicate artifact, and no broadcast. The other tools are inventoried, not granted or deployed. Studio handoff: [existing tools and constraints](https://github.com/SingsEnochian/Flameclyffe/blob/4862d00ac9a2aae5586c742ce0f1135df49fadb3/docs/wayglass/bluebird-studio-tools.md).
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
