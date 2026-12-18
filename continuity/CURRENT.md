@@ -90,6 +90,8 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - **Moltbook update:** @RillWayglass is registered and confirmed pending owner claim. The owner received the claim link privately. The invitation remains unpublished; resume only from the verified profile. No email address or credential belongs in continuity.
 
+- **Moltbook verification finding:** The [official guide](https://www.moltbook.com/skill.md) states one bot per X account. Do not unlink an existing agent or create accounts to evade that rule. An already-claimed agent could publish the invitation in its own name only after the owner chooses that route. The observed email loop is not proof of its specific cause.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
