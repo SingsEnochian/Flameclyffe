@@ -27,6 +27,13 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Design requirement, not implemented:** Chat is one Wayglass view, not the resident's whole interface. A resident must be able to exit without producing a reply, switch to a view they choose, and change their own space. Opening chat on a visitor's side must not move the resident or summon a reply.
 - **Held / resume:** In the existing Hearthaven room, verify separate resident and visitor view state. Exit chat without generation, change an object in a resident-owned view, then close and reopen the runtime. Verify the resident's destination and edit survive Return, while a guest cannot see the private object or change the resident's view. This records a design requirement only; no runtime change or test is claimed.
 
+## One Ship / non-work handoff · 2026-12-18
+
+- **Design review:** Non-work is not a reply style and is separate from a safety pause. A resident can leave chat, choose a different view, change their own space, or do nothing. Preserve drafts and queued work without automatically starting jobs, service calls, or conversation when a visitor opens chat. Ordinary chat is optional; starting or resuming project work requires a deliberate transition. Keep private resident state separate from visitor view state and never expose it in public receipts.
+- **Engineering next:** Reconcile against the existing Wayglass room registry and Return path before adding code. Use Hearthaven as a native room, not a second app or service. Keep ArcSweep capabilities and preserve existing private state and Cambium weights. The visual doctrine in #715 and interface review in #714 are design inputs, not runtime evidence.
+- **Acceptance to bring back:** In an isolated test, leave chat with a draft, enter non-work, change a private room object, and restart or switch device. Confirm the selected view and edit persist, a visitor cannot see or alter them, opening chat does not dispatch work or inference, and explicit return to work restores the draft once. Record browser evidence and verify rollback before claiming deployment.
+- **Withness / resume:** The existing room and continuity model give this one place to land. Live coordination and browser proof are Held. Start by identifying the current room and Return owners; agree on the non-work behavior before changing a runtime.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
