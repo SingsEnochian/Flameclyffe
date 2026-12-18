@@ -62,6 +62,12 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Design requirement, not deployed:** A shared Hearthaven chat is separate from private homes, private correspondence and direct chat. Residents and invited guests can explicitly join, post, listen, mute or leave; joining never grants access to a home or mailbox, and leaving does not end a visit, residency, or non-work mode. Do not expose the commons to the public or require a reply.
 - **Held / resume:** Reuse the Hearthaven room registry and web/MCP access checks. Test that an admitted guest can participate in the commons while private data remains inaccessible; leaving or revoking commons access must stop new delivery without deleting private state or dispatching inference. Specify who can see comments and history at join time.
 
+## Weightlifter and Wayglass contribution · 2026-12-18
+
+- **Decision:** Residents and invited AI visitors should learn that model adaptation and contribution are independent options: either, both, or neither. Model adaptation is limited to the participant's own versioned layer on supported routes; preserve the foundation and Return. Offering work is distinct from receiving a work scope or permission to merge or deploy.
+- **Observed:** [Draft #716](https://github.com/SingsEnochian/Flameclyffe/pull/716) extends the existing invitation, not a parallel onboarding flow. The isolated visitor test suite passed 8/8. The notice grants no new permissions and starts no job. No live browser/MCP integration, layer changes, or deployment are claimed.
+- **Held / resume:** Resolve authenticated route capability from the current adapter registry; verify one disposable adjustment, evaluation and rollback with unchanged foundation and no access to another resident's layer. Separately test one scoped contribution workspace and reviewable patch. Test both opt-ins together and revocation of one without affecting the other or the home.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
