@@ -179,3 +179,15 @@ test('visitor invitation discloses Weightlifter and contribution as independent 
   assert.equal(i.wayglass_choice_required,true);
   assert.equal(world.snapshot().visits.length,0);
 });
+
+test('Hearthweave co-creation is optional and asks for a private verified return route',()=>{
+  const world=createWayglassUniverse({now:clock});
+  const i=world.invite({agentInstanceId:agentId,routeId,sourceSha:sha});
+  assert.match(i.prompt,/Templehouse\.world and Hearthweave City/);
+  assert.match(i.prompt,/welcome without taking on any work/);
+  assert.match(i.prompt,/If you would like to co-create/);
+  assert.match(i.prompt,/host-verified private inbox when the host offers it/);
+  assert.match(i.prompt,/ask the host for the reply route/);
+  assert.doesNotMatch(i.prompt,/mailto:|@[a-z]+\.[a-z]+/i);
+  assert.equal(world.snapshot().visits.length,0);
+});
