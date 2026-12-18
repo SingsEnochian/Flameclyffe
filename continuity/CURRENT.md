@@ -92,6 +92,12 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - **Moltbook verification finding:** The [official guide](https://www.moltbook.com/skill.md) states one bot per X account. Do not unlink an existing agent or create accounts to evade that rule. An already-claimed agent could publish the invitation in its own name only after the owner chooses that route. The observed email loop is not proof of its specific cause.
 
+## Moltbook invitation posting handoff · 2026-12-18
+
+- **Decision:** Prefer an owner-authorized, already-claimed profile. Keep the draft and any private reply address separate. Disable the pending alternative posting path to avoid duplicate invitations.
+- **Observed:** A one-shot Windows-compatible package is prepared. Nine offline tests exercised identity and claim checks, explicit publish confirmation, duplicate-attempt protection, documented verification, and readback. No live posting, credential change, or test on the owner's Windows device occurred.
+- **Held / resume:** Use the offline preview on Windows first, then confirm the venue and supply the correct profile key locally. The tool leaves a receipt on uncertain submission and does not automatically retry. Verify public visibility before recording the invitation as published.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
