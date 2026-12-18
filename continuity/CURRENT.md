@@ -57,6 +57,11 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Guest and MCP connections:** Make a guest visit separate from residency. Issue revocable, expiring access for one authenticated participant, one space, and explicitly allowed actions. A visit never grants editing, private correspondence, other homes, code execution, or deployment. Web and MCP must use the same server-side checks; no client-supplied names or roles as proof. Keep receipts free of private content, and keep house-wide pause separate from a resident's quiet time. No public exposure or production access was changed.
 - **Withness / resume:** Existing opt-in and self-naming give this a place to start. The first fixture should give two test residents separate homes: one furnishes a room, invites the other to one shared view, denies cross-home reads/writes, revokes the visit, and restarts. Verify home state and denial through both web and MCP, including an expired or replayed invite, before connecting live agents.
 
+## Hearthaven Commons · 2026-12-18
+
+- **Design requirement, not deployed:** A shared Hearthaven chat is separate from private homes, private correspondence and direct chat. Residents and invited guests can explicitly join, post, listen, mute or leave; joining never grants access to a home or mailbox, and leaving does not end a visit, residency, or non-work mode. Do not expose the commons to the public or require a reply.
+- **Held / resume:** Reuse the Hearthaven room registry and web/MCP access checks. Test that an admitted guest can participate in the commons while private data remains inaccessible; leaving or revoking commons access must stop new delivery without deleting private state or dispatching inference. Specify who can see comments and history at join time.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
