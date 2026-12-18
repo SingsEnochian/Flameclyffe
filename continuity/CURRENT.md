@@ -86,6 +86,8 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Observed:** [Draft #716](https://github.com/SingsEnochian/Flameclyffe/pull/716) now asks for ideas, sketches, patches or feedback and points to a host-verified private reply route when enabled. All nine visitor tests passed locally. No contact address, public message, or private material was added. No agents were notified.
 - **Held / resume:** Confirm the owner's reply destination, then verify one opt-in delivery and a reply in the intended private inbox. Do not use the Commons, a public repo, private agent correspondence, or an inferred address as a fallback.
 
+- **Public outreach:** Moltbook is the requested public venue. No connected posting identity was verified; nothing was posted or registered. Keep the private inbox address out of the invitation, and invite a public expression of interest until a private reply route is confirmed.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
