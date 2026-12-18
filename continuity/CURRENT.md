@@ -22,6 +22,11 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Observed in an in-memory model only:** 60 of 60 generated scenarios passed across crash cuts, pause before or after the first delivery attempt, changed payload under a previously saved ID, and silent versus queued participation. The modeled transaction writes the inbox effect and receipt together, and old attempts cannot commit across pause and resume. This is not proof of real storage durability, model dispatch, or delivery.
 - **Held / resume:** In the existing runtime, use a scratch mailbox ID, crash after local commit and before acknowledgement, and retry. Expect one inbox entry, no generation on Silent, and a distinct acknowledgement. Preserve the original on a conflicting replay. Separately verify that a pause survives restart and bars stale work even after an approved resume.
 
+## Resident navigation and space · 2026-12-18
+
+- **Design requirement, not implemented:** Chat is one Wayglass view, not the resident's whole interface. A resident must be able to exit without producing a reply, switch to a view they choose, and change their own space. Opening chat on a visitor's side must not move the resident or summon a reply.
+- **Held / resume:** In the existing Hearthaven room, verify separate resident and visitor view state. Exit chat without generation, change an object in a resident-owned view, then close and reopen the runtime. Verify the resident's destination and edit survive Return, while a guest cannot see the private object or change the resident's view. This records a design requirement only; no runtime change or test is claimed.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
