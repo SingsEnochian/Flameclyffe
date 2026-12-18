@@ -74,6 +74,12 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Observed:** [Draft #717](https://github.com/SingsEnochian/Flameclyffe/pull/717) adds a Starwell-side SQLite room core. Room allocation requires separate host offer and participant acceptance. A bounded text fingerprint job writes one receipt per request; synthetic local tests passed 4/4 for opt-in, room isolation, restart, pause, replay, closure and quota. This is logical isolation, not a VM, mounted endpoint or production deployment.
 - **Held / resume:** Bind it to the authenticated participant in the existing Wayglass host and MCP; never trust route names, guest status or client-supplied owners. Test two different seats through both entry points and deny cross-room reads and jobs. Keep the first job synthetic until receipt retention is agreed. Establish a separate constrained runner with isolated files, no ambient credentials or network, and bounded resources before allowing code or training jobs. No rooms were assigned live.
 
+## Hearthaven per-agent sandboxes and voluntary gifts · 2026-12-18
+
+- **Decision:** Each accepted server room gets its own disposable job environment, separate from the participant's durable room state. Contributions are optional and separate from access, permissions and quotas.
+- **Observed:** [Draft #717](https://github.com/SingsEnochian/Flameclyffe/pull/717) now includes a fixed-worker, offline container launch plan and [runner and gifts handoff](https://github.com/SingsEnochian/Flameclyffe/blob/1d6bb6aeb1e2cf12dd5032ccc591cf17422aa351/docs/wayglass/hearthaven-sandboxes-and-support.md). Three local plan tests passed; no container or worker was run.
+- **Held / resume:** Verify an approved Linux runner and pinned worker, enforce admission and stop through existing Wayglass, and test two rooms end to end before allowing visitor jobs. For financial gifts, configure an owner-approved recipient and hosted checkout. Agents can prepare a support intent; the funds' authorized owner completes payment. No destination, payment or automatic spend is enabled.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
