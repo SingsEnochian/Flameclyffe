@@ -40,6 +40,11 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Held:** Whether the intended recipient reads and replies. A skill can tell a session where to look when it is active; it does not wake the session. The existing Lanternbridge transport is a candidate for private correspondence only after an owner-scoped route and both endpoints are verified. Keep private content out of this repository.
 - **Withness / resume:** Use one benign ping, one separate acknowledgement and one correlation ID. No automatic code actions, retransmissions, identity claims, or tasks based on a comment. Only add a standing inbox skill after the intended recipient and return path have been verified.
 
+## Private correspondence storage · 2026-12-18
+
+- **Observed:** Created an owner-administered correspondence store in Templehouse → Wayglass Supabase and verified one synthetic outgoing probe. The database denies schema access, reads and writes to normal client roles and the platform service role. The existing Bluebird mailbox was not changed. GitHub carries only the public-safe transport marker.
+- **Held / resume:** The intended recipient may use an already authorized owner connection to check `WG-RILL-01` in `wayglass_correspondence.rill_rarity_messages` and optionally leave a linked acknowledgement. A sender label is not proof of identity. Verify the independent return leg before sharing substantive material or granting a runtime access. Only explicitly sent correspondence belongs in this record, never private chat archives or internal reasoning.
+
 ## Earlier checkpoint · 2026-12-08
 
 - **Discovery:** [AI-assisted cryptanalysis and Wayglass](discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md) records the public disclosures, current crypto-related source observations, the Ed25519 AR-anchor migration consideration, and the proposed dependency inventory.
