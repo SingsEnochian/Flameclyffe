@@ -16,10 +16,10 @@ jobs:
       - run: pip install qiskit==2.6.3 qiskit-qasm3-import==0.6.0 qiskit-ibm-runtime==0.53.0 cryptography
       - shell: python
         env:
-          PAYLOAD: ${{ secrets.LUMEN_V2_1219 }}
+          PAYLOAD: ${{ secrets.LUMEN_MATCH_1219 }}
           TOKEN: ${{ secrets.IBM_CLOUD_API_KEY }}
           INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
-          ARM: ${{ github.run_attempt == 1 && github.event.head_commit.message == 'Run LUMEN v2 once 32768' }}
+          ARM: ${{ github.run_attempt == 1 && github.event.head_commit.message == 'Run matched LUMEN once 32768' }}
         run: |
           import json, os, hashlib, sys, traceback
           from pathlib import Path
@@ -27,13 +27,13 @@ jobs:
           from qiskit import qasm3, transpile
           from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
           raw = os.environ['PAYLOAD']
-          assert hashlib.sha256(raw.encode()).hexdigest() == '7b1dd6805f98fa137c16e0ceac2f9a265b27398d84dc572e308e642219d6adb2'
-          key, sources = json.loads(raw)
+          assert hashlib.sha256(raw.encode()).hexdigest() == '4a9bfe715789b782683c24731874872d2f5c400ae4fbf09c8a20aff6a93fa75f'
+          key, (src, idx, arms) = json.loads(raw)
           cipher = Fernet(key.encode())
           def save(data):
               Path('receipt.enc').write_bytes(cipher.encrypt(json.dumps(data).encode()))
-          record = dict(order=['A0','A1','A2','ordered'], shots=8192, backend='ibm_kingston')
-          tag = 'lumen-v2-1219-7b1dd680'
+          record = dict(order=list(arms), shots=8192, backend='ibm_kingston')
+          tag = 'lumen-match-1219-4a9bfe71'
           try:
               service = QiskitRuntimeService(channel='ibm_quantum_platform', token=os.environ['TOKEN'], instance=os.environ['INSTANCE'])
               prior = service.jobs(limit=2,job_tags=[tag])
@@ -43,10 +43,19 @@ jobs:
               else:
                   backend = service.backend(record['backend'])
                   circuits = []
-                  for src in sources:
-                      c = qasm3.loads(src)
-                      assert c.num_qubits == c.num_clbits == 9
-                      isa = transpile(c, backend=backend, optimization_level=2, seed_transpiler=1373)
+                  import math
+                  lines = src.splitlines()
+                  for j,i in enumerate(idx):
+                      lines[i]=lines[i].replace('rz(0)',f'rz(t{j})')
+                  lines[2:2]=[f'input float[64] t{j};' for j in range(8)]
+                  c=qasm3.loads('\n'.join(lines))
+                  assert c.num_qubits == c.num_clbits == 9
+                  base = transpile(c, backend=backend, optimization_level=2, seed_transpiler=1373)
+                  assert [p.name for p in base.parameters]==[f't{j}' for j in range(8)]
+                  record['mapping']=base.layout.final_index_layout()
+                  record['depth']=base.depth()
+                  for digits in arms.values():
+                      isa=base.assign_parameters([int(d)*math.pi/10 for d in digits])
                       assert isa.count_ops()['measure']==9
                       for item in isa.data:
                           if item.operation.name!='barrier':
