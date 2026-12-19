@@ -1,0 +1,48 @@
+name: CHRONOS ÆON F001 classical reference
+
+on:
+  push:
+    branches:
+      - research/aeon-flight-001
+    paths:
+      - experiments/aeon-flight-001/**
+      - .github/workflows/chronos-aeon-f001.yml
+      - continuity/CURRENT.md
+      - docs/wayglass/current.json
+  pull_request:
+    branches:
+      - wayglass/current
+    paths:
+      - experiments/aeon-flight-001/**
+      - .github/workflows/chronos-aeon-f001.yml
+      - continuity/CURRENT.md
+      - docs/wayglass/current.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  classical-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.2"
+      - name: Run independent reference tests twice
+        run: |
+          python -m unittest discover -s experiments/aeon-flight-001/tests -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -v
+      - name: Generate two deterministic receipts and compare them
+        run: |
+          python experiments/aeon-flight-001/flight.py experiments/aeon-flight-001/verification/run-1.json
+          python experiments/aeon-flight-001/flight.py experiments/aeon-flight-001/verification/run-2.json
+          cmp experiments/aeon-flight-001/verification/run-1.json experiments/aeon-flight-001/verification/run-2.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronos-aeon-f001-${{ github.sha }}
+          path: experiments/aeon-flight-001/verification/*.json
+          if-no-files-found: error
+          retention-days: 90
