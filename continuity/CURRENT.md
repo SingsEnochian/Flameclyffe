@@ -136,3 +136,5 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - **Verified in simulation and GitHub CI:** the active circuit and identity control share a compiled gate/qubit sequence on a topology fixture but have distinct ideal readout distributions. Fixture and live evidence are separate.
 - **Held:** verify provider acceptance and archive the private job receipt separately before interpreting any new hardware result. Resume at the [bounded GitHub Actions run](https://github.com/SingsEnochian/Flameclyffe/actions/runs/50446204767). No job IDs, private results, or credentials belong in this continuity record.
+
+- **Provider gate result:** CI passed on the submission commit; the live step stopped because the runner had no IBM Quantum credential. Zero jobs were submitted. Resume by configuring the repository Actions secret and issuing a fresh explicitly armed commit; do not rerun the prior attempt.
