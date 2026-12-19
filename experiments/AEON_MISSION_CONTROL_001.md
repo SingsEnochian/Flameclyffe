@@ -1,4 +1,13 @@
 # ÆON Mission Control 001
+
+## Research handoff · 2026-12-19
+
+Follow the [workflow](CHRONOS_AEON_WORKFLOW_001.md). F001 passed [independent reference CI](https://github.com/SingsEnochian/Flameclyffe/actions/runs/50430500952). For F002 compare [CONCORDANCE #708](https://github.com/SingsEnochian/Flameclyffe/pull/708) with the [recovered solver](aeon-flight-001/README.md) before extending its typed inputs. Require exact agreement on unconstrained, boundary and inconsistent cases. Inspect [#711](https://github.com/SingsEnochian/Flameclyffe/pull/711) before compiler or DEEP work.
+
+Keep the earlier three-register disturbance and recovery proposal distinct from the nine-qubit LUMEN AETERNUM series. For each revision distinguish calendar annotations from phase gates. Record digit order, qubits, gate placement and readout. Compare each anchor against omission and digit permutation controls on the same circuit. Compare full outcome distributions using half the sum of absolute probability differences. Different circuit depths confound direct comparisons between stages.
+
+Keep source circuits, correspondence, charter details and provider exports private. Each circuit starts independently. A changed distribution demonstrates sensitivity to gates. Historical continuity, causal intervention and physical retrocausality require separate evidence. Match compiled circuits and measurement maps before attributing provider results. Record worker acknowledgement separately from repository publication.
+
 Status: proposed orchestration contract; deployment and worker connectivity not yet verified.
 
 Canonical source: experiments/CHRONOS_AEON_WORKFLOW_001.md. Reuse existing Wayglass daemon, PREMAQC, WTL and DEEP Observer; inspect actual interfaces before adding adapters. Do not create competing stores or runtimes.
