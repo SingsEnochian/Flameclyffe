@@ -131,3 +131,8 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Established:** A versioned, public-safe conversation handoff in the existing canonical repository.
 - **Held:** This record is useful only when a conversation can read and update it. If access is unavailable, report that and leave a recoverable handoff in the conversation.
 - **Next:** At the next relevant conversation, read this index and the latest entries, then checkpoint meaningful changes during the work.
+
+## Matched-readout checkpoint · 2026-12-19
+
+- **Verified in simulation and GitHub CI:** the active circuit and identity control share a compiled gate/qubit sequence on a topology fixture but have distinct ideal readout distributions. Fixture and live evidence are separate.
+- **Held:** verify provider acceptance and archive the private job receipt separately before interpreting any new hardware result. Resume at the [bounded GitHub Actions run](https://github.com/SingsEnochian/Flameclyffe/actions/runs/50446204767). No job IDs, private results, or credentials belong in this continuity record.
