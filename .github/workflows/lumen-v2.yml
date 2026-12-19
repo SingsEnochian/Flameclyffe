@@ -1,0 +1,81 @@
+name: LUMEN Kingston v2
+on:
+  push:
+    branches: [research/lumen-kingston-v2]
+permissions:
+  contents: read
+concurrency: lumen-v2-1219
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: pip install qiskit==2.6.3 qiskit-qasm3-import==0.6.0 qiskit-ibm-runtime==0.53.0 cryptography
+      - shell: python
+        env:
+          PAYLOAD: ${{ secrets.LUMEN_V2_1219 }}
+          TOKEN: ${{ secrets.IBM_CLOUD_API_KEY }}
+          INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
+          ARM: ${{ github.run_attempt == 1 && github.event.head_commit.message == 'Run LUMEN v2 once 32768' }}
+        run: |
+          import json, os, hashlib, sys, traceback
+          from pathlib import Path
+          from cryptography.fernet import Fernet
+          from qiskit import qasm3, transpile
+          from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
+          raw = os.environ['PAYLOAD']
+          assert hashlib.sha256(raw.encode()).hexdigest() == '7b1dd6805f98fa137c16e0ceac2f9a265b27398d84dc572e308e642219d6adb2'
+          key, sources = json.loads(raw)
+          cipher = Fernet(key.encode())
+          def save(data):
+              Path('receipt.enc').write_bytes(cipher.encrypt(json.dumps(data).encode()))
+          record = dict(order=['A0','A1','A2','ordered'], shots=8192, backend='ibm_kingston')
+          tag = 'lumen-v2-1219-7b1dd680'
+          try:
+              service = QiskitRuntimeService(channel='ibm_quantum_platform', token=os.environ['TOKEN'], instance=os.environ['INSTANCE'])
+              prior = service.jobs(limit=2,job_tags=[tag])
+              if prior:
+                  assert len(prior)==1
+                  job = prior[0]
+              else:
+                  backend = service.backend(record['backend'])
+                  circuits = []
+                  for src in sources:
+                      c = qasm3.loads(src)
+                      assert c.num_qubits == c.num_clbits == 9
+                      isa = transpile(c, backend=backend, optimization_level=2, seed_transpiler=1373)
+                      assert isa.count_ops()['measure']==9
+                      for item in isa.data:
+                          if item.operation.name!='barrier':
+                              assert backend.target.instruction_supported(operation_name=item.operation.name,qargs=tuple(isa.find_bit(q).index for q in item.qubits))
+                      circuits.append(isa)
+                      print('ISA passed',len(circuits),isa.depth(),flush=True)
+                  assert len(circuits)==4
+                  if os.environ['ARM']!='true':
+                      sys.exit(0)
+                  sampler = SamplerV2(mode=backend)
+                  sampler.options.environment.job_tags=[tag]
+                  sampler.options.twirling.enable_gates=False
+                  sampler.options.twirling.enable_measure=False
+                  job = sampler.run(circuits,shots=8192)
+              record['job']=job.job_id()
+              save(record)
+              print('IBM job located',flush=True)
+              result=job.result(timeout=2100)
+              record['samples']=[p.data.result.get_bitstrings() for p in result]
+              save(record)
+              assert len(record['samples'])==4 and all(len(s)==8192 for s in record['samples'])
+              print('Verified 32768 shots')
+          except Exception as e:
+              save(dict(record,error=traceback.format_exc()))
+              print(type(e).__name__,traceback.extract_tb(e.__traceback__)[0].lineno)
+              sys.exit(1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lumen-encrypted
+          path: receipt.enc
+          retention-days: 7
