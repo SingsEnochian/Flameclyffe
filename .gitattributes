@@ -1,3 +1,5 @@
 # This frozen corpus is byte-pinned. Preserve its committed LF bytes on Windows.
 training/wayglass/MOBIUS_EVAL_FROZEN.jsonl text eol=lf
 apps/arcsweep/public/canon/*/sources/*.md text eol=lf
+experiments/aeon-flight-001/** text eol=lf
+.github/workflows/chronos-aeon-f001.yml text eol=lf

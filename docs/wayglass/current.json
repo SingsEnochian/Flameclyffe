@@ -233,23 +233,21 @@
       "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
     },
     {
-      "branch": "wayglass/hearthaven-server-room-20261218",
+      "branch": "research/aeon-flight-001",
       "target": "wayglass/current",
-      "source_prs": [
-        717
-      ],
-      "source_base": "4862d00ac9a2aae5586c742ce0f1135df49fadb3",
-      "canonical_head_inspected": "9e20c081cf65304940f1b129a1948f9c59178679",
-      "status": "hearthbeat-contract-tested-live-private-host-binding-pending",
+      "source_base": "8e816a3961b9cca92850b2efad474091d99e526a",
+      "source_commit": "a406fcd7a2b91dcd2f50bdda0148d6416d8c3dc4",
+      "status": "f001-local-verification-passed-twice-ci-pending",
       "scope": [
-        "private-hearthaven-host-coordinator",
-        "exact-versioned-local-cambium-routes",
-        "six-participation-decisions",
-        "authoritative-living-archive-and-return-store-contract",
-        "pause-withdrawal-budget-and-concurrent-chat-contract"
+        "recovered-aeon-flight-001-reference",
+        "all-64-six-position-binary-histories",
+        "position-2-to-3-transition-only",
+        "initial-final-boundaries-and-explicit-unsat",
+        "independent-brute-force-and-local-global-checks",
+        "deterministic-receipts-and-pinned-runtime-CI"
       ],
-      "note": "Existing candidate PR #717 under mission #583 and integration train #661. No new ledger, deployment, model invocation, weight mutation, or production auth changes. 29 focused tests passed (18 coordinator contract tests and 11 original room/art/sandbox tests); actual private Windows host and data-plane acceptance held.",
-      "report": "docs/wayglass/HEARTHBEAT_INTEGRATION_2026-12-19.md"
+      "record": "experiments/aeon-flight-001/README.md",
+      "note": "Classical finite-history reference only. F002 remains gated on F001 CI. No IBM job, UI, database, private foundation data, or production change is included."
     }
   ],
   "research_records": [
@@ -325,4 +323,3 @@
     }
   ]
 }
-
