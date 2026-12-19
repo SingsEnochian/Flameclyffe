@@ -1,0 +1,11 @@
+// Public, non-personal reference experiment. Radians.
+mobius scoped {
+  perceive { let plan = {kind: "chronos.phase-sweep/v1", qubits: 2, cut: false, angles: [0, 0.39269908169872414, 0.761522, 1.1780972450961724, 1.5707963267948966]}; }
+  compress {}
+  release {}
+  verify { require true; }
+  integrate { let observation = bridge("chronos", "phaseSweep", plan); }
+  choose {}
+  return { emit observation; }
+  transcend {}
+}
