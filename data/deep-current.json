@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-19T15:59:11.353Z",
+  "generated_at": "2026-12-19T19:40:02.810Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-19T10:45",
+    "time": "2026-12-19T14:30",
     "sky": "Day",
     "current": {
-      "time": "2026-12-19T10:45",
+      "time": "2026-12-19T14:30",
       "interval": 900,
-      "temperature_2m": 57.5,
-      "relative_humidity_2m": 76,
+      "temperature_2m": 59.9,
+      "relative_humidity_2m": 55,
       "is_day": 1,
       "precipitation": 0,
       "rain": 0,
-      "weather_code": 3,
-      "cloud_cover": 82,
-      "pressure_msl": 1016.2,
-      "wind_speed_10m": 11.1,
-      "wind_direction_10m": 320
+      "weather_code": 2,
+      "cloud_cover": 56,
+      "pressure_msl": 1014.9,
+      "wind_speed_10m": 9.1,
+      "wind_direction_10m": 308
     }
   },
   "space_weather": {
     "kp": {
-      "value": 0.67,
-      "time_tag": "2026-12-19T12:00:00",
-      "a_running": 3
+      "value": 1,
+      "time_tag": "2026-12-19T15:00:00",
+      "a_running": 4
     },
     "solar_wind": {
-      "time_tag": "2026-12-19T15:53:00Z",
-      "bz": 1,
+      "time_tag": "2026-12-19T19:36:00Z",
+      "bz": 4,
       "bt": 6,
       "density": null,
-      "speed": 317
+      "speed": 426
     }
   },
   "moon": {
-    "age_days": 10.22,
-    "illumination": 78.4,
+    "age_days": 10.37,
+    "illumination": 79.7,
     "name": "Waxing Gibbous"
   },
   "field": {
-    "P": 0.555555555555556,
-    "C": 0.33952380952380956,
-    "R": 0.7891666666666667,
-    "E": 0.5801648351648352,
-    "M": 0.784,
-    "A": 0.6692307692307692,
+    "P": 0.5411111111111109,
+    "C": 0.4633333333333334,
+    "R": 0.9066666666666666,
+    "E": 0.522967032967033,
+    "M": 0.797,
+    "A": 0.7692307692307692,
     "Q": null,
-    "dpdt": 0.7891666666666667,
+    "dpdt": 0.9066666666666666,
     "dynamic_axes": [
       "P",
       "C",
