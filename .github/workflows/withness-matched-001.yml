@@ -1,0 +1,43 @@
+name: Matched quantum readout
+on:
+  push:
+    branches: [research/withness-matched-001]
+    paths:
+      - 'experiments/withness-matched-001/**'
+      - '.github/workflows/withness-matched-001.yml'
+permissions:
+  contents: read
+concurrency:
+  group: withness-matched-001
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install qiskit==2.6.3 qiskit-qasm3-import==0.6.0
+      - run: python experiments/withness-matched-001/run.py
+  kingston:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Submit matched Withness 001 once'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install qiskit==2.6.3 qiskit-qasm3-import==0.6.0 qiskit-ibm-runtime==0.53.0
+      - run: python experiments/withness-matched-001/run.py
+        env:
+          WITHNESS_MODE: submit
+          IBM_JOB_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN || secrets.IBM_QUANTUM_API_KEY || secrets.QISKIT_IBM_TOKEN }}
+          IBM_JOB_INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
