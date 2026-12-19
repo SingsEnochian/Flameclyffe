@@ -155,7 +155,8 @@ def main():
                                noise_info=False, seed=24)
     _, report = prepare(fixture, list(range(9)))
     print("OFFLINE", json.dumps(report, sort_keys=True))
-    if os.environ.get("WITHNESS_MODE") != "submit":
+    mode = os.environ.get("WITHNESS_MODE")
+    if mode not in ("submit", "preflight"):
         return
     if not os.environ.get("IBM_JOB_TOKEN"):
         print("BLOCKED: no IBM Quantum credential configured; zero jobs submitted")
@@ -177,6 +178,9 @@ def main():
         print(f"BLOCKED: Kingston preflight failed ({type(exc).__name__}); zero jobs submitted")
         raise SystemExit(4) from None
     print("KINGSTON PRECHECK", json.dumps(report, sort_keys=True))
+    if mode != "submit":
+        print("Preflight complete. Zero jobs submitted.")
+        return
     sampler = SamplerV2(mode=backend)
     sampler.options.environment.job_tags = [LABEL]
     sampler.options.twirling.enable_gates = False
