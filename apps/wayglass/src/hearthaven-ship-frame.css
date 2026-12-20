@@ -1,0 +1,72 @@
+/* Shared chrome; existing room internals and living material tokens remain intact. */
+html[data-wg-material-architecture] .wg-helm {
+  grid-template-columns: minmax(110px, .8fr) minmax(100px, 1fr) auto auto auto minmax(245px, 1.35fr);
+}
+html[data-wg-material-architecture] .wg-hearthaven-shortcut { min-height:44px; }
+html[data-wg-material-architecture] .wg-hearthaven-shortcut[aria-current] {
+  border-color:var(--wg-mat-copper);color:var(--wg-mat-opal);
+}
+.wg-ship-preferences { margin-top:12px; border-top:1px solid var(--wg-mat-etch); padding-top:8px; }
+.wg-ship-preferences summary { min-height:44px; cursor:pointer; align-content:center; }
+.wg-ship-preferences[open] .wg-helm-route { display:block; margin:12px 0 4px; }
+.wg-ship-preferences .wg-living-theme { width:auto; max-width:100%; margin:0 8px 8px 0; }
+html[data-wg-material-architecture] .wg-hearthaven {
+  gap:clamp(14px,2.8vw,34px); margin-inline:auto; width:min(100%,78rem);
+}
+.wg-hearthaven-threshold {
+  isolation:isolate; position:relative; overflow:hidden; min-height:clamp(200px,34vw,380px);
+  display:grid; align-items:end; border:1px solid var(--wg-mat-etch); border-radius:22px;
+  padding:clamp(1.25rem,5vw,4.25rem); color:var(--wg-mat-ink); background:var(--wg-mat-stone);
+}
+.wg-hearthaven-threshold h1 { margin:.14em 0; font-size:clamp(2.55rem,7vw,5.4rem); line-height:1.05; }
+.wg-hearthaven-threshold .lede { margin-bottom:0; max-width:34rem; }
+.wg-hearthaven-horizon {
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background: linear-gradient(84deg,var(--wg-mat-stone),transparent),
+              linear-gradient(180deg,transparent 54%,var(--wg-mat-etch) 55%,transparent 56%),
+              radial-gradient(ellipse at 75% 55%,var(--wg-mat-fire),transparent 62%);
+}
+.wg-hearthaven-panel { padding:clamp(1rem,3vw,2.1rem); border-radius:17px; }
+html[data-wg-material-architecture] .wg-hearthaven-panel h2 { margin:0 0 .35rem; }
+.wg-hearthaven-panel p { max-width:54ch; margin-block:.45rem 1rem; }
+.wg-hearthaven-panel summary { cursor:pointer; min-height:44px; align-content:center; }
+.wg-hearthaven-doors { display:flex; flex-wrap:wrap; gap:.65rem; }
+.wg-hearthaven-panel :is(a,button) { min-height:44px; align-content:center; }
+.wg-hearthaven :focus-visible, .wg-helm :focus-visible, .wg-shell-nav :focus-visible {
+  outline:2px solid var(--wg-mat-opal); outline-offset:3px;
+}
+@media(max-width:1190px){
+  html[data-wg-material-architecture] .wg-helm { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto auto; }
+  html[data-wg-material-architecture] .wg-helm-readout { grid-column:2;grid-row:1; }
+}
+@media(max-width:640px){
+  html[data-wg-material-architecture] .wg-helm { grid-template-columns:minmax(0,1fr) auto auto auto; gap:5px;padding:8px; }
+  html[data-wg-material-architecture] .wg-hearthaven-shortcut {grid-column:2;grid-row:1;}
+  html[data-wg-material-architecture] .wg-helm-feather {grid-column:3;grid-row:1;}
+  html[data-wg-material-architecture] .wg-helm-nav {grid-column:4;grid-row:1;}
+  html[data-wg-material-architecture] .wg-helm-readout {grid-column:1/-1;grid-row:3; font-size:.8rem;padding:0;border:0;}
+  html[data-wg-material-architecture] .wg-helm :is(.wg-hearthaven-shortcut,.wg-helm-nav,.wg-helm-feather) {
+    padding-inline:7px;font-size:.68rem;letter-spacing:0;
+  }
+  html[data-wg-material-architecture] .wg-helm-identity{gap:5px;}
+  html[data-wg-material-architecture] .wg-helm-mark{display:none;}
+  html[data-wg-material-architecture] .wg-helm-title strong{font-size:.75rem;letter-spacing:.07em;}
+}
+@media(forced-colors:active){
+  .wg-hearthaven-threshold{background:Canvas;color:CanvasText;border-color:CanvasText}
+  .wg-hearthaven :focus-visible,.wg-helm :focus-visible,.wg-shell-nav :focus-visible{outline-color:Highlight}
+}
+
+.wg-hearthaven-panel .wg-hearthaven-door { display:inline-flex;align-items:center; }
+
+/* Common room preview: a readable room map, not a second shell. */
+.wg-hearthaven-gathering {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:clamp(.65rem,2vw,1.25rem); list-style:none; padding:0; margin:1rem 0;
+}
+.wg-hearthaven-gathering li {
+  display:flex; flex-direction:column; align-items:flex-start;
+  min-width:0; padding:1rem; border:1px solid var(--wg-mat-etch); border-radius:14px;
+}
+.wg-hearthaven-gathering h3 { margin:0; }
+.wg-hearthaven-gathering button { margin-top:auto; text-align:start; }
