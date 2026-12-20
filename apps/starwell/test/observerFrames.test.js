@@ -49,5 +49,5 @@ test('comparison preserves geocentric baseline and reports a topocentric differe
 
 test('invalid observer coordinates and coincident target are rejected', () => {
   assert.throws(() => geodeticToEcefKm({ latitudeDeg: 91, longitudeDeg: 0 }), RangeError);
-  assert.throws(() => topocentricFromEci([0, 0, 0], { latitudeDeg: 0, longitudeDeg: 0 }, epoch), RangeError);
+  const observer = { latitudeDeg: 29.9, longitudeDeg: -81.3, heightM: 5 };\n  const site = observerEciKm(observer, epoch);\n  assert.throws(() => topocentricFromEci(site, observer, epoch), RangeError);
 });
