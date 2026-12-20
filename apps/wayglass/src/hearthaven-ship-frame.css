@@ -70,3 +70,12 @@ html[data-wg-material-architecture] .wg-hearthaven-panel h2 { margin:0 0 .35rem;
 }
 .wg-hearthaven-gathering h3 { margin:0; }
 .wg-hearthaven-gathering button { margin-top:auto; text-align:start; }
+
+/* Local-only fellowship controls; no animation or audio on arrival. */
+.wg-hearthaven-fellowship fieldset { border:0; padding:0; margin:1rem 0; min-width:0; }
+.wg-hearthaven-fellowship legend { font-weight:600; margin-bottom:.65rem; }
+.wg-hearthaven-choices { display:flex; flex-wrap:wrap; gap:.6rem; }
+.wg-hearthaven-fellowship button { min-height:44px; }
+.wg-hearthaven-fellowship button[aria-pressed="true"] { outline:2px solid currentColor; outline-offset:2px; font-weight:700; }
+.wg-hearthaven-fellowship label { display:block; margin-bottom:.5rem; }
+.wg-hearthaven-fellowship textarea { display:block; box-sizing:border-box; width:100%; min-height:7rem; padding:.75rem; font:inherit; background:var(--wg-mat-stone); color:var(--wg-mat-ink); border:1px solid var(--wg-mat-etch); border-radius:10px; resize:vertical; }

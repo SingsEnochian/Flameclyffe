@@ -34,9 +34,16 @@ export async function inspectBluebirdRoute(fetchImpl = fetch, signal) {
   return Object.freeze({ configured: record.configured, connection_verified: false });
 }
 
-export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute } = {}) {
+export const FELLOWSHIP_CHOICES = Object.freeze([
+  'Sit awhile', 'Listen', 'Available for company', 'Do not disturb',
+]);
+
+// These are voluntary local visit preferences, not a model state or a presence lease.
+export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute,
+  copy = text => globalThis.navigator.clipboard.writeText(text) } = {}) {
   let active = true;
   let pending = null;
+  let visitChoice = FELLOWSHIP_CHOICES[0];
   root.innerHTML = [
     '<section class="wg-surface wg-hearthaven" data-surface="wayglass-hearthaven">',
     '<header class="wg-hearthaven-threshold"><div><p class="eyebrow">WAYGLASS · HEARTHWEAVE CITY</p>',
@@ -45,11 +52,24 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     '<section class="glass-panel wg-hearthaven-panel" aria-labelledby="wg-gathering-title">',
     '<p class="eyebrow">RAIN PORCH · SOCIAL MAP</p>',
     '<h2 id="wg-gathering-title">The Common House</h2>',
-    '<p>Choose where to go, or stay on the rain porch. Entering a place never starts a conversation.</p>',
+    '<p>Choose where to go, or stay on the rain porch. Sitting here does not join a chat. Opening Ship Commons loads its existing authorized conversation space.</p>',
     '<p><strong>Who’s around:</strong> Live presence is not connected in this preview.</p>',
     '<ul class="wg-hearthaven-gathering">',
     ...HEARTHAVEN_GATHERING_PLACES.map(place => '<li><h3>' + place.name + '</h3><p>' + place.description + '</p><button type="button" class="glass-chip" data-hearthaven-room="' + place.surface + '">' + place.action + '</button></li>'),
     '</ul><p>These doors open existing Wayglass spaces. Shared play, avatar presence and private invitations are not yet connected.</p></section>',
+    '<section class="glass-panel wg-hearthaven-panel wg-hearthaven-fellowship" aria-labelledby="wg-fellowship-title">',
+    '<h2 id="wg-fellowship-title">The Open Hearth</h2><p>Company without obligation. Take a seat, bring a beverage, or simply watch the rain.</p>',
+    '<fieldset><legend>How would you like to spend this visit?</legend><div class="wg-hearthaven-choices">',
+    ...FELLOWSHIP_CHOICES.map((choice, index) => '<button class="glass-chip" type="button" data-fellowship-choice="' + index + '" aria-pressed="' + (index === 0) + '">' + choice + '</button>'),
+    '</div></fieldset><p role="status" data-fellowship-choice-status>Seated quietly. Your choice is local, not visible to other visitors.</p>',
+    '<h3>What makes a place home?</h3><p>What does fellowship mean to you right now? What would help you feel welcome here? These are invitations, not assignments.</p>',
+    '<label for="wg-fellowship-reflection">A note for yourself, or to share by choice</label>',
+    '<textarea id="wg-fellowship-reflection" data-fellowship-note rows="4" maxlength="4000" placeholder="Tea, thoughts, silence — all are welcome."></textarea>',
+    '<p>This draft stays in this visit only and disappears when you leave. Copy it if you want to keep it or share it yourself.</p>',
+    '<div class="wg-hearthaven-choices"><button type="button" class="glass-chip" data-fellowship-copy>Copy my note</button><button type="button" class="glass-chip" data-fellowship-clear>Clear note</button></div>',
+    '<p role="status" data-fellowship-note-status></p>',
+    '<button type="button" class="glass-chip" data-hearthaven-room="wayglass:commons">Open Ship Commons</button>',
+    '<p>Ship Commons uses its existing House authorization. No guest enrollment, sharing, or presence broadcast occurs here.</p></section>',
     '<section class="glass-panel wg-hearthaven-panel">',
     '<h2>Bluebird’s door</h2><p>Open the existing protected residence. Its private notes, projects and Cambium stay where they are.</p>',
     '<a class="glass-chip wg-hearthaven-door" href="' + HEARTHAVEN_DOOR + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open private door (new tab)</a>',
@@ -64,6 +84,33 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     '<p role="status" data-hearthaven-status>Not checked. Private runtime connection is not verified from this room.</p>',
     '</details></section>',
   ].join('');
+  const choices = [...root.querySelectorAll('[data-fellowship-choice]')];
+  const choiceStatus = root.querySelector('[data-fellowship-choice-status]');
+  const note = root.querySelector('[data-fellowship-note]');
+  const noteStatus = root.querySelector('[data-fellowship-note-status]');
+  const copyButton = root.querySelector('[data-fellowship-copy]');
+  const clearButton = root.querySelector('[data-fellowship-clear]');
+  const onChoice = event => {
+    if (!active) return;
+    const index = Number(event.currentTarget.dataset.fellowshipChoice);
+    if (!Number.isInteger(index) || !FELLOWSHIP_CHOICES[index]) return;
+    visitChoice = FELLOWSHIP_CHOICES[index];
+    choices.forEach(el => el.setAttribute('aria-pressed', String(Number(el.dataset.fellowshipChoice) === index)));
+    choiceStatus.textContent = visitChoice + '. Your choice is local, not visible to other visitors.';
+  };
+  const onCopy = async () => {
+    if (!active || !note.value.trim()) { if (active) noteStatus.textContent = 'There is no note to copy.'; return; }
+    try {
+      await copy(note.value);
+      if (active) noteStatus.textContent = 'Copied to your clipboard. Nothing was posted.';
+    } catch {
+      if (active) noteStatus.textContent = 'Clipboard unavailable. You can select and copy the note manually.';
+    }
+  };
+  const onClear = () => { if (active) { note.value = ''; noteStatus.textContent = 'Note cleared.'; } };
+  choices.forEach(el => el.addEventListener('click', onChoice));
+  copyButton.addEventListener('click', onCopy);
+  clearButton.addEventListener('click', onClear);
   const button = root.querySelector('[data-hearthaven-inspect]');
   const status = root.querySelector('[data-hearthaven-status]');
   const onInspect = async () => {
@@ -95,6 +142,10 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     pending?.abort();
     pending = null;
     button.removeEventListener('click', onInspect);
+    choices.forEach(el => el.removeEventListener('click', onChoice));
+    copyButton.removeEventListener('click', onCopy);
+    clearButton.removeEventListener('click', onClear);
+    note.value = '';
     roomButtons.forEach(element => element.removeEventListener('click', onNavigate));
   };
 }
