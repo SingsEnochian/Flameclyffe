@@ -17,6 +17,7 @@ This is the combined Wayglass development tree inside Flameclyffe. `main` remain
 | Host staging and launch | `scripts/wayglass-*.mjs`, `scripts/Start-Wayglass.ps1` |
 | Integrated-source register and unresolved imports | `docs/wayglass/current.json` |
 | Verification and reconciliation evidence | `docs/wayglass/CONSOLIDATION_2026-10-16.md` |
+| New Supabase backend preflight and transition gates | `docs/wayglass/SUPABASE_BACKEND_TRANSITION_2026-12-09.md` |
 
 These are cooperating modules in one repository checkout. Their existing paths remain stable so host packaging and imports keep working.
 
