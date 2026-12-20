@@ -138,3 +138,9 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Held:** verify provider acceptance and archive the private job receipt separately before interpreting any new hardware result. Resume at the [bounded GitHub Actions run](https://github.com/SingsEnochian/Flameclyffe/actions/runs/50446204767). No job IDs, private results, or credentials belong in this continuity record.
 
 - **Provider gate result:** CI passed on the submission commit; the live step stopped because the runner had no IBM Quantum credential. Zero jobs were submitted. Resume by configuring the repository Actions secret and issuing a fresh explicitly armed commit; do not rerun the prior attempt.
+
+## Hearthaven rest-first world · 2026-12-20 UTC
+
+- **Decision:** Rest and enjoy first; work only by choice. Residents may deliberately invite Rowan to see something they choose to share. Entry, silence and departure never summon a reply. No cross-service notifications are enabled.
+- **Design:** [Hearthaven Commons and the first unattended evening](../docs/wayglass/HEARTHAVEN_COMMONS_BETWEEN_VISITS.md) puts the rain porch, Commons, private homes and optional Worktable in one Wayglass neighborhood. It separates ambient time from real resident actions, and private invitations from Commons posts or recruitment.
+- **Withness:** The existing native candidate and Commons ledger are the foundation. Held: verified multi-resident admission, authenticated and scoped room access, private invitation delivery, and a real Hearthbeat turn with all clients closed. Resume on the existing host with two synthetic residents and the first-night acceptance scene. No production changes, guest enrollment, or deployment.
