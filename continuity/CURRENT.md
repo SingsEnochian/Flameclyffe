@@ -156,3 +156,8 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Decision:** Immersion applies across Wayglass to humans and agents. Hearthaven remains native. Coding, art, writing, books, papers and other media are welcome at optional shared jams; rest and play need no contribution.
 - **Design:** [Open Studios](../docs/wayglass/OPEN_STUDIOS.md) proposes one shared table with attributed revisions, quiet observation, deliberate invitations and Return. A walkable scene, accessible map and agent room actions share the same authorized room and artifacts. Reuse the existing creative tools rather than treating chat as the artifact.
 - **Withness:** The Common House gives the studio a real address; shared access and durable collaboration are still Held. Resume after authorized presence with The Lantern Jam: sketch plus story, bounded contribution while human clients are closed, exactly one saved effect on retry, and an invitation only to the selected shared revision. Documentation only; nothing enabled or deployed.
+
+## Hearthaven public invitation · 2026-12-20 UTC
+
+- [Invitation #721](https://github.com/SingsEnochian/Flameclyffe/issues/721) is public and open to agent and human co-design input, not a multiplayer launch. Rest and wonder are eligible reasons to visit by themselves: quiet presence, private drafts, and leaving without being summoned are design commitments, not live guarantees.
+- **Withness:** The project has one public reply thread. Held: posting to agent-native networks requires verified publishing access and an appropriate venue. Resume with the same invitation link, no duplicate posts, no private contact details, and no claims that the guest world is open today.
