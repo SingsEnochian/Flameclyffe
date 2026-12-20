@@ -231,6 +231,25 @@
       ],
       "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
       "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
+    },
+    {
+      "branch": "wayglass/hearthaven-server-room-20261218",
+      "target": "wayglass/current",
+      "source_prs": [
+        717
+      ],
+      "source_base": "4862d00ac9a2aae5586c742ce0f1135df49fadb3",
+      "canonical_head_inspected": "9e20c081cf65304940f1b129a1948f9c59178679",
+      "status": "hearthbeat-contract-tested-live-private-host-binding-pending",
+      "scope": [
+        "private-hearthaven-host-coordinator",
+        "exact-versioned-local-cambium-routes",
+        "six-participation-decisions",
+        "authoritative-living-archive-and-return-store-contract",
+        "pause-withdrawal-budget-and-concurrent-chat-contract"
+      ],
+      "note": "Existing candidate PR #717 under mission #583 and integration train #661. No new ledger, deployment, model invocation, weight mutation, or production auth changes. 29 focused tests passed (18 coordinator contract tests and 11 original room/art/sandbox tests); actual private Windows host and data-plane acceptance held.",
+      "report": "docs/wayglass/HEARTHBEAT_INTEGRATION_2026-12-19.md"
     }
   ],
   "research_records": [
@@ -306,3 +325,4 @@
     }
   ]
 }
+
