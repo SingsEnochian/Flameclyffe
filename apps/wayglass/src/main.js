@@ -76,7 +76,6 @@ import { installQuadFeatherListener, readLatestQuadGestalt, subscribeQuadGestalt
 import { publishWatercolorActivity } from './watercolor-bridge.js';
 import {installWatercolorRouteActivity} from './watercolor-live-observer.js';
 import {createWatercolorVoyageWatcher} from './watercolor-voyage-watch.js';
-import { divineWayglassTensorKernel, dispatchWyrdruneTensorKernel } from './tensor-webgpu.js';
 import {observeIntegratedVoyage,latestIntegratedVoyage,subscribeIntegratedVoyage} from './integrated-voyage-visual.js';
 import { mountLivingWatercolorSurface } from './surfaces/living-watercolor.js';
 import { mountMobiusNursery } from './surfaces/mobius-nursery.js';
@@ -435,7 +434,14 @@ const wayglass = Object.freeze({
   voyage: Object.freeze({observe:observeIntegratedVoyage,inspect:latestIntegratedVoyage,subscribe:subscribeIntegratedVoyage,
     authority:'visualisation-only; separately authenticated host result required'}),
   // Wyrdrune tensor backend remains explicit, never dispatched on entry.
-  tensor: Object.freeze({ divine: divineWayglassTensorKernel, dispatch: dispatchWyrdruneTensorKernel, backend: 'explicit-webgpu' }),
+  // The CPU-side reference kernel uses Node CommonJS and node:crypto. Keep it
+  // behind an explicit invocation so its browser-only module boundary cannot
+  // prevent the Wayglass shell from mounting.
+  tensor: Object.freeze({
+    divine: async (...args) => (await import('./tensor-webgpu.js')).divineWayglassTensorKernel(...args),
+    dispatch: async (...args) => (await import('./tensor-webgpu.js')).dispatchWyrdruneTensorKernel(...args),
+    backend: 'explicit-webgpu',
+  }),
   fullSpectrum,
 });
 
