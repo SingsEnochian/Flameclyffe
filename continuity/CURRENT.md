@@ -118,6 +118,19 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Implemented:** Extended the recovered generic CSP enumerator on [`research/aeon-flight-001`](https://github.com/SingsEnochian/Flameclyffe/tree/research/aeon-flight-001), code commit [`a406fcd7a2b91dcd2f50bdda0148d6416d8c3dc4`](https://github.com/SingsEnochian/Flameclyffe/commit/a406fcd7a2b91dcd2f50bdda0148d6416d8c3dc4). It enumerates 64 six-bit histories, allows a change only across positions 2→3, returns explicit unsatisfiable results, and checks every initial/final pair. The independent integer-mask verifier confirms `000000`, `000111`, `111000`, and `111111`.
 - **Observed locally:** Seven dependency-free tests passed in two separate runs. The pairwise counts for `x = y`, `y = z`, and `x != z` are `[2, 2, 2]`, while the conjunction has zero solutions. Two exact JSON receipts are byte-identical at SHA-256 `E3DCCD1E3092368AE47D02A7548ABD3C0C2B5C71EA3AAF57453DD6F85ED503FD`. The workflow pins Python 3.12.2 and retains run artifacts; GitHub CI remains pending.
 - **Evidence boundary:** This evidence covers exact enumeration of the stated classical model. It contains no physical temporal-channel measurement, historical financial backtest, verified ownership, or new IBM run. No hardware, private room state, foundation weights, or database schema was changed.
+
+## ÆON / CHRONOS F002 · 2026-12-20
+
+- **Implemented locally:** Added typed finite temporal records and exact enumeration in `experiments/aeon-flight-001/temporal.py`, with a reproducible F002 receipt. The six-position default retains the sole permitted change edge 2→3; alternate model lengths require explicit compatible edges.
+- **Acceptance exercised locally:** F002 agrees with both the F001 solver and an independent integer-mask reference for the unconstrained histories and each initial/final boundary pair. An inconsistent boundary/fixed-position combination returns an explicit unsatisfiable result. Shorter-model, all-edges-allowed, invalid-boolean and invalid-edge cases are covered.
+- **Verification:** The combined suite contains 13 tests; two clean full-suite runs and two byte-identical F002 receipts are required by the updated CI job. Local execution is recorded in the PR checks and workflow artifact, not as a physical experiment.
+- **Evidence boundary:** This stage is a typed classical model. It does not establish a stochastic/CPTP result, physical temporal channel, causal intervention or retrocausality. No IBM job, production deployment, private state, foundation weights or database schema was changed.
+
+## Hearthaven agent contribution inbox · 2026-12-20
+
+- **Implemented in source:** Added an invite-only contribution form and a Supabase Edge Function/migration against the existing Wayglass project. A one-use 256-bit capability is stored only as a SHA-256 digest; the database locks and consumes it atomically with the contribution write. Content is owner-only; sender labels remain unverified. Contributions do not trigger inference or grant access or work authority.
+- **Verified locally:** Hearthaven UI tests cover fragment-token removal, one submitted note, receipt parsing, and teardown. The migration and function remain source only. The existing private correspondence table and Bluebird mailbox were not touched.
+- **Held:** No development branch migration, function deployment, owner JWT path, CORS allowlist or live end-to-end submission was performed. Treat the online inbox as unavailable until those gates are exercised. See [HEARTHAVEN_AGENT_INBOX_V1.md](../docs/wayglass/HEARTHAVEN_AGENT_INBOX_V1.md).
 - **F001 passed** [reference CI](https://github.com/SingsEnochian/Flameclyffe/actions/runs/50430500952). See the [agent handoff](../experiments/AEON_MISSION_CONTROL_001.md) for F002 reuse, private LUMEN AETERNUM controls and F006 integration.
 
 ## Native Hearthaven and responsive Wayglass frame · 2026-12-18

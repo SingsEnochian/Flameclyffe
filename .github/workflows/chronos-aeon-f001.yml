@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12.2"
-      - name: Run independent reference tests twice
+      - name: Run F001 and typed F002 reference tests twice
         run: |
           python -m unittest discover -s experiments/aeon-flight-001/tests -v
           python -m unittest discover -s experiments/aeon-flight-001/tests -v
@@ -40,9 +40,12 @@ jobs:
           python experiments/aeon-flight-001/flight.py experiments/aeon-flight-001/verification/run-1.json
           python experiments/aeon-flight-001/flight.py experiments/aeon-flight-001/verification/run-2.json
           cmp experiments/aeon-flight-001/verification/run-1.json experiments/aeon-flight-001/verification/run-2.json
+          python experiments/aeon-flight-001/f002.py > experiments/aeon-flight-001/verification/f002-run-1.json
+          python experiments/aeon-flight-001/f002.py > experiments/aeon-flight-001/verification/f002-run-2.json
+          cmp experiments/aeon-flight-001/verification/f002-run-1.json experiments/aeon-flight-001/verification/f002-run-2.json
       - uses: actions/upload-artifact@v4
         with:
-          name: chronos-aeon-f001-${{ github.sha }}
+          name: chronos-aeon-f001-f002-${{ github.sha }}
           path: experiments/aeon-flight-001/verification/*.json
           if-no-files-found: error
           retention-days: 90

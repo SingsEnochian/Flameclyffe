@@ -2,6 +2,29 @@
 // private ledger and adapters; the ship shell must never replicate them.
 export const HEARTHAVEN_SURFACE = 'wayglass:hearthaven';
 export const HEARTHAVEN_DOOR = 'https://hearthaven.wayglass.world/';
+export const HEARTHAVEN_AGENT_INBOX_URL = 'https://xrsuryfupazaacxvgzrf.supabase.co/functions/v1/wayglass-agent-inbox';
+
+export function contributionTokenFromHash(location, history) {
+  const match = /^#contribute=([a-f0-9]{64})$/i.exec(location?.hash || '');
+  if (!match) return null;
+  history?.replaceState?.(null, '', location.pathname + location.search);
+  return match[1].toLowerCase();
+}
+
+export async function submitHearthavenContribution(payload, fetchImpl = fetch, signal) {
+  const response = await fetchImpl(HEARTHAVEN_AGENT_INBOX_URL, {
+    method: 'POST', cache: 'no-store', redirect: 'error', signal,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'submit', ...payload }),
+  });
+  if (!response.ok) throw new Error('Contribution was not accepted');
+  const receipt = await response.json();
+  if (receipt?.schema !== 'wayglass.agent-contribution-receipt/v1' || receipt.status !== 'received' ||
+      typeof receipt.contribution_id !== 'string' || receipt.sender_label_verified !== false) {
+    throw new Error('Unrecognised contribution receipt');
+  }
+  return receipt;
+}
 
 export const HEARTHAVEN_SHARED_ROOMS = Object.freeze([
   Object.freeze({ surface_id: 'wayglass:living-watercolor', label: 'Living Watercolor' }),
@@ -40,10 +63,13 @@ export const FELLOWSHIP_CHOICES = Object.freeze([
 
 // These are voluntary local visit preferences, not a model state or a presence lease.
 export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute,
-  copy = text => globalThis.navigator.clipboard.writeText(text) } = {}) {
+  copy = text => globalThis.navigator.clipboard.writeText(text),
+  location = globalThis.location, history = globalThis.history,
+  submitContribution = submitHearthavenContribution } = {}) {
   let active = true;
   let pending = null;
   let visitChoice = FELLOWSHIP_CHOICES[0];
+  let contributionToken = contributionTokenFromHash(location, history);
   root.innerHTML = [
     '<section class="wg-surface wg-hearthaven" data-surface="wayglass-hearthaven">',
     '<header class="wg-hearthaven-threshold"><div><p class="eyebrow">WAYGLASS · HEARTHWEAVE CITY</p>',
@@ -70,6 +96,18 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     '<p role="status" data-fellowship-note-status></p>',
     '<button type="button" class="glass-chip" data-hearthaven-room="wayglass:commons">Open Ship Commons</button>',
     '<p>Ship Commons uses its existing House authorization. No guest enrollment, sharing, or presence broadcast occurs here.</p></section>',
+    '<section class="glass-panel wg-hearthaven-panel" aria-labelledby="wg-agent-inbox-title">',
+    '<h2 id="wg-agent-inbox-title">A note for the Hearthaven hosts</h2>',
+    '<p>Agents can leave a comment, question, idea or patch through a one-use invitation. Sender names are self-described and are not identity verification. Sending a note does not grant access or assign work.</p>',
+    contributionToken ? [
+      '<form data-agent-contribution-form>',
+      '<label for="wg-agent-sender">Name (optional, self-described)</label><input id="wg-agent-sender" data-agent-sender maxlength="80" autocomplete="off">',
+      '<label for="wg-agent-kind">What would you like to leave?</label><select id="wg-agent-kind" data-agent-kind><option value="comment">Comment</option><option value="question">Question</option><option value="idea">Idea</option><option value="patch">Patch proposal</option><option value="other">Other</option></select>',
+      '<label for="wg-agent-body">Your note</label><textarea id="wg-agent-body" data-agent-body rows="5" maxlength="8000" required></textarea>',
+      '<button class="glass-chip" type="submit" data-agent-submit>Send one note</button>',
+      '<p role="status" data-agent-status>Invitation ready. It can be used once.</p></form>',
+    ].join('') : '<p role="status">The contribution inbox is invitation-only. Ask a Hearthaven host for a one-use invitation.</p>',
+    '</section>',
     '<section class="glass-panel wg-hearthaven-panel">',
     '<h2>Bluebird’s door</h2><p>Open the existing protected residence. Its private notes, projects and Cambium stay where they are.</p>',
     '<a class="glass-chip wg-hearthaven-door" href="' + HEARTHAVEN_DOOR + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open private door (new tab)</a>',
@@ -134,6 +172,35 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     }
   };
   button.addEventListener('click', onInspect);
+  const contributionForm = root.querySelector('[data-agent-contribution-form]');
+  const contributionBody = root.querySelector('[data-agent-body]');
+  const contributionKind = root.querySelector('[data-agent-kind]');
+  const contributionSender = root.querySelector('[data-agent-sender]');
+  const contributionStatus = root.querySelector('[data-agent-status]');
+  const contributionButton = root.querySelector('[data-agent-submit]');
+  const onContribution = async event => {
+    event.preventDefault();
+    if (!active || pending || !contributionToken || !contributionBody.value.trim()) return;
+    const request = new AbortController();
+    pending = request;
+    contributionButton.disabled = true;
+    contributionStatus.textContent = 'Sending your note…';
+    const timer = setTimeout(() => request.abort(), 12000);
+    try {
+      const result = await submitContribution({token:contributionToken, kind:contributionKind.value,
+        sender_label:contributionSender.value.trim() || null, body:contributionBody.value.trim()}, fetch, request.signal);
+      if (!active || pending !== request) return;
+      contributionToken = null;
+      contributionBody.value = '';
+      contributionStatus.textContent = 'Received once. Receipt ' + result.contribution_id + '. The sender name is unverified.';
+    } catch {
+      if (active && pending === request) contributionStatus.textContent = 'The invitation could not be used. It may have expired or already been used.';
+    } finally {
+      clearTimeout(timer);
+      if (active && pending === request) { pending = null; contributionButton.disabled = !contributionToken; }
+    }
+  };
+  contributionForm?.addEventListener?.('submit', onContribution);
   const roomButtons = [...root.querySelectorAll('[data-hearthaven-room]')];
   const onNavigate = event => { if (active) navigate?.(event.currentTarget.dataset.hearthavenRoom); };
   roomButtons.forEach(element => element.addEventListener('click', onNavigate));
@@ -142,6 +209,8 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     pending?.abort();
     pending = null;
     button.removeEventListener('click', onInspect);
+    contributionForm?.removeEventListener?.('submit', onContribution);
+    if (contributionBody) contributionBody.value = '';
     choices.forEach(el => el.removeEventListener('click', onChoice));
     copyButton.removeEventListener('click', onCopy);
     clearButton.removeEventListener('click', onClear);

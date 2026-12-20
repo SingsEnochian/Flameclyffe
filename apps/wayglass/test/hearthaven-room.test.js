@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { HEARTHAVEN_SURFACE, HEARTHAVEN_DOOR, HEARTHAVEN_SHARED_ROOMS, HEARTHAVEN_GATHERING_PLACES, FELLOWSHIP_CHOICES, inspectBluebirdRoute, mountHearthaven } from '../src/surfaces/hearthaven.js';
+import { HEARTHAVEN_SURFACE, HEARTHAVEN_DOOR, HEARTHAVEN_AGENT_INBOX_URL, HEARTHAVEN_SHARED_ROOMS, HEARTHAVEN_GATHERING_PLACES, FELLOWSHIP_CHOICES, inspectBluebirdRoute, submitHearthavenContribution, mountHearthaven } from '../src/surfaces/hearthaven.js';
 import { resolveWayglassEntry, WAYGLASS_ENTRY_SURFACE } from '../src/wayglass-entry.js';
 import { shipDeckGroup } from '../src/ship-deck-navigation.js';
 import { hearthavenOrgan } from '../src/organ-donors.js';
@@ -103,4 +103,46 @@ test('Open Hearth offers local choice, explicit copying and discard on leaving w
   note.value='Not shared';commons.click();assert.deepEqual(visits,['wayglass:commons']);
   close();assert.equal(note.value,'');assert.ok(choices.every(c=>c.listeners.size===0));
   assert.equal(inspected,0);
+});
+
+test('Hearthaven contribution invitation is scrubbed from the URL and submits one attributable, unverified note',async()=>{
+  const make=(dataset={})=>({dataset,value:'',textContent:'',disabled:false,listeners:new Map(),
+    addEventListener(k,fn){this.listeners.set(k,fn)},removeEventListener(k){this.listeners.delete(k)}});
+  const fields={
+    '[data-agent-contribution-form]':make(), '[data-agent-body]':make(), '[data-agent-kind]':make(),
+    '[data-agent-sender]':make(), '[data-agent-status]':make(), '[data-agent-submit]':make(),
+    '[data-hearthaven-inspect]':make(), '[data-hearthaven-status]':make(),
+    '[data-fellowship-choice-status]':make(), '[data-fellowship-note]':make(),
+    '[data-fellowship-note-status]':make(), '[data-fellowship-copy]':make(), '[data-fellowship-clear]':make(),
+  };
+  const location={hash:'#contribute='+'a'.repeat(64),pathname:'/wayglass/',search:'?room=hearthaven'};
+  const replaced=[];const history={replaceState:(...args)=>replaced.push(args)};
+  const root={innerHTML:'',querySelector:q=>fields[q],querySelectorAll:()=>[]};
+  let submitted=null;
+  const close=mountHearthaven(root,{location,history,inspect:async()=>({configured:false}),
+    submitContribution:async payload=>{submitted=payload;return {contribution_id:'receipt-1'}}});
+  assert.equal(replaced.length,1);
+  assert.equal(replaced[0][2],'/wayglass/?room=hearthaven');
+  assert.match(root.innerHTML,/one-use invitation/);
+  assert.match(root.innerHTML,/data-agent-contribution-form/);
+  fields['[data-agent-kind]'].value='idea';fields['[data-agent-sender]'].value='Rill';
+  fields['[data-agent-body]'].value='A small thought for the house.';
+  await fields['[data-agent-contribution-form]'].listeners.get('submit')({preventDefault(){}});
+  assert.deepEqual(submitted,{token:'a'.repeat(64),kind:'idea',sender_label:'Rill',body:'A small thought for the house.'});
+  assert.match(fields['[data-agent-status]'].textContent,/Received once/);
+  assert.equal(fields['[data-agent-submit]'].disabled,true);
+  close();
+  assert.equal(fields['[data-agent-body]'].value,'');
+  assert.equal(fields['[data-agent-contribution-form]'].listeners.size,0);
+});
+
+test('contribution client requires an exact receipt and posts only to the Wayglass inbox',async()=>{
+  const calls=[];
+  const receipt=await submitHearthavenContribution({token:'b'.repeat(64),kind:'comment',body:'Hello'},async(...args)=>{
+    calls.push(args);return {ok:true,json:async()=>({schema:'wayglass.agent-contribution-receipt/v1',status:'received',contribution_id:'id-1',sender_label_verified:false})};
+  });
+  assert.equal(calls[0][0],HEARTHAVEN_AGENT_INBOX_URL);
+  assert.equal(JSON.parse(calls[0][1].body).action,'submit');
+  assert.equal(receipt.contribution_id,'id-1');
+  await assert.rejects(submitHearthavenContribution({},async()=>({ok:true,json:async()=>({status:'received'})})),/Unrecognised/);
 });

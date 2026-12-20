@@ -7,6 +7,90 @@
   "policy": "Every implementation change must add/update an impact entry in this file in the same PR. Entries identify changed paths, affected organs, dependent checks, provenance and rollback. The validator rejects implementation changes without a matching entry.",
   "entries": [
     {
+      "change_id": "one-ship-carried-hearthaven-support-2026-12-20",
+      "changed_paths": [
+        "apps/starwell-server/test/wayglass-hearthaven-art.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-hearthbeat.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-sandbox-plan.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-server-rooms.test.js",
+        "apps/starwell-server/wayglass/hearthaven-hearthbeat.js",
+        "apps/starwell-server/wayglass/hearthaven-sandbox-plan.js",
+        "apps/starwell-server/wayglass/hearthaven-server-rooms.js",
+        "apps/starwell/src/math-spine/observer-frames.js",
+        "apps/starwell/test/observerFrames.test.js",
+        "apps/wayglass/src/watercolor-stroke-schema.mjs",
+        "apps/wayglass/src/watercolor-words.js",
+        "apps/wayglass/src/wayglass-universe.js",
+        "apps/wayglass/test/wayglass-universe-visitors.test.js",
+        "scripts/wayglass-altered-timeline-browser.mjs",
+        "scripts/wayglass-arcsweep-deck-browser.mjs",
+        "scripts/wayglass-cypher-browser.mjs",
+        "scripts/wayglass-first-contact-browser.mjs",
+        "scripts/wayglass-material-browser.mjs",
+        "scripts/wayglass-triptych-browser.mjs"
+      ],
+      "affected_organs": ["Hearthaven", "resident sandbox", "artistic tools", "observer frames"],
+      "dependent_checks": ["Hearthaven and visitor tests", "Starwell tests", "all canonical browser gates", "One Ship impact validator"],
+      "provenance": ["PR #716 resident sandbox and artistic toolbox", "PR #717 Hearthaven rooms", "PR #723 One Ship consolidation review line"],
+      "rollback": ["revert these carried support modules as their own reviewed source groups; preserve source PR provenance"],
+      "owner_only_gates": ["merge to wayglass/current", "production promotion"]
+    },
+    {
+      "change_id": "hearthaven-agent-contribution-inbox-2026-12-20",
+      "changed_paths": [
+        "apps/wayglass/src/surfaces/hearthaven.js",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "continuity/CURRENT.md",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "docs/wayglass/HEARTHAVEN_AGENT_INBOX_V1.md",
+        "supabase/functions/wayglass-agent-inbox/index.ts",
+        "supabase/migrations/202612200001_wayglass_agent_contribution_inbox.sql"
+      ],
+      "affected_organs": ["Hearthaven", "Wayglass owner inbox", "Supabase persistence"],
+      "dependent_checks": [
+        "Hearthaven contribution invitation UI tests",
+        "Wayglass frontend build and regressions",
+        "development Supabase RLS, one-use, expiry, replay and owner-isolation gates before deployment"
+      ],
+      "provenance": [
+        "docs/wayglass/HEARTHAVEN_COMMONS_BETWEEN_VISITS.md",
+        "existing Wayglass Supabase project xrsuryfupazaacxvgzrf",
+        "existing protected correspondence and Bluebird mailbox left unchanged"
+      ],
+      "rollback": [
+        "revert the visitor form and Edge Function source; remove new tables only after confirming there are no submitted contributions to preserve"
+      ],
+      "owner_only_gates": ["development database migration", "Edge Function deployment", "production promotion"]
+    },
+    {
+      "change_id": "chronos-aeon-f002-typed-temporal-model-2026-12-20",
+      "changed_paths": [
+        ".github/workflows/chronos-aeon-f001.yml",
+        "continuity/CURRENT.md",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "experiments/aeon-flight-001/README.md",
+        "experiments/aeon-flight-001/f002.py",
+        "experiments/aeon-flight-001/temporal.py",
+        "experiments/aeon-flight-001/tests/test_f002_temporal.py"
+      ],
+      "affected_organs": ["CHRONOS", "ÆON Flight 001/002", "DEEP evidence workflow"],
+      "dependent_checks": [
+        "F001 and F002 unittest suite twice",
+        "F001 and F002 deterministic JSON receipts",
+        "independent mask enumeration and F001 cross-check",
+        "Wayglass change-impact validator"
+      ],
+      "provenance": [
+        "experiments/CHRONOS_AEON_WORKFLOW_001.md",
+        "experiments/AEON_MISSION_CONTROL_001.md",
+        "accepted F001 reference and independent verifier"
+      ],
+      "rollback": [
+        "revert F002 typed module, tests and workflow extension while preserving the accepted F001 source and receipts"
+      ],
+      "owner_only_gates": ["merge to wayglass/current", "production promotion"]
+    },
+    {
       "change_id": "hearthaven-native-room-2026-12-18",
       "changed_paths": [
         "apps/wayglass/src/main.js",
