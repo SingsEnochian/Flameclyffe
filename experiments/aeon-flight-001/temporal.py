@@ -99,4 +99,4 @@ def enumerate_histories(
 
 
 def render_history(history: Iterable[BinaryState]) -> str:
-    return "".join(str(int(state)) for state in history)\n
+    return "".join(str(int(state)) for state in history)
