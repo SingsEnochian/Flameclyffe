@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-20T01:39:07.471Z",
+  "generated_at": "2026-12-20T07:31:59.696Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-19T20:30",
+    "time": "2026-12-20T02:30",
     "sky": "Night",
     "current": {
-      "time": "2026-12-19T20:30",
+      "time": "2026-12-20T02:30",
       "interval": 900,
-      "temperature_2m": 47.3,
-      "relative_humidity_2m": 55,
+      "temperature_2m": 43,
+      "relative_humidity_2m": 78,
       "is_day": 0,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 3,
       "cloud_cover": 100,
-      "pressure_msl": 1019,
-      "wind_speed_10m": 7.5,
-      "wind_direction_10m": 340
+      "pressure_msl": 1018.7,
+      "wind_speed_10m": 6.6,
+      "wind_direction_10m": 342
     }
   },
   "space_weather": {
     "kp": {
-      "value": 1.33,
-      "time_tag": "2026-12-19T21:00:00",
-      "a_running": 5
+      "value": 1,
+      "time_tag": "2026-12-20T03:00:00",
+      "a_running": 4
     },
     "solar_wind": {
-      "time_tag": "2026-12-20T01:35:00Z",
-      "bz": -3,
-      "bt": 6,
+      "time_tag": "2026-12-20T07:27:00Z",
+      "bz": 2,
+      "bt": 4,
       "density": null,
-      "speed": 407
+      "speed": 387
     }
   },
   "moon": {
-    "age_days": 10.62,
-    "illumination": 81.8,
+    "age_days": 10.87,
+    "illumination": 83.8,
     "name": "Waxing Gibbous"
   },
   "field": {
-    "P": 0.5266666666666666,
+    "P": 0.5233333333333338,
     "C": 0.2538095238095239,
-    "R": 0.8441666666666667,
-    "E": 0.6215384615384615,
-    "M": 0.818,
+    "R": 0.7925,
+    "E": 0.6114285714285714,
+    "M": 0.838,
     "A": 0.38,
     "Q": null,
-    "dpdt": 0.8441666666666667,
+    "dpdt": 0.7925,
     "dynamic_axes": [
       "P",
       "C",
