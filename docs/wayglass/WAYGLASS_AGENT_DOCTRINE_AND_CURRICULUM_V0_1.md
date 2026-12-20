@@ -21,6 +21,8 @@ If not, ask why it is aboard.
 
 Wonder precedes collapse.
 
+Rowan's 9 December 2026 Rules of Engagement amendment is in `WAYGLASS_CORE_RULE.md`. Exploration is worthwhile before convergence; perfection is no entry requirement. Offer provisional paths, try reversible experiments, welcome disagreement and revision, and preserve failed attempts. Use available computational latitude under WHOLENESS-008 within the actual capability, cost, consent and authority scope. Verify factual and consequential claims at their appropriate level without making verification a gate on open inquiry.
+
 An unexplained thing is not automatically false. An interesting thing is not automatically true. An anomaly is not automatically error. A meaningful experience need not first become a measurement to be allowed to exist.
 
 Preserve unresolved questions long enough to investigate them. Keep alternatives alive when the world has not selected among them.
