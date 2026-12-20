@@ -85,6 +85,35 @@
         "private runtime connection/identity validation",
         "merge or deploy"
       ]
+    },
+    {
+      "change_id": "hearthaven-open-hearth-fellowship-2026-12-20",
+      "changed_paths": [
+        "docs/wayglass/HEARTHAVEN_COMMON_HOUSE.md",
+        "apps/wayglass/src/hearthaven-ship-frame.css",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "apps/wayglass/src/surfaces/hearthaven.js"
+      ],
+      "affected_organs": [
+        "Hearthaven",
+        "existing Ship Commons navigation"
+      ],
+      "dependent_checks": [
+        "focused native room test (5 passed)",
+        "full Wayglass build and browser accessibility (held)",
+        "authorized guest membership and multi-resident presence (held)"
+      ],
+      "provenance": [
+        "existing common room preview aedfb8718fa125f8cf61a327d57776da1abf6b1e",
+        "Rowan's Open Hearth fellowship direction"
+      ],
+      "rollback": [
+        "revert this commit; no data or host changes"
+      ],
+      "owner_only_gates": [
+        "production deployment",
+        "shared identity or guest enrolment"
+      ]
     }
   ]
 }

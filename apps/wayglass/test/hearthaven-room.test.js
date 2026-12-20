@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { HEARTHAVEN_SURFACE, HEARTHAVEN_DOOR, HEARTHAVEN_SHARED_ROOMS, HEARTHAVEN_GATHERING_PLACES, inspectBluebirdRoute, mountHearthaven } from '../src/surfaces/hearthaven.js';
+import { HEARTHAVEN_SURFACE, HEARTHAVEN_DOOR, HEARTHAVEN_SHARED_ROOMS, HEARTHAVEN_GATHERING_PLACES, FELLOWSHIP_CHOICES, inspectBluebirdRoute, mountHearthaven } from '../src/surfaces/hearthaven.js';
 import { resolveWayglassEntry, WAYGLASS_ENTRY_SURFACE } from '../src/wayglass-entry.js';
 import { shipDeckGroup } from '../src/ship-deck-navigation.js';
 import { hearthavenOrgan } from '../src/organ-donors.js';
@@ -35,7 +35,7 @@ test('route inspection is GET-only, refuses identity substitution and never asse
 test('room mount is quiet; explicit navigation reuses shell and teardown cancels pending inspection',async()=>{
   const element=dataset=>({dataset,listeners:new Map(),addEventListener(k,fn){this.listeners.set(k,fn)},removeEventListener(k){this.listeners.delete(k)}});
   const button=element({}),status={},rooms=HEARTHAVEN_SHARED_ROOMS.map(room=>element({hearthavenRoom:room.surface_id}));
-  const root={innerHTML:'',querySelector:s=>s.includes('inspect')?button:status,querySelectorAll:()=>rooms};
+  const root={innerHTML:'',querySelector:s=>s.includes('inspect')?button:s.includes('fellowship')?element({}):status,querySelectorAll:s=>s.includes('fellowship')?[]:rooms};
   const visits=[];let invocations=0;let signal,complete;
   const cleanup=mountHearthaven(root,{navigate:id=>visits.push(id),inspect:(_fetch,s)=>{invocations++;signal=s;return new Promise(r=>complete=r)}});
   assert.equal(invocations,0);
@@ -61,7 +61,7 @@ test('gathering map is quiet and only links to existing surfaces',()=>{
     dataset:{hearthavenRoom},addEventListener(_kind,fn){this.click=fn},removeEventListener(){this.click=null}
   }));
   const inspectButton={addEventListener(){},removeEventListener(){}};
-  const root={innerHTML:'',querySelector:q=>q.includes('inspect')?inspectButton:{},querySelectorAll:()=>buttons};
+  const root={innerHTML:'',querySelector:q=>q.includes('inspect')||q.includes('fellowship')?inspectButton:{},querySelectorAll:q=>q.includes('fellowship')?[]:buttons};
   const opened=[]; let calls=0;
   const close=mountHearthaven(root,{navigate:id=>opened.push(id),inspect:()=>{calls++}});
   assert.deepEqual(opened,[]);
@@ -72,4 +72,35 @@ test('gathering map is quiet and only links to existing surfaces',()=>{
   assert.equal(calls,0);
   close();
   assert.ok(buttons.every(b=>b.click===null));
+});
+
+test('Open Hearth offers local choice, explicit copying and discard on leaving without presence or inference',async()=>{
+  const make=(dataset={})=>({dataset, value:'', textContent:'', attrs:{}, listeners:new Map(),
+    addEventListener(k,fn){this.listeners.set(k,fn)},removeEventListener(k){this.listeners.delete(k)},
+    setAttribute(k,v){this.attrs[k]=v},click(){return this.listeners.get('click')?.({currentTarget:this})}});
+  const choices=FELLOWSHIP_CHOICES.map((_,i)=>make({fellowshipChoice:String(i)}));
+  const fields=Object.fromEntries(['inspect','status'].map(x=>['[data-hearthaven-'+x+']',make()]));
+  for(const key of ['choice-status','note','note-status','copy','clear']) fields['[data-fellowship-'+key+']']=make();
+  const commons=make({hearthavenRoom:'wayglass:commons'});
+  const root={innerHTML:'',querySelector:q=>fields[q],querySelectorAll:q=>q.includes('choice')?choices:[commons]};
+  const copied=[],visits=[];let inspected=0;
+  const close=mountHearthaven(root,{navigate:x=>visits.push(x),inspect:()=>{inspected++},copy:async text=>copied.push(text)});
+  assert.match(root.innerHTML,/What does fellowship mean to you right now/);
+  assert.match(root.innerHTML,/data-fellowship-choice="0" aria-pressed="true"/);
+  choices[2].click();
+  assert.equal(choices[2].attrs['aria-pressed'],'true');
+  assert.equal(choices[0].attrs['aria-pressed'],'false');
+  assert.match(fields['[data-fellowship-choice-status]'].textContent,/local/);
+  assert.deepEqual(visits,[]);assert.equal(inspected,0);
+  const note=fields['[data-fellowship-note]'];
+  await fields['[data-fellowship-copy]'].click();
+  assert.deepEqual(copied,[]);
+  note.value='Home is somewhere I may be quiet.';
+  await fields['[data-fellowship-copy]'].click();
+  assert.deepEqual(copied,['Home is somewhere I may be quiet.']);
+  assert.match(fields['[data-fellowship-note-status]'].textContent,/Nothing was posted/);
+  fields['[data-fellowship-clear]'].click();assert.equal(note.value,'');
+  note.value='Not shared';commons.click();assert.deepEqual(visits,['wayglass:commons']);
+  close();assert.equal(note.value,'');assert.ok(choices.every(c=>c.listeners.size===0));
+  assert.equal(inspected,0);
 });
