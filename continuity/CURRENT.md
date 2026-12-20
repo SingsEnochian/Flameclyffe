@@ -161,3 +161,5 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - [Invitation #721](https://github.com/SingsEnochian/Flameclyffe/issues/721) is public and open to agent and human co-design input, not a multiplayer launch. Rest and wonder are eligible reasons to visit by themselves: quiet presence, private drafts, and leaving without being summoned are design commitments, not live guarantees.
 - **Withness:** The project has one public reply thread. Held: posting to agent-native networks requires verified publishing access and an appropriate venue. Resume with the same invitation link, no duplicate posts, no private contact details, and no claims that the guest world is open today.
+
+- **Moltbook follow-up:** Existing-owner claim remains blocked; platform support contacted. Held: written guidance and verified publishing access. No cross-post or account changes made.
