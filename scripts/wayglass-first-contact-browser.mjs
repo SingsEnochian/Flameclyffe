@@ -115,12 +115,12 @@ async function prepareContext(options){
 const canvasDigest=page=>page.locator('#wc-fluid').evaluate(canvas=>canvas.toDataURL());
 const localTranscript=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('wayglass.watercolor.conversation/v1')));
 async function checkDockNavigation(page,{profile,destination,surfaceSelector}){
- const ship=page.locator('.wg-ship-switch'),inbox=page.locator('.wg-voyage-inbox'),map=page.locator('.wg-shell-nav');
+ const ship=page.locator('.wg-helm-nav'),inbox=page.locator('.wg-voyage-inbox'),map=page.locator('.wg-shell-nav');
  const nonoverlap=async state=>{
   const a=await ship.boundingBox(),b=await inbox.boundingBox();
   assert.ok(a&&b,'Dock controls must have visible geometry');
   const overlap=a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
-  assert.equal(overlap,false,profile+' '+state+' inbox must not overlap the ship switch');
+  assert.equal(overlap,false,profile+' '+state+' inbox must not overlap the ship map control');
   return {switch:a,inbox:b};
  };
  assert.equal(await ship.getAttribute('aria-expanded'),'false');
@@ -133,7 +133,7 @@ async function checkDockNavigation(page,{profile,destination,surfaceSelector}){
  await draft.evaluate(node=>{globalThis.__wayglassBrowserDraftNode=node;});
  const opened=await nonoverlap('open');
  await ship.click();
- assert.equal(await map.isVisible(),true,'A real ship-switch click must open the map');
+ assert.equal(await map.isVisible(),true,'A real ship-map click must open the map');
  assert.equal(await inbox.isVisible(),false,'Expanded map must remove the inbox from hit testing');
  await page.screenshot({path:resolve(output,'dock-map-'+profile+'.png'),fullPage:true});
  await map.locator('[data-surface-id="'+destination+'"]').click();
@@ -153,7 +153,7 @@ async function checkDockNavigation(page,{profile,destination,surfaceSelector}){
  receipt.scenarios.push({id:'dock-navigation-and-unsent-draft-'+profile,status:'passed',closed_geometry:closed,open_geometry:opened});
 }
 async function checkMotionPreferences(page,{profile,touch=false}){
- const ship=page.locator('.wg-ship-switch');await ship.click();
+ const ship=page.locator('.wg-helm-nav');await ship.click();
  const toggle=page.locator('[data-motion-toggle]');
  assert.equal(await toggle.isDisabled(),true,'System reduced-motion must lock the accessible toggle');
  assert.equal(await toggle.getAttribute('aria-pressed'),'false');

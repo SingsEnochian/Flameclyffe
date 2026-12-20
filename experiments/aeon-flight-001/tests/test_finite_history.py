@@ -100,9 +100,12 @@ class FiniteHistoryTests(unittest.TestCase):
         self.assertEqual(receipt["hardware_jobs"], 0)
         self.assertFalse(receipt["physical_backward_channel_tested"])
         original = json.loads((Path(__file__).resolve().parents[1] / "receipt-original.json").read_text(encoding="utf-8"))
-        original_aeon010_hash = hashlib.sha256(
-            (Path(__file__).resolve().parents[1] / "aeon010.py").read_bytes()
-        ).hexdigest()
+        source_bytes = (Path(__file__).resolve().parents[1] / "aeon010.py").read_bytes()
+        # Git may check out the same canonical source with CRLF on Windows.
+        # Receipts bind the repository source bytes, whose canonical checkout
+        # uses LF, so normalize transport line endings before hashing.
+        canonical_source_bytes = source_bytes.replace(b"\r\n", b"\n")
+        original_aeon010_hash = hashlib.sha256(canonical_source_bytes).hexdigest()
         self.assertEqual(original["source_sha256"]["aeon010.py"], original_aeon010_hash)
 
 
