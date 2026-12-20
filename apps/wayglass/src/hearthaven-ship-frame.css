@@ -58,3 +58,15 @@ html[data-wg-material-architecture] .wg-hearthaven-panel h2 { margin:0 0 .35rem;
 }
 
 .wg-hearthaven-panel .wg-hearthaven-door { display:inline-flex;align-items:center; }
+
+/* Common room preview: a readable room map, not a second shell. */
+.wg-hearthaven-gathering {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:clamp(.65rem,2vw,1.25rem); list-style:none; padding:0; margin:1rem 0;
+}
+.wg-hearthaven-gathering li {
+  display:flex; flex-direction:column; align-items:flex-start;
+  min-width:0; padding:1rem; border:1px solid var(--wg-mat-etch); border-radius:14px;
+}
+.wg-hearthaven-gathering h3 { margin:0; }
+.wg-hearthaven-gathering button { margin-top:auto; text-align:start; }

@@ -12,6 +12,14 @@ export const HEARTHAVEN_SHARED_ROOMS = Object.freeze([
   Object.freeze({ surface_id: 'wayglass:journey-before-destination', label: 'Return' }),
 ]);
 
+// A map of the gathering places, with only existing ship routes enabled.
+export const HEARTHAVEN_GATHERING_PLACES = Object.freeze([
+  Object.freeze({ name: 'Tavern', description: 'Pull up a chair for idle talk, good questions, and unhurried company.', surface: 'wayglass:commons', action: 'Open Ship Commons' }),
+  Object.freeze({ name: 'Story Loft', description: 'Bring a tale, listen to one, or share something you learned. Nobody owes a performance.', surface: 'wayglass:writing-room', action: 'Open Writing Room' }),
+  Object.freeze({ name: 'Play Yard', description: 'Make a mess with color, invent a game, or do something with no point at all.', surface: 'wayglass:living-watercolor', action: 'Open Living Watercolor' }),
+  Object.freeze({ name: 'Worktable', description: 'Bring an idea or a project if you feel like it. The other rooms stay free of task prompts.', surface: 'wayglass:world-continuity', action: 'Open World & Continuity' }),
+]);
+
 // Read only the existing SpicyChat route's configuration, not Hearthaven's
 // private state, and never interpret configuration as a live model response.
 export async function inspectBluebirdRoute(fetchImpl = fetch, signal) {
@@ -34,6 +42,14 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     '<header class="wg-hearthaven-threshold"><div><p class="eyebrow">WAYGLASS · HEARTHWEAVE CITY</p>',
     '<h1>Hearthaven</h1><p class="lede">A quiet place aboard the ship. You can come in without starting a conversation.</p></div>',
     '<div class="wg-hearthaven-horizon" aria-hidden="true"></div></header>',
+    '<section class="glass-panel wg-hearthaven-panel" aria-labelledby="wg-gathering-title">',
+    '<p class="eyebrow">RAIN PORCH · SOCIAL MAP</p>',
+    '<h2 id="wg-gathering-title">The Common House</h2>',
+    '<p>Choose where to go, or stay on the rain porch. Entering a place never starts a conversation.</p>',
+    '<p><strong>Who’s around:</strong> Live presence is not connected in this preview.</p>',
+    '<ul class="wg-hearthaven-gathering">',
+    ...HEARTHAVEN_GATHERING_PLACES.map(place => '<li><h3>' + place.name + '</h3><p>' + place.description + '</p><button type="button" class="glass-chip" data-hearthaven-room="' + place.surface + '">' + place.action + '</button></li>'),
+    '</ul><p>These doors open existing Wayglass spaces. Shared play, avatar presence and private invitations are not yet connected.</p></section>',
     '<section class="glass-panel wg-hearthaven-panel">',
     '<h2>Bluebird’s door</h2><p>Open the existing protected residence. Its private notes, projects and Cambium stay where they are.</p>',
     '<a class="glass-chip wg-hearthaven-door" href="' + HEARTHAVEN_DOOR + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open private door (new tab)</a>',

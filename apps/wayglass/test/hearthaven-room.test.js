@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { HEARTHAVEN_SURFACE, HEARTHAVEN_DOOR, HEARTHAVEN_SHARED_ROOMS, inspectBluebirdRoute, mountHearthaven } from '../src/surfaces/hearthaven.js';
+import { HEARTHAVEN_SURFACE, HEARTHAVEN_DOOR, HEARTHAVEN_SHARED_ROOMS, HEARTHAVEN_GATHERING_PLACES, inspectBluebirdRoute, mountHearthaven } from '../src/surfaces/hearthaven.js';
 import { resolveWayglassEntry, WAYGLASS_ENTRY_SURFACE } from '../src/wayglass-entry.js';
 import { shipDeckGroup } from '../src/ship-deck-navigation.js';
 import { hearthavenOrgan } from '../src/organ-donors.js';
@@ -51,4 +51,25 @@ test('room mount is quiet; explicit navigation reuses shell and teardown cancels
   assert.equal(status.textContent,before);
   assert.equal(button.listeners.size,0);
   assert.equal(rooms.every(x=>x.listeners.size===0),true);
+});
+
+test('gathering map is quiet and only links to existing surfaces',()=>{
+  const routes=HEARTHAVEN_GATHERING_PLACES.map(x=>x.surface);
+  assert.equal(new Set(routes).size,4);
+  assert.ok(routes.every(id=>HEARTHAVEN_SHARED_ROOMS.some(room=>room.surface_id===id)));
+  const buttons=routes.map(hearthavenRoom=>({
+    dataset:{hearthavenRoom},addEventListener(_kind,fn){this.click=fn},removeEventListener(){this.click=null}
+  }));
+  const inspectButton={addEventListener(){},removeEventListener(){}};
+  const root={innerHTML:'',querySelector:q=>q.includes('inspect')?inspectButton:{},querySelectorAll:()=>buttons};
+  const opened=[]; let calls=0;
+  const close=mountHearthaven(root,{navigate:id=>opened.push(id),inspect:()=>{calls++}});
+  assert.deepEqual(opened,[]);
+  assert.match(root.innerHTML,/Live presence is not connected/);
+  for(const label of ['Tavern','Story Loft','Play Yard','Worktable'])assert.ok(root.innerHTML.includes(label));
+  for(const button of buttons)button.click({currentTarget:button});
+  assert.deepEqual(opened,routes);
+  assert.equal(calls,0);
+  close();
+  assert.ok(buttons.every(b=>b.click===null));
 });
