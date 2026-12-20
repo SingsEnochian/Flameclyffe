@@ -1,0 +1,25 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {createAlteredTimelineStore}=require('../lib/wayglass-altered-timeline-store.cjs');
+const {history,recover}=require('../lib/wayglass-checkpoint-ancestry.cjs');
+test('cold ancestry and recovery preserve intervening revisions',t=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'wayglass-ancestry-'));
+ t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+ const opts={directory,secret:'test-only-secret-not-production'};
+ let store=createAlteredTimelineStore(opts);
+ const save=(n,head=null)=>store.save({branch_id:'trial',parent_world_id:'world',snapshot:{branchId:'trial',original:{world:{id:'world'}},n},expected_storage_id:head});
+ const a=save(1),b=save(2,a.storage_id);
+ store=createAlteredTimelineStore(opts);
+ assert.deepEqual(history(store,'trial').map(r=>r.storage_id),[b.storage_id,a.storage_id]);
+ assert.throws(()=>recover(store,{branch_id:'trial',target_storage_id:a.storage_id,expected_storage_id:a.storage_id}),/Head changed/);
+ assert.throws(()=>recover(store,{branch_id:'trial',target_storage_id:'unknown',expected_storage_id:b.storage_id}),/not an ancestor/);
+ assert.throws(()=>history(store,'trial',{limit:1}),/limit exceeded/);
+ const r=recover(store,{branch_id:'trial',target_storage_id:a.storage_id,expected_storage_id:b.storage_id});
+ assert.equal(r.receipt.revision,3);
+ assert.deepEqual(history(store,'trial').map(x=>x.checkpoint.snapshot.n),[1,2,1]);
+ assert.equal(store.read(b.storage_id).checkpoint.snapshot.n,2);
+ fs.appendFileSync(path.join(directory,a.storage_id+'.json'),' ');
+ assert.throws(()=>history(store,'trial'),/checksum/);
+});
