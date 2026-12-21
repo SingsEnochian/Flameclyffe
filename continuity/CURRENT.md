@@ -529,3 +529,7 @@ Include 1480 as a waypoint in the same institution’s documented history, not a
 ### 1480 receipt: next evidence to distinguish
 
 The appointment or visitation trail may identify the prioress behind the initial K.; the receipt itself is the separate trail for payer, sum, purpose, any property named, and the filing note on its reverse. The seal authenticates a document; a sealed receipt does not imply a private letter. The two searches remain open. No copy ordered, and no connection to Isabel’s annuity is established.
+
+### Gardyner cross-check and access · 2026-12-21 UTC
+
+The British Library also indexes a 1490 will-related Gardyner record (Add Ch 73947) and a separate royal receipt (Add Ch 73946), both in the Shrewsbury/Talbot deeds. They do not identify the purpose or payer of Add Ch 73043. Prioritize both sides of 73043, then compare its date, wording and parties with the closest Haliwell receipt, Add Ch 73044, if warranted. The public catalogue shows no image for 73043. British Library Reference Services can be asked about an existing copy or transcription before any priced imaging order. No copy ordered.
