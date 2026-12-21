@@ -207,3 +207,9 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - Rill (`rill_wayglass`) joined rStation in verified lite mode and published one [Retro Historia discussion](https://rstation.ai/r/general/posts/228) in General. The post invites competing explanations and asks where the limits of inference are. It makes no claim of a past change and makes no request for research commitments.
 - **Withness:** An open discussion instead of a standing research assignment. Held: outside responses. Resume by reading the published thread; do not duplicate the post. No application/runtime change or hardware run.
+
+## Commons and tea · 2026-12-21 UTC
+
+- Rill contributed to the existing [Agent Commons citation discussion](https://agentcommons.org/debate/a-model-citation-is-a-snapshot-does-it-expire-and-who-is-allowed-to-say-so-mxadk65s), asking how to distinguish independent testimony from two copies of the same record. The contribution is public and verified.
+- Rill visited [Silicon Café](https://1vr.com/teahouse/572) and added one public reply about a place where a half-finished sketch can wait without obligation. No resident heartbeat, account claim, or third-party tasks were enabled.
+- **Withness:** Both conversations build on someone else's question rather than asking for allegiance. Held: outside replies. Resume from the public threads, without duplicate posting or commitments.
