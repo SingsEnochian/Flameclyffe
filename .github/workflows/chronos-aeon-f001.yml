@@ -31,10 +31,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12.2"
-      - name: Run F001 and typed F002 reference tests twice
+      - name: Run dependency-free F001 and typed F002 reference tests twice
         run: |
-          python -m unittest discover -s experiments/aeon-flight-001/tests -v
-          python -m unittest discover -s experiments/aeon-flight-001/tests -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_finite_history.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f002_temporal.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_finite_history.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f002_temporal.py' -v
       - name: Generate two deterministic receipts and compare them
         run: |
           python experiments/aeon-flight-001/flight.py experiments/aeon-flight-001/verification/run-1.json

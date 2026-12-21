@@ -7,6 +7,49 @@
   "policy": "Every implementation change must add/update an impact entry in this file in the same PR. Entries identify changed paths, affected organs, dependent checks, provenance and rollback. The validator rejects implementation changes without a matching entry.",
   "entries": [
     {
+      "change_id": "chronos-aeon-f004-f005-circuit-isa-2026-12-20",
+      "changed_paths": [
+        ".github/workflows/chronos-aeon-f001.yml",
+        ".github/workflows/chronos-aeon-f003-f005.yml",
+        "continuity/CURRENT.md",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "experiments/AEON_MISSION_CONTROL_001.md",
+        "experiments/aeon-flight-001/README.md",
+        "experiments/aeon-flight-001/f004.py",
+        "experiments/aeon-flight-001/f005.py",
+        "experiments/aeon-flight-001/requirements-f004.txt",
+        "experiments/aeon-flight-001/tests/test_f004_compiler.py",
+        "experiments/aeon-flight-001/tests/test_f005_isa.py",
+        "experiments/aeon-flight-001/verification/f004-run-1.json",
+        "experiments/aeon-flight-001/verification/f004-run-2.json",
+        "experiments/aeon-flight-001/verification/f005-run-1.json",
+        "experiments/aeon-flight-001/verification/f005-run-2.json"
+      ],
+      "affected_organs": ["CHRONOS", "ÆON Flight 001", "Retro Historia quantum compiler reference"],
+      "dependent_checks": ["F003 to F004 to F005 sequential CI gates", "Qiskit statevector and ISA mapping tests", "deterministic receipt comparison", "One Ship impact validator"],
+      "provenance": ["CHRONOS ÆON Workflow 001", "existing repository Qiskit 2.6.2 pin", "F001-F003 accepted local reference on PR #723"],
+      "rollback": ["revert F004/F005 circuit, tests, receipts, workflow and docs together; retain F001-F003"],
+      "owner_only_gates": ["no live IBM target or QPU access in this change", "merge to wayglass/current", "production promotion"]
+    },
+    {
+      "change_id": "chronos-aeon-f003-stochastic-cptp-2026-12-20",
+      "changed_paths": [
+        "continuity/CURRENT.md",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "experiments/AEON_MISSION_CONTROL_001.md",
+        "experiments/aeon-flight-001/README.md",
+        "experiments/aeon-flight-001/f003.py",
+        "experiments/aeon-flight-001/tests/test_f003_channels.py",
+        "experiments/aeon-flight-001/verification/f003-run-1.json",
+        "experiments/aeon-flight-001/verification/f003-run-2.json"
+      ],
+      "affected_organs": ["CHRONOS", "ÆON Flight 001", "Retro Historia mathematical references"],
+      "dependent_checks": ["F001-F003 unittest suite twice", "deterministic F003 receipt comparison", "One Ship impact validator"],
+      "provenance": ["CHRONOS ÆON Workflow 001", "recovered Flight 001 source and prior F001-F002 work on PR #723"],
+      "rollback": ["revert the F003 source, tests, receipts and continuity checkpoint together; retain earlier flight stages"],
+      "owner_only_gates": ["no hardware submission in F003", "merge to wayglass/current", "production promotion"]
+    },
+    {
       "change_id": "one-ship-carried-hearthaven-support-2026-12-20",
       "changed_paths": [
         "apps/starwell-server/test/wayglass-hearthaven-art.test.js",

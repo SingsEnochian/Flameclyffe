@@ -25,3 +25,31 @@ for inconsistent constraints. The default six-position model changes only
 across edge 2 (positions 2 to 3); shorter or alternate models must state their
 permitted edges. `f002.py` emits a deterministic JSON receipt. This is exact
 classical enumeration and does not test physical retrocausality.
+
+## F003 — stochastic and CPTP fixed points
+
+`f003.py` implements exact rational column-stochastic maps and one-qubit
+completely positive trace-preserving maps through explicit Kraus operators.
+It reports fixed-point sets, convergence status and residuals; iteration caps
+remain visible when a channel cycles. The tests cover amplitude damping,
+dephasing, and a Pauli-X cycle. Two deterministic receipts are retained under
+`verification/`. The combined F001–F003 suite passed twice (21 tests each),
+and both F003 receipts have SHA-256
+`EE11A7A301162EC5393E9B89AC99BF3B89CAD2A3B8FBB1419FE08D6919A475CF`.
+These are mathematical and numerical channel models, not physical observations.
+
+## F004 — controlled circuit and simulation
+
+`f004.py` builds the six-qubit coherent encoding of the four allowed histories,
+transpiles it with Qiskit 2.6.2, and compares exact statevector probabilities
+before and after compilation. Every initial/final pair selects one history.
+This is computational emulation of the finite model, not a retrocausal test.
+
+## F005 — offline ISA validation
+
+`f005.py` transpiles the circuit against a deterministic `GenericBackendV2`
+target with a six-qubit linear coupling map and a `cz/rz/sx/x` instruction
+family. The measured circuit's routed qubit-to-classical-bit mapping is
+preserved and checked as a bijection; the ideal state overlap is 1 within
+numerical tolerance. This fixture is synthetic and explicitly not a live IBM
+backend. No credentials are read and no hardware job is submitted.

@@ -126,6 +126,20 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Verification:** The combined suite contains 13 tests; two clean full-suite runs and two byte-identical F002 receipts are required by the updated CI job. Local execution is recorded in the PR checks and workflow artifact, not as a physical experiment.
 - **Evidence boundary:** This stage is a typed classical model. It does not establish a stochastic/CPTP result, physical temporal channel, causal intervention or retrocausality. No IBM job, production deployment, private state, foundation weights or database schema was changed.
 
+## ÆON / CHRONOS F003 · 2026-12-20
+
+- **Implemented locally:** `experiments/aeon-flight-001/f003.py` adds exact rational two-state stochastic maps and explicit one-qubit Kraus-map references, fixed-point set dimensions, positivity/trace checks, and bounded iteration with explicit nonconvergence.
+- **Acceptance:** The F001–F003 suite passed twice (21 tests in each run). Amplitude damping converges to `|0><0|`; dephasing retains a one-dimensional normalized fixed family; the Pauli-X channel preserves a period-two counterexample and reports nonconvergence. Exact stochastic stationary state is `(2/3, 1/3)`.
+- **Receipts:** `verification/f003-run-1.json` and `f003-run-2.json` are byte-identical, SHA-256 `EE11A7A301162EC5393E9B89AC99BF3B89CAD2A3B8FBB1419FE08D6919A475CF`. Zero hardware jobs. These are numerical channel emulations, not physical observations.
+- **Next:** F004 compiles and simulates the controlled finite-history circuit. F005 validates it against a pinned offline IBM ISA proxy. No QPU submission is part of these stages.
+
+## ÆON / CHRONOS F004–F005 · 2026-12-20
+
+- **F004:** Qiskit 2.6.2 compiles a six-qubit encoding of the four allowed histories. Source and compiled statevectors agree exactly at the rounded probability layer: each history has probability 1/4. Each initial/final boundary pair selects one history.
+- **F005:** Transpilation against a seeded six-qubit `GenericBackendV2` linear-topology fixture uses only target-supported operations. The exact state overlap is `1.0000000000000016` (floating-point tolerance); all six measurements remain mapped bijectively after routing. The target is a synthetic instruction-family proxy, not a current or queried IBM Kingston backend.
+- **Verification:** F001–F005 passed 28 combined tests twice locally under isolated Python 3.11 with Qiskit 2.6.2. F004 and F005 receipts are retained beside the F003 receipts. No provider credentials were read and zero hardware jobs were submitted. CI is defined as sequential F003 → F004 → F005 gates; GitHub execution is still pending for this revision.
+- **Evidence boundary:** Exact circuit emulation and offline ISA compatibility only. No experiment, physical observation, temporal channel, causal intervention or retrocausality result is claimed. F006 WTL/DEEP integration is the next package.
+
 ## Hearthaven agent contribution inbox · 2026-12-20
 
 - **Implemented in source:** Added an invite-only contribution form and a Supabase Edge Function/migration against the existing Wayglass project. A one-use 256-bit capability is stored only as a SHA-256 digest; the database locks and consumes it atomically with the contribution write. Content is owner-only; sender labels remain unverified. Contributions do not trigger inference or grant access or work authority.
