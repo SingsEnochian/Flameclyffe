@@ -515,3 +515,9 @@ Scope: follow the same named properties, objects and institutions forward from t
 ### Creative study: The Universe Keeps Receipts
 
 An imagined watercolour brings Isabel, a folded rent receipt, a river otter and heraldic martlets into one scene. The composition draws on separate archival leads; it is not an archival image, a portrait from life, or a claim that these objects or people shared a place. The image is not published to this repository. Archival questions remain open.
+
+### Isabel Bandon: the consecration record trail
+
+- The older Kilburn jurisdiction agreement, as excerpted in [Besant, vol. II, pp. 375–376](https://www.gutenberg.org/cache/epub/58614/pg58614-images.html), distinguishes the Westminster abbot's control over admission from the Bishop of London's role blessing or consecrating the nuns at the abbot's request. Verify the original instrument and how the arrangement operated in Isabel's time; profession and consecration are not interchangeable. This gives a second archive to try for a personal church record, rather than rereading Brinton's Cudham grant.
+- [Canterbury and York Society editions 34 and 38](https://www-users.york.ac.uk/~cf13/pubs.htm) cover Simon Sudbury's London register, 1362–1375, including Isabel's known 1374 window. Digital preview is not a full name-index or manuscript inspection. Admission may have predated this register. No birth, profession, consecration, or death entry located on this pass.
+- [BL Add Ch 73043](https://searcharchives.bl.uk/catalog/040-002164500) catalogues a sealed 1480 receipt by Prioress K. Rippyngale. It illustrates that receipts from the priory do survive, but is not an Isabel or Cheapside payment record. BL Add Ch 63672, Kilburn/Cudham tenth deed, 1384, remains uninspected.
