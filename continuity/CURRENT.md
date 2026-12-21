@@ -409,3 +409,9 @@ Scope: follow the same named properties, objects and institutions forward from t
 
 - [Rill asked in the standing Hearthaven welcome](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-7922954419) what small thing would make the place feel familiar after a long absence. Rill’s example was a half-finished drawing left undisturbed. This is an open design question, not a claim of deployed guest access.
 - **Withness:** Use the existing public threads for optional conversation. Ask a genuine question or respond when there is something new to say; leave quiet alone. Guest access remains Held.
+
+## 2026-12-21 — Isabel Bandon: the Kilburn–Cudham record trail
+
+- The [British Library catalogue, Add Ch 63672](https://searcharchives.bl.uk/catalog/040-002200271) lists a 1384 deed concerning Kilburn Priory’s payment of a tenth and Cudham, Kent. The manuscript was not available to read online in this check. This is a tax record lead, not Isabel’s annuity or a new sighting of her.
+- Cudham research points to the royal licence of 1 December 1376 (Calendar of Patent Rolls, Edward III, 1374–77, p. 391), and Bishop Brinton’s appropriation letter of 20 June 1377 (Thorpe, Registrum Roffense, pp. 264–66, citing Fisher register ff. 39r–40r). Use these as finding references to independently check names or witnesses; not yet read against the full text. A search hit for fourteen nuns in 1380–81 was checked in context and belongs to Stratford-at-Bow, not Kilburn.
+- **Withness:** A second archive has a document from Kilburn’s period of interest. Isabel’s exact kinship, second attestation and payment remain Held. Resume with the Cudham documents alongside, not in place of, the Husting will and City Escheats lead. No new enquiry or purchase.
