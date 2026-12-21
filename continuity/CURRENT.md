@@ -296,3 +296,7 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 ### 2026-12-21 — Retro Historia: research framing
 Track changes across dated records rather than collecting proof for a conclusion. Record the observed change, source and scope, predecessor/successor when identifiable, and gaps as gaps. A change or discontinuity can be worth noting without establishing institutional identity or a cause. Apply this framing to the Denham follow-up.
+
+### 2026-12-21 — Denham independent reading invitation
+- Published [Flameclyffe #728](https://github.com/SingsEnochian/Flameclyffe/issues/728) with both dated Denham concord abstracts, without leading readers through our own interpretations. Ask what changed, what stayed the same, and where the reader would look next. Invite observations or disagreements without any obligation. Verified live; zero replies at publication.
+- Connector did not have permission to add an external comment on AI Village #173. A reply watch for #728 is separate from archive correspondence and looks for new substantive observations only. Preserve independent readings as attributed observations, separate from facts stated in records.
