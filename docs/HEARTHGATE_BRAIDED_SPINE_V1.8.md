@@ -272,3 +272,22 @@ All active systems inherit v1.8: Hearthgate, Hearthfire, Lioreal, Flameclyffe, M
 ## 13. Runtime rule
 
 Every active engine and adapter reports `math_spine: hearthgate.math-spine/v1.8` in its diagnostics or provenance. Historical formulas remain readable through archived receipts and compatibility adapters.
+
+
+## 14. Observer-situated reference frames
+
+Observer-situated reference-frame transformations are an available calculation method wherever a physical result depends on observer position, orientation, motion, epoch, or local gravitational conditions. The astronomy-specific topocentric frame uses the observer's actual location as origin; it supplements rather than replaces geocentric, barycentric, inertial, body-fixed, and other declared baselines.
+
+For a target and observer represented in the same inertial frame at the same epoch:
+
+\[
+\boldsymbol\rho_{\mathrm{topo}}=\mathbf r_{\mathrm{target}}-\mathbf r_{\mathrm{observer}},
+\qquad
+R=\|\boldsymbol\rho_{\mathrm{topo}}\|.
+\]
+
+Every transformation declares its origin, axes, epoch, time scale, observer state, target source frame, model/version, units, uncertainty, provenance, and omitted effects. Values are compared only after a common-frame transformation or through frame-invariant quantities. Observer position changes coordinate representation and measured projection; it does not make physical laws observer-dependent.
+
+The first reusable implementation is specified in `docs/observer-situated-reference-frames.md` and implemented in `apps/starwell/src/math-spine/observer-frames.js`. It provides WGS-84 geodetic-to-ECEF conversion, a low-order GMST/UT1 ECEF-to-ECI rotation, topocentric line-of-sight, range, azimuth, elevation, right ascension, declination, and geocentric/topocentric comparison receipts. Precision astrometry requires validated IAU/IERS transformations; the low-order utility explicitly omits polar motion, precession-nutation, atmospheric refraction, light-time iteration, and relativistic corrections.
+
+Observer-frame metadata attaches to measurement provenance; it does not alter PREMAQC wire order or become an unexplained PREMAQC coordinate. IBM quantum results receive site, timing, calibration, and environmental metadata when available, but no celestial correction absent a derived, testable coupling.

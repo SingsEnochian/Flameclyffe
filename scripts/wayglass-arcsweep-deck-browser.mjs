@@ -75,7 +75,7 @@ try{
   if(profile.isMobile){
    const clear=await page.evaluate(()=>{
     const frame=document.querySelector('iframe').getBoundingClientRect();
-    return [...document.querySelectorAll('.wg-ship-switch,.wg-voyage-inbox')].every(node=>{const r=node.getBoundingClientRect();return r.bottom<=frame.top||r.top>=frame.bottom||r.right<=frame.left||r.left>=frame.right;});
+    return [...document.querySelectorAll('.wg-helm-nav,.wg-voyage-inbox')].every(node=>{const r=node.getBoundingClientRect();return r.bottom<=frame.top||r.top>=frame.bottom||r.right<=frame.left||r.left>=frame.right;});
    });
    assert.equal(clear,true,'host utilities must leave the inherited touch surface unobstructed');
   }
