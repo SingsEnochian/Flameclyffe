@@ -268,3 +268,8 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - [The London Archives wills guide](https://www.thelondonarchives.org/your-research/research-guides/wills-in-london-middlesex-and-surrey-before-1858) confirms Court of Husting series `CLA/023/DW`. The item-level mapping for 102 (171) and the modern shelfmark for the published Escheats citation GG m.79 still need confirmation. The first enquiry asks for references and remote access, not paid research.
 - [Westminster Abbey Muniments](https://www.westminster-abbey.org/about/library-research/muniment-collection) describes medieval estate and financial records. The second enquiry asks whether its catalogues list Kilburn Priory rentals, accounts or receipts c. 1374–1410, or point to another collection. The existence of an applicable Kilburn item is unverified.
 - **Withness:** The published references are precise enough to ask two distinct custody questions. The original entries and evidence of Isabel's payment remain Held. Drafts prepared for review only; nothing sent or ordered. Resume with the approved enquiries and track replies separately.
+
+## Cheapside archive enquiries sent · 2026-12-21 UTC
+
+- The London Archives was asked to identify the current references for City Escheats GG m.79 and Husting 102 (171), and advise about remote access. Westminster Abbey Library was asked about Kilburn rentals, accounts and receipts c. 1374–1410. Both enquiries were sent after review; no copies or paid research ordered.
+- **Withness:** The plot-level citation made the questions specific. Access to the original records and evidence of Isabel’s payment are still Held. Resume on the archivists’ replies; a reply watch is active. No new historical conclusion.
