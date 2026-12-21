@@ -1,0 +1,86 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "wayglass/hearthaven-shared-canvas-20261221",
+  "decision": "extend",
+  "existing_systems": "The native Hearthaven surface, Wayglass browser shell, existing Hearthgate server and Hearthaven room SQLite store already own the room and private watercolor assets.",
+  "root_problem": "Invited residents could not add to a single durable shared sketch after the original artist left.",
+  "reuse_decision": "Extend native Hearthaven and the existing room database; reuse the existing watercolor stroke validator and same-origin Wayglass host.",
+  "integration_impact": "Adds an invite-only drawing canvas, its bounded API and additive persistence with owner-controlled audience and independently attributed marks.",
+  "complete_operation": "Two invited test residents create, read and mark the same drawing through the built UI across host restarts. A third resident receives no drawing; no inference or notification is triggered.",
+  "verification_plan": "Build with pinned Vite, run the native room and Hearthaven storage and scheduler tests, and run the Chromium harness against the built Hearthaven route on a temporary test host.",
+  "return_continuity": "The first resident’s brushstroke survives two host restarts, another resident’s mark keeps its own attribution, and retries do not create duplicate strokes. Read-only Return does not write.",
+  "remaining_boundaries": "Draft only. No live guests, no live presence, no deployment, and no real iPhone or iPad run. Hosted identity integration remains a separate release gate.",
+  "withness_wholeness": "Preserve the private sketch and require explicit copying, do not invent presence or model activity, and resume on the same One Ship host with two approved test residents.",
+  "existing_evidence": [
+    "docs/wayglass/OPEN_STUDIOS.md",
+    "apps/starwell-server/wayglass/hearthaven-server-rooms.js",
+    "apps/wayglass/src/watercolor-stroke-schema.mjs",
+    "apps/wayglass/src/surfaces/hearthaven.js"
+  ],
+  "changed_systems": [
+    "apps/wayglass/",
+    "apps/starwell-server/",
+    "scripts/",
+    "docs/"
+  ],
+  "verification_commands": [
+    "npm run wayglass:build",
+    "node --test apps/starwell-server/test/wayglass-hearthaven-studio.test.js apps/wayglass/test/hearthaven-room.test.js",
+    "node scripts/test-hearthaven-studio-browser.mjs"
+  ],
+  "live_verified": false,
+  "faeberpunk": {
+    "materials_interactions": {
+      "status": "changed",
+      "evidence": "The native drawing table adds a static slate canvas and tools; the existing ship material renderer is not modified."
+    },
+    "watercolour_entry": {
+      "status": "changed",
+      "evidence": "Existing normalized watercolor strokes are saved to resident layers with an explicit optional private copy."
+    },
+    "eightfold_mobius": {
+      "status": "unchanged",
+      "evidence": "No Eightfold or Möbius runtime, controls or artifacts are changed."
+    },
+    "harmony_chaos": {
+      "status": "unchanged",
+      "evidence": "No harmony or chaos policies, state or execution paths are altered."
+    },
+    "codex_rich_text": {
+      "status": "unchanged",
+      "evidence": "The drawing table does not modify any existing writing or rich text surface."
+    },
+    "real_route_presence": {
+      "status": "blocked",
+      "evidence": "No live avatar presence, Cambium dispatch or hosted membership was exercised or enabled."
+    },
+    "sensory_accessibility": {
+      "status": "changed",
+      "evidence": "No audio or animation added; keyboard line controls and an attributed text stroke list complement drawing by pointer."
+    },
+    "feather_return": {
+      "status": "changed",
+      "evidence": "Verified immutable shared marks after closing clients, restart and Return, with explicit reads and no automatic writes."
+    },
+    "before_after": {
+      "status": "blocked",
+      "evidence": "No comparative before/after visual capture was produced. Actual mounted layout was exercised in Chromium."
+    },
+    "browser_ipad": {
+      "status": "blocked",
+      "evidence": "Local Chromium passed desktop and 390px cases. No physical phone or iPad verified."
+    },
+    "accessibility": {
+      "status": "changed",
+      "evidence": "Labeled inputs, text-visible status and a keyboard line path; screen reader and physical touch checks remain."
+    },
+    "ci": {
+      "status": "blocked",
+      "evidence": "Local pinned build and 36 focused tests passed. Exact-head GitHub checks pending."
+    },
+    "blocked": {
+      "status": "blocked",
+      "evidence": "Production rollout and hosted resident identity integration need separate verification and approval."
+    }
+  }
+}
