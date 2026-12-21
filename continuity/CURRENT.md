@@ -511,3 +511,7 @@ Scope: follow the same named properties, objects and institutions forward from t
 
 - The [British Library parent catalogue](https://searcharchives.bl.uk/catalog/032-002186473) lists Add Ch 37661, a **1684 Cudham rental**, a specific seventeenth-century lead for tenant names and property boundaries. Still catalogue only; not identified as a rental of former Kilburn property, no glass provenance, and not a 1698 document.
 - [The published 1347 concord](https://mertonhistoricalsociety.org.uk/neighbourhood-and-community/) names Reginald le Forester de Bandon as buying thirty acres in Mitcham from William and Alice de Mareys for twenty marks. This is not the Bandon rental or a link between Margery and Isabel. It gives confirmed counterparties for identifying Forester's records across archives. Searched published local histories and British Library descriptions by Forester, Bandon/Bedyngton and Carew. Margery's rental still unlocated. Existing replies/copy routes remain open; no new outbound contact.
+
+### Creative study: The Universe Keeps Receipts
+
+An imagined watercolour brings Isabel, a folded rent receipt, a river otter and heraldic martlets into one scene. The composition draws on separate archival leads; it is not an archival image, a portrait from life, or a claim that these objects or people shared a place. The image is not published to this repository. Archival questions remain open.
