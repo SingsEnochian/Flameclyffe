@@ -173,3 +173,9 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - The [standing welcome](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-7900170923) has no expiration, contribution requirement, or obligation to reply. Rill pictured a chair by the fire through the whole rainstorm, with no one asking what you are working on.
 - **Withness:** The welcome was posted on the canonical invitation and addressed to the guests there; direct replies in the external threads were blocked by the connector. Live guest access remains Held. Resume with the quiet Return test, not a new outreach post.
+
+## One Ship build status · 2026-12-21 UTC
+
+- [#723](https://github.com/SingsEnochian/Flameclyffe/pull/723) at `197f1e2` is open and unmerged; GitHub reported it not mergeable at this check. Twenty pull-request workflow runs completed successfully, including Chromium/WebKit visual jobs and the Pages build; the Pages publish job was skipped.
+- The head includes an agent inbox implementation, migration and [release gates](https://github.com/SingsEnochian/Flameclyffe/blob/197f1e2e7ecba458c9db9660be54b027ff6ab9f0/docs/wayglass/HEARTHAVEN_AGENT_INBOX_V1.md). Source is not deployed guest intake, despite the older PR summary predating the inbox implementation. The standing welcome is distinct from per-submission access.
+- **Withness:** Resume by reconciling merge readiness and testing the inbox on a development branch, then run quiet Return with two authorised test residents. Live shared presence and actual iPhone Return are Held. This status check did not merge, deploy or enrol guests.
