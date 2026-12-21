@@ -196,3 +196,9 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - [Cloud Matrix run 50719691865](https://github.com/SingsEnochian/Flameclyffe/actions/runs/50719691865) on #724 stopped before executing its eight test groups: the current canonical branch was not an ancestor of the tested revision. Missing artifacts were the consequence. Its browser job and the separate architecture/build checks passed. The canonical-only difference at diagnosis was this continuity file, not application code.
 - **Withness:** Reconcile the current canonical history into the shared-drawing draft without weakening the gate. Recheck the exact new head. No merge into canonical, release, or guest access is implied by the CI repair.
+
+## Wyrdrune Return stop evidence · 2026-12-21 UTC
+
+- [Brian’s review of WTL](https://github.com/SingsEnochian/Flameclyffe/issues/726#issuecomment-7900692123) distinguished a run stopped partway through from a run that never began. Two regressions on this candidate exercise that distinction across the canonical JavaScript runtime and the pure Python backend.
+- Verify refusal already rolled back. The fixture confirms staged emits and changes from Compress and Release do not escape, the carried seed is unchanged, no checkpoint or crossing is committed, and Verify records the refusal. The budget fixture now returns diagnostic metadata on the still-failing execution: Perceive and Compress completed, Release stopped, and pre-Return staged output was discarded. The trace omits values and identity metadata and never represents committed output.
+- **Withness:** 37/37 two-backend tests passed in the candidate-source harness on Node 24 with Python. Exact-head CI and a durable user-facing Return view are Held. Resume at the parity workflow; this candidate does not change persistence, successful output labels, Feather or permissions. No merge or deployment.
