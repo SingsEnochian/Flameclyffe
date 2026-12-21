@@ -1,4 +1,5 @@
 const { validateWordPainting } = require('../../wayglass/src/watercolor-stroke-schema.mjs');
+const { openStudio } = require('./hearthaven-studio');
 const { DatabaseSync } = require('node:sqlite');
 const { createHash, randomUUID } = require('node:crypto');
 
@@ -13,7 +14,7 @@ const id = value => {
 // never a browser/MCP payload, display name, route label or guest invite.
 // approve() is a host control-plane operation, not a resident action.
 // Use a private host-owned DB directory. The DB owner is not excluded by this module.
-function openHearthavenServerRooms(filename) {
+function openHearthavenServerRooms(filename, { now = Date.now } = {}) {
   const db = new DatabaseSync(filename);
   db.exec(`
     PRAGMA foreign_keys = ON;
@@ -62,7 +63,14 @@ function openHearthavenServerRooms(filename) {
     if (!own || own.status === 'offered' || own.status === 'closed') throw new Error('Room unavailable');
     return own;
   }
+  function readPrivatePainting(principalId, requestId) {
+    const own = requireRoom(principalId);
+    const key = id(requestId);
+    const row = painting.get(own.room_id, key);
+    return row ? { requestId: key, sha256: row.digest, visibility: 'private', ...JSON.parse(row.payload) } : null;
+  }
   return Object.freeze({
+    studio: openStudio(db, readPrivatePainting, now),
     approve(principalId) {
       const principal = id(principalId);
       offer.run(principal, randomUUID());
@@ -86,12 +94,7 @@ function openHearthavenServerRooms(filename) {
     },
     // Resolve principal through the same host session as the room. Never expose a
     // principal argument or offer guest lookup through a URL supplied by a model.
-    readPrivatePainting(principalId, requestId) {
-      const own = requireRoom(principalId);
-      const key = id(requestId);
-      const row = painting.get(own.room_id, key);
-      return row ? { requestId: key, sha256: row.digest, visibility: 'private', ...JSON.parse(row.payload) } : null;
-    },
+    readPrivatePainting,
     savePrivatePainting(principalId, input) {
       if (!input || typeof input !== 'object' || Object.keys(input).sort().join(',') !== 'requestId,strokes,title')
         throw new TypeError('Expected only requestId, title and strokes');

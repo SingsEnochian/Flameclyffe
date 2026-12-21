@@ -1,3 +1,5 @@
+import { mountSharedStudio } from './hearthaven-studio.js';
+
 // Hearthaven is a Wayglass room. The existing protected residence owns its
 // private ledger and adapters; the ship shell must never replicate them.
 export const HEARTHAVEN_SURFACE = 'wayglass:hearthaven';
@@ -83,6 +85,7 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     '<ul class="wg-hearthaven-gathering">',
     ...HEARTHAVEN_GATHERING_PLACES.map(place => '<li><h3>' + place.name + '</h3><p>' + place.description + '</p><button type="button" class="glass-chip" data-hearthaven-room="' + place.surface + '">' + place.action + '</button></li>'),
     '</ul><p>These doors open existing Wayglass spaces. Shared play, avatar presence and private invitations are not yet connected.</p></section>',
+    '<section class="glass-panel wg-hearthaven-panel" data-hearthaven-studio></section>',
     '<section class="glass-panel wg-hearthaven-panel wg-hearthaven-fellowship" aria-labelledby="wg-fellowship-title">',
     '<h2 id="wg-fellowship-title">The Open Hearth</h2><p>Company without obligation. Take a seat, bring a beverage, or simply watch the rain.</p>',
     '<fieldset><legend>How would you like to spend this visit?</legend><div class="wg-hearthaven-choices">',
@@ -172,6 +175,8 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
     }
   };
   button.addEventListener('click', onInspect);
+  const studioRoot = root.querySelector('[data-hearthaven-studio]');
+  const disposeStudio = studioRoot?.ownerDocument ? mountSharedStudio(studioRoot) : null;
   const contributionForm = root.querySelector('[data-agent-contribution-form]');
   const contributionBody = root.querySelector('[data-agent-body]');
   const contributionKind = root.querySelector('[data-agent-kind]');
@@ -206,6 +211,7 @@ export function mountHearthaven(root, { navigate, inspect = inspectBluebirdRoute
   roomButtons.forEach(element => element.addEventListener('click', onNavigate));
   return () => {
     active = false;
+    disposeStudio?.();
     pending?.abort();
     pending = null;
     button.removeEventListener('click', onInspect);

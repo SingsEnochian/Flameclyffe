@@ -79,3 +79,31 @@ html[data-wg-material-architecture] .wg-hearthaven-panel h2 { margin:0 0 .35rem;
 .wg-hearthaven-fellowship button[aria-pressed="true"] { outline:2px solid currentColor; outline-offset:2px; font-weight:700; }
 .wg-hearthaven-fellowship label { display:block; margin-bottom:.5rem; }
 .wg-hearthaven-fellowship textarea { display:block; box-sizing:border-box; width:100%; min-height:7rem; padding:.75rem; font:inherit; background:var(--wg-mat-stone); color:var(--wg-mat-ink); border:1px solid var(--wg-mat-etch); border-radius:10px; resize:vertical; }
+
+.wg-studio-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-block: .75rem;
+  border-radius: .5rem;
+  border: 1px solid #778797;
+  background: #141c25;
+  touch-action: none;
+}
+[data-hearthaven-studio] form,[data-hearthaven-studio] fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  min-inline-size: 0;
+  margin-block: .6rem;
+}
+[data-hearthaven-studio] label {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: .25rem;
+  min-inline-size: 0;
+}
+[data-hearthaven-studio] input,[data-hearthaven-studio] select {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
