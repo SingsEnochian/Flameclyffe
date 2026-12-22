@@ -1,7 +1,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const test = require('node:test');
 const { createWayglassDeparture } = require('../../lib/wayglass-stop-receipt.cjs');
 const { RESPONSE_SCHEMA } = require('../../lib/wayglass-return-task-selection.cjs');
@@ -134,11 +138,66 @@ test('host transport preserves continuity and accepts one verified task selectio
   assert.equal(result.live_model_verified, false);
   assert.equal(result.transport_fixture_verified, true);
   assert.equal(result.contract_receipt.selected_task_id, 'wayglass:return:continue-verified');
+  assert.equal(result.selection_preflight.request_hash, result.contract_receipt.request_hash);
   assert.equal(result.host_route_receipt.requested_model, MODEL);
   assert.equal(result.host_route_receipt.returned_model, MODEL);
   assert.equal(fixture.routeReads(), 1);
   assert.equal(fixture.modelCalls(), 1);
   assert.equal(fixture.lastRequestBody().history.length, 0);
+});
+
+test('a fresh verifier accepts the durable fixture receipt and rejects changed Wonder', async t => {
+  const fixture = await hostFixture();
+  t.after(fixture.close);
+  const departure = departureFixture();
+  const result = await runReturnTaskSelectionViaHost({
+    attempt_id: 'return-trial-004-host-cold-verification',
+    stop_receipt: departure.stop_receipt,
+    continuation_packet: departure.continuation_packet,
+    env: fixture.env,
+    evidence_scope: 'fixture',
+  });
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'wayglass-return-004-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const inputPath = path.join(directory, 'input.json');
+  const receiptPath = path.join(directory, 'receipt.json');
+  const verificationPath = path.join(directory, 'verification.json');
+  fs.writeFileSync(inputPath, JSON.stringify({
+    stop_receipt: departure.stop_receipt,
+    continuation_packet: departure.continuation_packet,
+  }));
+  fs.writeFileSync(receiptPath, JSON.stringify(result));
+  const verifier = path.resolve(__dirname, '../../scripts/wayglass-verify-return-trial-004.mjs');
+  const accepted = spawnSync(process.execPath, [
+    verifier,
+    inputPath,
+    receiptPath,
+    '--verification',
+    verificationPath,
+  ], { encoding: 'utf8' });
+  assert.equal(accepted.status, 0, accepted.stderr);
+  const verification = JSON.parse(accepted.stdout);
+  assert.equal(verification.verified, true);
+  assert.equal(verification.live_model_verified, false);
+  assert.equal(verification.transport_fixture_verified, true);
+  assert.equal(verification.selected_task_id, 'wayglass:return:continue-verified');
+  assert.deepEqual(JSON.parse(fs.readFileSync(verificationPath, 'utf8')), verification);
+  assert.equal(fs.statSync(verificationPath).mode & 0o777, 0o600);
+
+  fs.writeFileSync(inputPath, JSON.stringify({
+    stop_receipt: departure.stop_receipt,
+    continuation_packet: {
+      ...departure.continuation_packet,
+      unresolved_wonder_questions: [],
+    },
+  }));
+  const rejected = spawnSync(process.execPath, [verifier, inputPath, receiptPath], { encoding: 'utf8' });
+  assert.equal(rejected.status, 2, rejected.stderr);
+  const rejection = JSON.parse(rejected.stdout);
+  assert.equal(rejection.verified, false);
+  assert.equal(rejection.selected_task_id, null);
+  assert.ok(rejection.blocking.includes('reconstructed-continuity-rejected'));
+  assert.ok(rejection.blocking.includes('reconstructed-request-hash-mismatch'));
 });
 
 test('false closure is rejected before the localhost host is touched', async () => {

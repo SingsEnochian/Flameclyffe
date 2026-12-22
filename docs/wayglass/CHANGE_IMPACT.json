@@ -1856,6 +1856,62 @@
         "finish_line": "A process-cold verifier preserves identity, stop point, next owner, unresolved Wonder, provenance and revocation exclusion; accepts only the verified fixture receipt; rejects rehashed invented/revoked work, false closure, false live attribution and unsupported authority claims; focused tests and impact validation pass.",
         "return_marker": "Cold verifier reconciled once into PR #701. Hold live-return, integration and deployment claims until exact-head CI and one attributable authenticated host crossing. Next owner: One Ship #701 integration reviewer."
       }
+    },
+    {
+      "change_id": "return-engine-durable-host-selection-verification-2026-12-22",
+      "changed_paths": [
+        "lib/wayglass-return-task-selection-host.cjs",
+        "scripts/wayglass-return-trial-004.mjs",
+        "scripts/wayglass-verify-return-trial-004.mjs",
+        "test/wayglass/return-task-selection-host.test.cjs",
+        "docs/wayglass/current.json"
+      ],
+      "affected_organs": [
+        "Return and universe continuity",
+        "participant identity, Wonder and revocation",
+        "authenticated host route custody",
+        "durable evidence and One Ship verification"
+      ],
+      "dependent_checks": [
+        "node --check scripts/wayglass-return-trial-004.mjs",
+        "node --check scripts/wayglass-verify-return-trial-004.mjs",
+        "node --test test/wayglass/return-task-selection.test.cjs test/wayglass/return-task-selection-host.test.cjs",
+        "node scripts/verify-one-ship-impact.mjs",
+        "Gate 7 cold return",
+        "Gate 8 route custody",
+        "exact-head CI",
+        "authorised wayglass:ship to wayglass:crow host execution"
+      ],
+      "provenance": [
+        "Issue #583 and authoritative successor PR #701",
+        "PR #701 source before change 2a08835f96d5472aceb707653a7a5a118b9e3e53",
+        "Historical PR #661 retained at 629c62b208e1ce418f885b9e9e6f10d79f39aaaf",
+        "Canonical origin/wayglass/current observed at b13fd77c7df506a64cca08de483b96081901c8ed",
+        "Extends the existing host runner and verifier only: the host receipt now retains its exact selection preflight, and a fresh Node process reads the original stop/continuation input plus durable receipt before releasing a selected task",
+        "On 2026-12-22T15:25:03Z, https://wayglass.world/api/v1/wayglass/routes returned HTTP 503 before application headers; one network probe, zero model calls and no model reply"
+      ],
+      "rollback": [
+        "Revert the additive preflight field, cold-verifier CLI, runner wiring, focused test and register checkpoint together; existing host routing, stop/return records and participant state remain unchanged"
+      ],
+      "blockers": [
+        "The public Wayglass route catalogue returned HTTP 503 before application headers",
+        "No authorised private host session or loopback route is available in this executor",
+        "The One Ship directive and Focus Router contract remain absent from canonical origin/wayglass/current",
+        "PR #701 is open and non-mergeable against the advanced canonical branch",
+        "Exact-head CI and an attributable live model response remain required"
+      ],
+      "status": "Durable host receipt can now be checked by a fresh process; 18 focused tests and One Ship impact validation pass locally; fixture evidence only and no live selection claimed",
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 701,
+        "routing": "successor-train",
+        "duplicate_review": "Compared canonical current, historical #661 and #701 exact head. Canonical has no task-selection host runner; #701 already owns the evaluator and cold verifier. Extend those files once, without a new engine, PR, route, ledger or automation.",
+        "owner_outcome": "An attributable returning-model selection written by the host runner is not accepted from disk until a fresh process replays continuity and verifies its hashes and exclusions.",
+        "finish_line": "The host output preserves the exact preflight; a fresh CLI accepts the serialized fixture receipt without upgrading it to live, emits a 0600 atomic verification receipt, and rejects a changed unresolved-Wonder packet; focused tests and One Ship impact validation pass.",
+        "return_marker": "Durable cold verification is wired into Return Trial 004 on PR #701. When an authenticated route is reachable, run the existing trial with --receipt and accept its selected task only if the sibling verification receipt is verified. Next owner: One Ship #701 integration reviewer."
+      }
     }
   ],
   "authoritative_pr": 701

@@ -2,7 +2,9 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { runReturnTaskSelectionViaHost } = require('../lib/wayglass-return-task-selection-host.cjs');
@@ -27,11 +29,24 @@ const result = await runReturnTaskSelectionViaHost({
 });
 
 const serialised = JSON.stringify(result, null, 2) + '\n';
+let coldVerification = null;
 if (receiptPath) {
   await fs.mkdir(path.dirname(path.resolve(receiptPath)), { recursive: true });
   const temporary = path.resolve(receiptPath) + '.tmp-' + process.pid;
   await fs.writeFile(temporary, serialised, { mode: 0o600 });
   await fs.rename(temporary, path.resolve(receiptPath));
+  const verifierPath = fileURLToPath(new URL('./wayglass-verify-return-trial-004.mjs', import.meta.url));
+  const verificationPath = path.resolve(receiptPath) + '.verification.json';
+  const child = spawnSync(process.execPath, [
+    verifierPath,
+    path.resolve(inputPath),
+    path.resolve(receiptPath),
+    '--verification',
+    verificationPath,
+  ], { encoding: 'utf8' });
+  try { coldVerification = JSON.parse(child.stdout); }
+  catch { coldVerification = null; }
+  if (child.status !== 0 && child.stderr) process.stderr.write(child.stderr);
 }
 process.stdout.write(serialised);
-process.exitCode = result.live_model_verified ? 0 : 2;
+process.exitCode = result.live_model_verified && coldVerification?.verified === true ? 0 : 2;
