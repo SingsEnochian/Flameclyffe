@@ -1,0 +1,30 @@
+name: AEON Et Aeterna single IBM submission
+on:
+  push:
+    branches: ['research/aeon-et-aeterna-20261221']
+    paths: ['.github/workflows/et-aeterna-once.yml']
+permissions:
+  contents: read
+jobs:
+  submit:
+    if: github.run_attempt == 1 && github.event.before == '55cd03efd6c7daab17dae95407613675f1841e81'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install qiskit==2.6.3 qiskit-qasm3-import==0.6.0 qiskit-ibm-runtime==0.53.0
+      - working-directory: experiments/aeon-petitions/et-aeterna-2026
+        run: |
+          echo '8a38fd67115b2208ea09bcff57788ef4cce90873496f3135a801194c0d07c86c  Et-Aeterna.qasm' | sha256sum -c -
+          python run.py
+      - working-directory: experiments/aeon-petitions/et-aeterna-2026
+        env:
+          IBM_CLOUD_API_KEY: ${{ secrets.IBM_CLOUD_API_KEY }}
+          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+          IBM_QUANTUM_INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
+        run: python run.py --submit
