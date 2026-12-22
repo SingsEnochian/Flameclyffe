@@ -51,7 +51,7 @@ The compiler returns `wyrdrune.ir/v0.1`; the runtime returns `wyrdrune.execution
 
 ### Lab 01 · follow the energy
 
-Read the exact example in [`wyrdrune.test.cjs`](../../lib/wyrdrune/wyrdrune.test.cjs). Run the existing suite from a checked-out repository root with Node:
+Read the exact example in [`wyrdrune.test.cjs`](../../lib/wyrdrune/wyrdrune.test.cjs). For local execution, use Node 24.x (as declared by the repository's package.json); check `node --version` first. Run the existing suite from a checked-out repository root. The first trace can also be taught in chat without installing anything:
 
 ```sh
 node --test lib/wyrdrune/wyrdrune.test.cjs
