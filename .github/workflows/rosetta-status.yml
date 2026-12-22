@@ -1,0 +1,42 @@
+name: Rosetta and Aeterna status only
+on:
+  push:
+    branches: ['research/rosetta-coffee-20261222']
+    paths: ['.github/workflows/rosetta-status.yml']
+permissions: {}
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q qiskit-ibm-runtime==0.53.0
+      - env:
+          KEY: ${{ secrets.IBM_CLOUD_API_KEY }}
+          TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+          INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
+        run: |
+          python - <<'PY'
+          from qiskit_ibm_runtime import QiskitRuntimeService
+          import os,re
+          s=QiskitRuntimeService(channel='ibm_quantum_platform',token=os.getenv('KEY') or os.getenv('TOKEN'),instance=os.getenv('INSTANCE') or None)
+          for id in ['dcl0rkcs3rfc73bcvev0','dckvuv9kg2os73en1ai0']:
+              try:
+                  j=s.job(id)
+                  status=j.status()
+                  print('RECEIPT',id,status)
+                  if status=='ERROR':
+                      print('RECEIPT error',re.sub(r'[a-zA-Z0-9_-]{24,}','[redacted]',str(j.error_message()))[:350])
+                  if status=='DONE':
+                      d=j.result()[0].data
+                      if hasattr(d,'date'):
+                          c=d.date.get_counts()
+                          print('RECEIPT coffee',sum(c.values()),c.get('11111101010110011100',0))
+                      else:
+                          c=d.result.get_counts()
+                          print('RECEIPT witness',sum(c.values()),sum(n for k,n in c.items() if k[0]=='0'))
+              except Exception as e:
+                  print('RECEIPT lookup error',type(e).__name__)
+          PY
