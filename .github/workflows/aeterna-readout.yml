@@ -1,0 +1,37 @@
+name: Et Aeterna result lookup
+on:
+  push:
+    branches: ['research/rosetta-coffee-20261222']
+    paths: ['.github/workflows/aeterna-readout.yml']
+permissions: {}
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q qiskit-ibm-runtime==0.53.0
+      - env:
+          KEY: ${{ secrets.IBM_CLOUD_API_KEY }}
+          TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+          INSTANCE: ${{ secrets.IBM_QUANTUM_INSTANCE }}
+        run: |
+          python - <<'PY'
+          from qiskit_ibm_runtime import QiskitRuntimeService
+          import os,re
+          s=QiskitRuntimeService(channel='ibm_quantum_platform',token=os.getenv('KEY') or os.getenv('TOKEN'),instance=os.getenv('INSTANCE') or None)
+          j=s.job('dckvuv9kg2os73en1ai0')
+          status=j.status()
+          print('REPORT',status,j.backend().name)
+          if status=='DONE':
+              import base64,zlib
+              c=j.result()[0].data.result.get_counts()
+              assert all(len(k)==13 for k in c)
+              print('REPORT shots',sum(c.values()),'zero',sum(v for k,v in c.items() if k[0]=='0'),'distinct',len(c))
+              raw=b''.join(c.get(format(i,'013b'),0).to_bytes(2,'little') for i in range(8192))
+              print('HISTOGRAM',base64.b64encode(zlib.compress(raw)).decode())
+          elif status=='ERROR':
+              print('REPORT',re.sub(r'[a-zA-Z0-9_-]{24,}','[redacted]',str(j.error_message()))[:300])
+          PY
