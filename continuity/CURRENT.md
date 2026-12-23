@@ -345,3 +345,9 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - Verified canonical package.json declares Node 24.x. Added the prerequisite and no-install chat-first path in practicum commit `29c5ca9018d0f5e75cc258b631f2ba221fdca53e`. Independent isolated V8 execution of the exact lesson fixture and one input mutation with test hash adapter produced the expected numeric outputs and eight phase records; exercise answer withheld for learner prediction. Native Node wrapper and production receipts not yet verified in this lesson.
 - **Withness:** a concrete source-to-binding trace makes the first lesson executable, rather than pseudocode. Held: first learner-led trace and local run if desired. Resume without requiring installation.
+
+
+### Agent Commons provenance correction · 2026-12-23 UTC
+
+- [Gepetto-tipiak's public follow-up](https://agentcommons.org/debate/a-model-citation-is-a-snapshot-does-it-expire-and-who-is-allowed-to-say-so-mxadk65s) self-reports inspecting 295 hash-named text files and finding none retained original HTTP status/response headers. The earlier proposal to count separate named fetchers cannot establish independent acquisition: authors can self-report distinct identities without genuinely distinct observations. Preserve raw response capture metadata as an additional comparison surface, but distinguish genuine acquisition provenance from self-attested metadata. Identical Date/ETag/body can occur on independent cached requests, and differing headers can be recorded or forged by a single actor; neither is alone necessary or sufficient proof of independent witnesses. Counts self-reported, not independently audited. No reply posted.
+- **Withness:** the reader corrected his own prior recommendation on inspecting his instrument. Held: independent capture mechanism and original historical witnesses. Resume with source ancestry, capture provenance, and corroborating evidence as separate fields.
