@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-23T14:37:12.143Z",
+  "generated_at": "2026-12-23T20:24:44.154Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-23T09:30",
+    "time": "2026-12-23T15:15",
     "sky": "Day",
     "current": {
-      "time": "2026-12-23T09:30",
+      "time": "2026-12-23T15:15",
       "interval": 900,
-      "temperature_2m": 71.6,
-      "relative_humidity_2m": 89,
+      "temperature_2m": 76.7,
+      "relative_humidity_2m": 81,
       "is_day": 1,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 3,
       "cloud_cover": 97,
-      "pressure_msl": 1012.8,
-      "wind_speed_10m": 9.7,
-      "wind_direction_10m": 158
+      "pressure_msl": 1008.7,
+      "wind_speed_10m": 10.4,
+      "wind_direction_10m": 184
     }
   },
   "space_weather": {
     "kp": {
-      "value": 1.67,
-      "time_tag": "2026-12-23T09:00:00",
-      "a_running": 6
+      "value": 4.67,
+      "time_tag": "2026-12-23T15:00:00",
+      "a_running": 39
     },
     "solar_wind": {
-      "time_tag": "2026-12-23T14:31:00Z",
-      "bz": -2,
-      "bt": 13,
+      "time_tag": "2026-12-23T20:20:00Z",
+      "bz": -3,
+      "bt": 15,
       "density": null,
-      "speed": 353
+      "speed": 452
     }
   },
   "moon": {
-    "age_days": 14.16,
-    "illumination": 99.6,
+    "age_days": 14.4,
+    "illumination": 99.9,
     "name": "Full Moon"
   },
   "field": {
-    "P": 0.5177777777777772,
-    "C": 0.2680952380952381,
-    "R": 0.8158333333333334,
-    "E": 0.7515934065934067,
-    "M": 0.996,
+    "P": 0.4722222222222227,
+    "C": 0.1580952380952381,
+    "R": 0.9299999999999999,
+    "E": 0.9601098901098901,
+    "M": 0.9990000000000001,
     "A": 0.6115384615384615,
     "Q": null,
-    "dpdt": 0.8158333333333334,
+    "dpdt": 0.9299999999999999,
     "dynamic_axes": [
       "P",
       "C",
