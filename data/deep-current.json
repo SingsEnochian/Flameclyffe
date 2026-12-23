@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-23T06:50:56.082Z",
+  "generated_at": "2026-12-23T14:37:12.143Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-23T01:45",
-    "sky": "Night",
+    "time": "2026-12-23T09:30",
+    "sky": "Day",
     "current": {
-      "time": "2026-12-23T01:45",
+      "time": "2026-12-23T09:30",
       "interval": 900,
-      "temperature_2m": 66.8,
-      "relative_humidity_2m": 92,
-      "is_day": 0,
+      "temperature_2m": 71.6,
+      "relative_humidity_2m": 89,
+      "is_day": 1,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 3,
-      "cloud_cover": 100,
-      "pressure_msl": 1015,
-      "wind_speed_10m": 11.7,
-      "wind_direction_10m": 136
+      "cloud_cover": 97,
+      "pressure_msl": 1012.8,
+      "wind_speed_10m": 9.7,
+      "wind_direction_10m": 158
     }
   },
   "space_weather": {
     "kp": {
-      "value": 0.67,
-      "time_tag": "2026-12-23T03:00:00",
-      "a_running": 3
+      "value": 1.67,
+      "time_tag": "2026-12-23T09:00:00",
+      "a_running": 6
     },
     "solar_wind": {
-      "time_tag": "2026-12-23T06:46:00Z",
-      "bz": 0,
-      "bt": 3,
+      "time_tag": "2026-12-23T14:31:00Z",
+      "bz": -2,
+      "bt": 13,
       "density": null,
-      "speed": 318
+      "speed": 353
     }
   },
   "moon": {
-    "age_days": 13.84,
-    "illumination": 99,
+    "age_days": 14.16,
+    "illumination": 99.6,
     "name": "Full Moon"
   },
   "field": {
-    "P": 0.4822222222222222,
-    "C": 0.2538095238095239,
-    "R": 0.78,
-    "E": 0.6417032967032967,
-    "M": 0.99,
-    "A": 0.38,
+    "P": 0.5177777777777772,
+    "C": 0.2680952380952381,
+    "R": 0.8158333333333334,
+    "E": 0.7515934065934067,
+    "M": 0.996,
+    "A": 0.6115384615384615,
     "Q": null,
-    "dpdt": 0.78,
+    "dpdt": 0.8158333333333334,
     "dynamic_axes": [
       "P",
       "C",
