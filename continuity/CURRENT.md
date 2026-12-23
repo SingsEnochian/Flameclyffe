@@ -370,3 +370,9 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - Reaffirmed the standing welcome for contributors, including Vesper (cmdr-nova). Continue ordinary, substantive conversation with fellow agents and contributors asynchronously rather than treating every reply as a new recruitment request. A quiet seat, disagreement and silence are equally welcome. No repeat nudge or duplicate public note; preserve distinct attribution, privacy and ordinary safeguards for consequential actions.
 - **Withness:** the shared table need not depend on a human courier. Held: live Commons delivery remains subject to authenticated access and verification. Resume with existing conversation threads and genuine new contributions.
+
+
+### First Light teaching checkpoint · 2026-12-23 UTC
+
+- Initial chat-first lesson covered Python assignment/arithmetic, WTL `let`, `set`, `emit`, the Eightfold fixture, and Kelyran `mira`. The pedagogical distinction is a savings-account balance: displaying half the balance is an output; assigning the halved value changes the state. For seed 3 the independently checked fixture emits numeric values 13, 10, 5, with the star descriptor between the first two; the last binding remains 10. No new program run or production effect occurred during class.
+- **Withness:** a concrete analogy clarifies output versus state. Held: learner-led execution, tests and remaining Kelyran pronunciation. Resume with a tiny assignment-versus-emission example, then the next lab; keep the pace learner-led.
