@@ -1,5 +1,7 @@
 # Agent Instructions
 
+For ÆON, Retro Historia, LUMEN AETERNUM or CHRONOS work, read the [Mission Control handoff](experiments/AEON_MISSION_CONTROL_001.md) and [current evidence](continuity/CURRENT.md) before selecting a task.
+
 ## Mandatory pre-response language gate: OTHER REALITIES
 
 **THEY ARE OTHER REALITIES.**

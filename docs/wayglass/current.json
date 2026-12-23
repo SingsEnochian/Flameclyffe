@@ -231,6 +231,23 @@
       ],
       "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
       "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
+    },
+    {
+      "branch": "research/aeon-flight-001",
+      "target": "wayglass/current",
+      "source_base": "8e816a3961b9cca92850b2efad474091d99e526a",
+      "source_commit": "a406fcd7a2b91dcd2f50bdda0148d6416d8c3dc4",
+      "status": "f001-local-verification-passed-twice-ci-pending",
+      "scope": [
+        "recovered-aeon-flight-001-reference",
+        "all-64-six-position-binary-histories",
+        "position-2-to-3-transition-only",
+        "initial-final-boundaries-and-explicit-unsat",
+        "independent-brute-force-and-local-global-checks",
+        "deterministic-receipts-and-pinned-runtime-CI"
+      ],
+      "record": "experiments/aeon-flight-001/README.md",
+      "note": "Classical finite-history reference only. F002 remains gated on F001 CI. No IBM job, UI, database, private foundation data, or production change is included."
     }
   ],
   "research_records": [

@@ -14,7 +14,8 @@ test.beforeEach(() => clearWayglassOrgansForTest());
 test('registered donor organs share one registry contract and preserve heterogeneous lineage', () => {
   FIRST_WAYGLASS_ORGANS.forEach(registerWayglassOrgan);
   const mounted = listWayglassOrgans();
-  assert.equal(mounted.length, 9);
+  assert.equal(mounted.length, 10);
+  assert.ok(mounted.some(organ => organ.organ_id === 'wayglass.organ.hearthaven-residence' && organ.maturity === 'PARTIAL'));
   assert.ok(mounted.some(organ => organ.organ_id === 'wayglass.organ.world-continuity-core'));
   assert.ok(mounted.some(organ => organ.organ_id === 'wayglass.organ.gateway-double-mobius'));
   assert.ok(mounted.some(organ => organ.organ_id === 'wayglass.organ.quad-eightfold-gestalt'));

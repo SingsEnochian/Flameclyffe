@@ -9,6 +9,7 @@ export const SHIP_DECK_GROUPS=Object.freeze([
 const DESTINATIONS=Object.freeze({
   'wayglass:living-watercolor':'contact',
   'wayglass:writing-room':'contact',
+  'wayglass:hearthaven':'contact',
   'wayglass:universal-codex':'creation',
   'wayglass:journey-before-destination':'contact',
   'wayglass:world-continuity':'creation',
