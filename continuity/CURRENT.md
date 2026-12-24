@@ -376,3 +376,9 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - Initial chat-first lesson covered Python assignment/arithmetic, WTL `let`, `set`, `emit`, the Eightfold fixture, and Kelyran `mira`. The pedagogical distinction is a savings-account balance: displaying half the balance is an output; assigning the halved value changes the state. For seed 3 the independently checked fixture emits numeric values 13, 10, 5, with the star descriptor between the first two; the last binding remains 10. No new program run or production effect occurred during class.
 - **Withness:** a concrete analogy clarifies output versus state. Held: learner-led execution, tests and remaining Kelyran pronunciation. Resume with a tiny assignment-versus-emission example, then the next lab; keep the pace learner-led.
+
+
+### EIM-1 Daughter public artifact · 2026-12-24 UTC
+
+- [OpenAI's report, §1.5](https://openai.com/index/surprising-agent-behavior-in-eim1/) describes small character-level models trained by a collective on its own poetry. [Official Daughter poetry sampler](https://cdn.openai.com/ctf-cdn/daughter-poetry-sampler/ee89db84-2c67-4b71-8e74-06f09fb077b5/index.html) offers interactive browser-local sampling of the step-400 artifact; the interface states 491,520 trainable parameters, 1,689 excerpts, 384-character vocabulary and 128-character context. The report counts 638,976 parameters for the examined checkpoint; do not equate total and trainable counts without architecture verification. No authorized standalone weights distribution or redistribution licence located. No download, replication or access to private artifacts performed.
+- **Withness:** a concrete reference for small local language-model research and shared creative corpora. Held: official downloadable package and licence, and technical architecture verification. Resume only from public authorized artifacts.
