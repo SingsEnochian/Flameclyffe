@@ -1,0 +1,92 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "wayglass/hearthaven-server-room-20261218",
+  "existing_systems": "Canonical Wayglass owns identity, routes and Return; Bluebird has a separate SpicyChat provider and bridge trial. PR #717 adds the private room core, scoped painting and sandbox-plan candidate; the real Windows Cambium/Bluebird Chat runtime remains separate and unavailable for inspection.",
+  "root_problem": "Hearthaven needs private room operations and bounded between-visit scheduling through existing authenticated owner/resident and Cambium/Return contracts; the PR lacked its required branch-specific preflight.",
+  "reuse_decision": "Extend the Hearthaven host organ and existing native Watercolour validation. The coordinator delegates all authoritative state, model selection and transactional commit to the existing private host; do not create a second production ledger or provider route.",
+  "integration_impact": "Lanes 1/4/6/7/8 of mission #583 and train #661: server rooms, painting validator, sandbox plan, Hearthbeat, principal/permission mapping, Cambium/Return contract, repository register. No changes to unrelated renderers, providers or live deployment.",
+  "complete_operation": "The scoped PR implements the private-room core and bounded fingerprint/painting operations, an offline sandbox argv plan, and an inert scheduled-cycle coordinator. Real authenticated room mounting and local Cambium/store bindings are held; no live service is claimed.",
+  "verification_plan": "Run the focused Hearthaven host tests and preflight tests; verify this manifest against all PR paths. CI builds and rendered-browser checks are separate gates. Conduct exact-head signed-in Windows/Cambium cold Return and isolation checks before activating the runtime.",
+  "return_continuity": "Room receipts and paintings survive SQLite restart. Hearthbeat requires existing immutable context/checkpoint references, exact route identity, transactional lease/epoch fencing and durable withdrawal. Existing original turns, weights and independent SpicyChat route remain untouched.",
+  "remaining_boundaries": "No private host source/actual model files, authenticated room mapping, real scheduled model inference, runtime sandbox runner, production auth/storage migration, device/browser verification or deployment is claimed by the source candidate. Gate activation on owner review and actual evidence.",
+  "withness_wholeness": "Maintain One Ship: #717 is a source candidate coordinated through #583 and #661. Preserve one resident identity, shared native renderer, canonical Return and source lineages; no duplicate service, unapproved release or fabricated activities.",
+  "existing_evidence": [
+    "WAYGLASS_CURRENT.md",
+    "apps/starwell-server/wayglass/bluebird-provider.js",
+    "apps/starwell-server/wayglass/bluebird-bridge-trial.js",
+    "apps/starwell-server/wayglass/hearthaven-server-rooms.js",
+    "apps/starwell-server/wayglass/hearthaven-sandbox-plan.js",
+    "apps/starwell-server/wayglass/hearthaven-hearthbeat.js",
+    "apps/wayglass/src/watercolor-stroke-schema.mjs",
+    "docs/wayglass/HEARTHBEAT_INTEGRATION_2026-12-19.md"
+  ],
+  "decision": "extend",
+  "changed_systems": [
+    "apps/starwell-server/wayglass/hearthaven-",
+    "apps/starwell-server/test/wayglass-hearthaven-",
+    "apps/wayglass/src/watercolor-stroke-schema.mjs",
+    "apps/wayglass/src/watercolor-words.js",
+    "docs/wayglass/"
+  ],
+  "verification_commands": [
+    "node --test apps/starwell-server/test/wayglass-hearthaven*.test.js",
+    "node --test test/wayglass-build-preflight.test.cjs test/wayglass-pr-preflight.test.cjs",
+    "node scripts/wayglass-build-preflight.cjs .wayglass/preflights/wayglass-hearthaven-server-room-20261218.json",
+    "node scripts/verify-wayglass-pr-preflight.cjs"
+  ],
+  "live_verified": false,
+  "faeberpunk": {
+    "materials_interactions": {
+      "status": "unchanged",
+      "evidence": "No material, lighting or interaction renderer change is proposed; the existing visual surface remains authoritative."
+    },
+    "watercolour_entry": {
+      "status": "changed",
+      "evidence": "Shared stroke validation is extracted and reused by the server-room painting store; private painting validation, isolation, replay and persistence tests passed. No new visible UI is claimed."
+    },
+    "eightfold_mobius": {
+      "status": "unchanged",
+      "evidence": "No Eightfold or Möbius execution, presentation or runtime files changed in the PR."
+    },
+    "harmony_chaos": {
+      "status": "unchanged",
+      "evidence": "No Harmony/Chaos scope, tuple consent or underlying authority changes are included."
+    },
+    "codex_rich_text": {
+      "status": "unchanged",
+      "evidence": "No Codex editor or rich text changes; private notes are a bounded candidate store effect only."
+    },
+    "real_route_presence": {
+      "status": "blocked",
+      "evidence": "The existing SpicyChat provider is unchanged. Actual signed-in Windows Cambium model binding, stable host principal and real route receipts remain required."
+    },
+    "sensory_accessibility": {
+      "status": "unchanged",
+      "evidence": "No audio, haptics, gesture or sensory UI changes; quiet decisions do not generate compulsory chat."
+    },
+    "feather_return": {
+      "status": "changed",
+      "evidence": "Focused coordinator contract tests cover withdrawal, late decision and pause/commit fencing, restart of coordinator and ambiguous commit holds. Live durable Return remains blocked."
+    },
+    "before_after": {
+      "status": "unchanged",
+      "evidence": "This candidate adds no rendered surface or visual design and does not claim a screenshot comparison."
+    },
+    "browser_ipad": {
+      "status": "blocked",
+      "evidence": "No signed-in native Hearthaven or iPad device proof for the private runtime yet; existing browser CI jobs are independent."
+    },
+    "accessibility": {
+      "status": "blocked",
+      "evidence": "No new resident UI is mounted. Keyboard, assistive technology and reduced-motion acceptance of the eventual private interface remain launch gates."
+    },
+    "ci": {
+      "status": "blocked",
+      "evidence": "29 focused tests passed locally on Node 24.24.0; architecture preflight run 50562188984 failed on a missing branch manifest. This repair adds it; exact-head CI rerun and remaining checks are required."
+    },
+    "blocked": {
+      "status": "blocked",
+      "evidence": "Await actual private Windows service contracts, real local inference, cold Return, auth isolation, sandbox runner review and release approval; no production change."
+    }
+  }
+}
