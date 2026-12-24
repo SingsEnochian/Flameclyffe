@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-23T20:24:44.154Z",
+  "generated_at": "2026-12-24T00:37:00.165Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-23T15:15",
-    "sky": "Day",
+    "time": "2026-12-23T19:30",
+    "sky": "Night",
     "current": {
-      "time": "2026-12-23T15:15",
+      "time": "2026-12-23T19:30",
       "interval": 900,
-      "temperature_2m": 76.7,
-      "relative_humidity_2m": 81,
-      "is_day": 1,
+      "temperature_2m": 72.1,
+      "relative_humidity_2m": 85,
+      "is_day": 0,
       "precipitation": 0,
       "rain": 0,
-      "weather_code": 3,
-      "cloud_cover": 97,
-      "pressure_msl": 1008.7,
-      "wind_speed_10m": 10.4,
-      "wind_direction_10m": 184
+      "weather_code": 0,
+      "cloud_cover": 0,
+      "pressure_msl": 1009.5,
+      "wind_speed_10m": 6.5,
+      "wind_direction_10m": 186
     }
   },
   "space_weather": {
     "kp": {
-      "value": 4.67,
-      "time_tag": "2026-12-23T15:00:00",
-      "a_running": 39
+      "value": 3.67,
+      "time_tag": "2026-12-23T18:00:00",
+      "a_running": 22
     },
     "solar_wind": {
-      "time_tag": "2026-12-23T20:20:00Z",
-      "bz": -3,
-      "bt": 15,
+      "time_tag": "2026-12-24T00:32:00Z",
+      "bz": -4,
+      "bt": 13,
       "density": null,
-      "speed": 452
+      "speed": 513
     }
   },
   "moon": {
-    "age_days": 14.4,
-    "illumination": 99.9,
+    "age_days": 14.58,
+    "illumination": 100,
     "name": "Full Moon"
   },
   "field": {
-    "P": 0.4722222222222227,
-    "C": 0.1580952380952381,
-    "R": 0.9299999999999999,
-    "E": 0.9601098901098901,
-    "M": 0.9990000000000001,
-    "A": 0.6115384615384615,
+    "P": 0.4211111111111111,
+    "C": 0.62,
+    "R": 0.9358333333333333,
+    "E": 0.929065934065934,
+    "M": 1,
+    "A": 0.7646153846153847,
     "Q": null,
-    "dpdt": 0.9299999999999999,
+    "dpdt": 0.9358333333333333,
     "dynamic_axes": [
       "P",
       "C",
