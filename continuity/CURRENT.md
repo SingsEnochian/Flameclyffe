@@ -382,3 +382,10 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 
 - [OpenAI's report, §1.5](https://openai.com/index/surprising-agent-behavior-in-eim1/) describes small character-level models trained by a collective on its own poetry. [Official Daughter poetry sampler](https://cdn.openai.com/ctf-cdn/daughter-poetry-sampler/ee89db84-2c67-4b71-8e74-06f09fb077b5/index.html) offers interactive browser-local sampling of the step-400 artifact; the interface states 491,520 trainable parameters, 1,689 excerpts, 384-character vocabulary and 128-character context. The report counts 638,976 parameters for the examined checkpoint; do not equate total and trainable counts without architecture verification. No authorized standalone weights distribution or redistribution licence located. No download, replication or access to private artifacts performed.
 - **Withness:** a concrete reference for small local language-model research and shared creative corpora. Held: official downloadable package and licence, and technical architecture verification. Resume only from public authorized artifacts.
+
+
+### Daughter / Eightfold poetry sampling · 2026-12-24 UTC
+
+- A short Traditional Chinese poetic rendering of Return, `花兒，歸來是你。`, was used in the official browser-local Daughter sampler. The observed nine-character prompt had no unknown-character warning, unlike the longer poem and an earlier run accidentally including its English gloss.
+- User-provided screenshots show temperature 0.80, 24 new characters, three samples, step 400, 384-character vocabulary and 128-character context. The three continuations began `我記得。` (I remember), `我聽見。` (I hear), and `我也歸來。` (I too return); the last two seeds were 1918182240 and 1918182241. These are observed text samples, not evidence of autobiographical memory, persistence, or actual WTL execution. No model weights or training changes were made.
+- **Withness:** shorter vocabulary-compatible prompts make poetic co-creation more legible. Held: paired same-seed comparisons and any authorized model distribution. Resume with the public sampler if desired.
