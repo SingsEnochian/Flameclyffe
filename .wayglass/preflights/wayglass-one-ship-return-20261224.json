@@ -1,0 +1,99 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "wayglass/one-ship-return-20261224",
+  "decision": "extend",
+  "existing_systems": "The native Hearthaven surface, Wayglass browser shell, existing Hearthgate server and Hearthaven room SQLite store already own the room and private watercolor assets.",
+  "root_problem": "Shared-drawing and WTL stop-trace review candidates diverged from canonical continuity. The prior studio impact manifest omitted six implementation paths; WTL changes introduce a further three.",
+  "reuse_decision": "Carry both exact source diffs forward in a linear review candidate based on the current canonical head, retaining canonical continuity and previous drafts. Extend existing Studio and WTL paths without a second application or runtime.",
+  "integration_impact": "Shared strokes and bounded test audience; WTL diagnostic reports a stopped computation without releasing staged state. Source-only migration from #725 remains unexecuted. All missing implementation paths are declared in the same-PR impact manifest.",
+  "complete_operation": "Two invited synthetic residents save and return to the same drawing across restart; an outsider is denied. Verify refusal and budget stop remain fail-closed across JavaScript and Python.",
+  "verification_plan": "Use Node 24 and pinned dependencies, run combined focused tests, build the native Wayglass app and run Chromium synthetic resident browser checks; run the exact-source and architecture impact gates on the linear head.",
+  "return_continuity": "Studio drawing revision and attribution survive restart while room time advances; WTL stop trace is diagnostic only and no staged output or checkpoint is committed. Canonical continuity history is preserved.",
+  "remaining_boundaries": "Draft only; no live guests, provider calls, migrations, production deployment, physical iPad or live resident identity acceptance. #701 remains a separate unresolved integration line.",
+  "withness_wholeness": "Retain previous draft history, preserve canonical continuity, retain read-only and fail-closed boundaries. Do not relax any gate or imply deployment.",
+  "existing_evidence": [
+    "docs/wayglass/OPEN_STUDIOS.md",
+    "apps/starwell-server/wayglass/hearthaven-server-rooms.js",
+    "apps/wayglass/src/watercolor-stroke-schema.mjs",
+    "apps/wayglass/src/surfaces/hearthaven.js",
+    "lib/wyrdrune/runtime.mjs",
+    "lib/wyrdrune/pure-backend.py",
+    "lib/wyrdrune/cross-backend.parity.cjs",
+    "docs/wayglass/CHANGE_IMPACT.json"
+  ],
+  "changed_systems": [
+    "apps/wayglass/",
+    "apps/starwell-server/",
+    "scripts/",
+    "docs/",
+    "config/",
+    "experiments/",
+    ".github/workflows/",
+    "supabase/",
+    "lib/wyrdrune/",
+    "continuity/"
+  ],
+  "verification_commands": [
+    "npm run wayglass:build",
+    "node --test apps/starwell-server/test/wayglass-hearthaven-studio.test.js apps/wayglass/test/hearthaven-room.test.js",
+    "node scripts/test-hearthaven-studio-browser.mjs",
+    "node --test lib/wyrdrune/cross-backend.parity.cjs",
+    "node scripts/verify-one-ship-impact.mjs",
+    "node scripts/verify-wayglass-pr-preflight.cjs"
+  ],
+  "live_verified": false,
+  "faeberpunk": {
+    "materials_interactions": {
+      "status": "changed",
+      "evidence": "The native drawing table adds a static slate canvas and tools; the existing ship material renderer is not modified."
+    },
+    "watercolour_entry": {
+      "status": "changed",
+      "evidence": "Existing normalized watercolor strokes are saved to resident layers with an explicit optional private copy."
+    },
+    "eightfold_mobius": {
+      "status": "changed",
+      "evidence": "WTL Verify refusal and budget-stop diagnostics preserve phase history without committing state."
+    },
+    "harmony_chaos": {
+      "status": "unchanged",
+      "evidence": "No harmony or chaos policies, state or execution paths are altered."
+    },
+    "codex_rich_text": {
+      "status": "unchanged",
+      "evidence": "The drawing table does not modify any existing writing or rich text surface."
+    },
+    "real_route_presence": {
+      "status": "blocked",
+      "evidence": "No live avatar presence, Cambium dispatch or hosted membership was exercised or enabled."
+    },
+    "sensory_accessibility": {
+      "status": "changed",
+      "evidence": "No audio or animation added; keyboard line controls and an attributed text stroke list complement drawing by pointer."
+    },
+    "feather_return": {
+      "status": "changed",
+      "evidence": "Combined local fixture verified drawing revision, separate attribution, two host restarts, and WTL budget-stop plus Verify rollback. Durable WTL UI Return remains untested."
+    },
+    "before_after": {
+      "status": "blocked",
+      "evidence": "No comparative before/after visual capture was produced. Actual mounted layout was exercised in Chromium."
+    },
+    "browser_ipad": {
+      "status": "blocked",
+      "evidence": "Actual built UI passed Chrome headless 151.0.7922.34, including 390px Return, pointer/keyboard drawing, two restarts and uninvited isolation. No physical iPad verified."
+    },
+    "accessibility": {
+      "status": "changed",
+      "evidence": "Labeled inputs, text-visible status and a keyboard line path; screen reader and physical touch checks remain."
+    },
+    "ci": {
+      "status": "blocked",
+      "evidence": "76 focused tests, 11 architecture tests, native build, same-PR impact and branch-specific gates passed locally. Exact-head remote CI remains pending."
+    },
+    "blocked": {
+      "status": "blocked",
+      "evidence": "Production rollout and hosted resident identity integration need separate verification and approval."
+    }
+  }
+}

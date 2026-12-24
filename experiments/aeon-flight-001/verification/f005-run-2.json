@@ -1,0 +1,82 @@
+{
+  "basis_gates": [
+    "cz",
+    "delay",
+    "measure",
+    "reset",
+    "rz",
+    "sx",
+    "x"
+  ],
+  "compiled_operations": [
+    "cz",
+    "rz",
+    "sx"
+  ],
+  "compiled_probabilities": {
+    "000000": 0.25,
+    "000111": 0.25,
+    "111000": 0.25,
+    "111111": 0.25
+  },
+  "coupling_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "hardware_jobs": 0,
+  "id": "AEON-FLIGHT-005",
+  "ideal_state_overlap": 1.0000000000000016,
+  "measured_qasm_sha256": "aa96bdbf6e52b1c30dbffc4d0e6ff8832126f4a33b9c1498a27919a338dd3e15",
+  "measurement_map": [
+    {
+      "classical_bit": 0,
+      "qubit": 1
+    },
+    {
+      "classical_bit": 1,
+      "qubit": 2
+    },
+    {
+      "classical_bit": 2,
+      "qubit": 0
+    },
+    {
+      "classical_bit": 3,
+      "qubit": 4
+    },
+    {
+      "classical_bit": 4,
+      "qubit": 3
+    },
+    {
+      "classical_bit": 5,
+      "qubit": 5
+    }
+  ],
+  "physical_inference": "not evaluated",
+  "provider_credentials_read": false,
+  "source_sha256": "d481e9de0ea65ba853227804c157d3f2596403a86fd6d57b1963e3d003b4656e",
+  "status": "passed",
+  "target_backend_class": "GenericBackendV2",
+  "target_fixture": "synthetic six-qubit Kingston-family ISA proxy",
+  "unsupported_operations": [],
+  "verification_class": "offline ISA transpilation and exact unitary emulation; target is not a live IBM backend"
+}

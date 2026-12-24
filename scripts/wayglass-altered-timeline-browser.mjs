@@ -37,7 +37,7 @@ const receipt={schema:'wayglass.altered-timeline-browser/v1',
   scenarios:[],errors:[]};
 let browser;
 async function enter(page){
- await page.locator('.wg-ship-switch').click();
+ await page.locator('.wg-helm-nav').click();
  const button=page.locator('[data-surface-id="wayglass:altered-timeline"]');
  await button.scrollIntoViewIfNeeded();
  await button.click();
