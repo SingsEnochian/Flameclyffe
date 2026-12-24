@@ -10,6 +10,7 @@ import './watercolor-live-field.css';
 import './wyrdrune-cypher-material.css';
 import './runic-light.css';
 import './faeberpunk-materials.css';
+import './hearthaven-ship-frame.css';
 import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme,installMaterialLayout} from './living-material-theme.js';
 
 document.documentElement.dataset.wgMaterialArchitecture='faeberpunk';
@@ -50,8 +51,9 @@ import { enterWayglassWorld, leaveWayglassWorld, recoverWayglassDeparture, readV
 import { inspectWayglassDoubleMobius, traverseWayglassDoubleMobius } from './route-client.js';
 import { installVoyageInbox } from './voyage-inbox.js';
 import { createWayglassSpellingController } from './spelling-assistance.js';
-import { mountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, listWayglassSurfaces } from './surface-registry.js';
+import { mountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, resolveWayglassSurfaceId, listWayglassSurfaces } from './surface-registry.js';
 import { mountWayglassWorldContinuitySurface } from './surfaces/world-continuity.js';
+import { HEARTHAVEN_SURFACE, mountHearthaven } from './surfaces/hearthaven.js';
 import { mountWayglassWritingRoom } from './surfaces/writing-room.js';
 import { mountWayglassSystemsSurface } from './surfaces/systems.js';
 import { mountWayglassSpectrumSurface } from './surfaces/spectral-field.js';
@@ -76,7 +78,6 @@ import { installQuadFeatherListener, readLatestQuadGestalt, subscribeQuadGestalt
 import { publishWatercolorActivity } from './watercolor-bridge.js';
 import {installWatercolorRouteActivity} from './watercolor-live-observer.js';
 import {createWatercolorVoyageWatcher} from './watercolor-voyage-watch.js';
-import { divineWayglassTensorKernel, dispatchWyrdruneTensorKernel } from './tensor-webgpu.js';
 import {observeIntegratedVoyage,latestIntegratedVoyage,subscribeIntegratedVoyage} from './integrated-voyage-visual.js';
 import { mountLivingWatercolorSurface } from './surfaces/living-watercolor.js';
 import { mountMobiusNursery } from './surfaces/mobius-nursery.js';
@@ -117,6 +118,8 @@ registerWayglassSurface({
   label: 'Wayglass · Writing Room',
   mount: mountWayglassWritingRoom,
 });
+
+registerWayglassSurface({surface_id:HEARTHAVEN_SURFACE,label:'Hearthaven',mount:root=>mountHearthaven(root,{navigate:navigateAndFocus})});
 
 registerWayglassSurfaceAlias('arcsweep:deck', 'wayglass:world-continuity');
 registerWayglassSurfaceAlias('arcsweep:writing-room', 'wayglass:writing-room');
@@ -265,9 +268,6 @@ spellingButton.addEventListener('click',()=>{
  spellingButton.textContent=next?'Spellcheck on':'Spellcheck off';
  spellingButton.setAttribute('aria-pressed',String(next));
 });shell.append(spellingButton);
-const switcher=document.createElement('button');switcher.type='button';switcher.className='wg-ship-switch glass-chip';
-switcher.setAttribute('aria-controls',shell.id);switcher.setAttribute('aria-expanded','false');
-switcher.setAttribute('aria-haspopup','true');switcher.textContent='Explore Wayglass';
 const helm=document.createElement('header');helm.className='wg-helm glass-panel';
 const helmIdentity=document.createElement('div');helmIdentity.className='wg-helm-identity';
 const helmMark=document.createElement('span');helmMark.className='wg-helm-mark';helmMark.setAttribute('aria-hidden','true');helmMark.textContent='✧';
@@ -279,7 +279,7 @@ const helmReadout=document.createElement('div');helmReadout.className='wg-helm-r
 const roomLabel=document.createElement('span');roomLabel.className='wg-helm-room';roomLabel.textContent='Arriving…';
 const routeLabel=document.createElement('span');routeLabel.className='wg-helm-route';routeLabel.textContent='ROUTE / NO ACTIVITY OBSERVED';
 routeLabel.setAttribute('aria-live','polite');routeLabel.setAttribute('role','status');
-helmReadout.append(roomLabel,routeLabel);
+helmReadout.append(roomLabel);
 const locusNav=document.createElement('nav');
 locusNav.className='wg-helm-loci';
 locusNav.setAttribute('aria-label','Wayglass five-locus passages');
@@ -308,7 +308,7 @@ updateFeatherButton(wayglassSomaticSound.snapshot().feather_stopped);
 featherButton.addEventListener('click',()=>wayglassSomaticSound.feather());
 globalThis.addEventListener('wayglass:feather',event=>updateFeatherButton(event.detail?.stopped===true));
 const helmNav=document.createElement('button');helmNav.type='button';helmNav.className='glass-chip wg-helm-nav';
-helmNav.textContent='⌘  Ship map';helmNav.setAttribute('aria-controls',shell.id);helmNav.setAttribute('aria-expanded','false');
+helmNav.textContent='Ship map';helmNav.setAttribute('aria-controls',shell.id);helmNav.setAttribute('aria-expanded','false');
 const livingThemeSelect=document.createElement('select');
 livingThemeSelect.className='glass-chip wg-living-theme';
 livingThemeSelect.setAttribute('aria-label','Wayglass living material theme');
@@ -317,13 +317,22 @@ for(const [value,label] of Object.entries(livingThemeNames)){const option=docume
 livingThemeSelect.value=readLivingMaterialTheme();
 function applyLivingTheme(){applyLivingMaterialTheme(livingThemeSelect.value);}
 livingThemeSelect.addEventListener('change',applyLivingTheme);
-helm.append(helmIdentity,helmReadout,locusNav,livingThemeSelect,featherButton,helmNav);
+const hearthavenShortcut=document.createElement('button');
+hearthavenShortcut.type='button';hearthavenShortcut.className='glass-chip wg-hearthaven-shortcut';
+hearthavenShortcut.textContent='Hearthaven';
+hearthavenShortcut.addEventListener('click',()=>navigateAndFocus(HEARTHAVEN_SURFACE));
+const preferences=document.createElement('details');preferences.className='wg-ship-preferences';
+const preferenceTitle=document.createElement('summary');preferenceTitle.textContent='Appearance & route notes';
+preferences.append(preferenceTitle,livingThemeSelect,spellingButton,routeLabel);shell.append(preferences);
+helm.append(helmIdentity,helmReadout,hearthavenShortcut,featherButton,helmNav,locusNav);
 applyLivingTheme();
 const utilityDock=document.createElement('nav');utilityDock.className='wg-utility-dock';
-utilityDock.setAttribute('aria-label','Ship tools and voyage messages');utilityDock.append(switcher);
+utilityDock.setAttribute('aria-label','Voyage messages');
 root.before(helm,utilityDock);root.after(shell);
 const motion=installMotionChoreography({root:document.documentElement,controlsHost:shell,contentRoot:root});
-function setDeckOpen(open,{focus=false}={}){
+let deckOpener=null;
+function setDeckOpen(open,{focus=false,opener=null}={}){
+  if(open&&shell.hidden)deckOpener=opener||document.activeElement;
   shell.hidden=!open;
   if(open){
     const helmRect=helm.getBoundingClientRect(),contentRect=root.getBoundingClientRect();
@@ -331,16 +340,18 @@ function setDeckOpen(open,{focus=false}={}){
     const top=Math.max(12,Math.min(edge+8,(globalThis.innerHeight||800)-180));
     shell.style.top=top+'px';shell.style.maxHeight='calc(100dvh - '+(top+12)+'px)';
   }
-  for(const control of [switcher,helmNav])control.setAttribute('aria-expanded',String(open));
-  switcher.textContent=open?'Close ship map':'Explore Wayglass';
-  if(open&&focus)deckSearch.focus();
-  if(!open&&focus)helmNav.focus();
+  helmNav.setAttribute('aria-expanded',String(open));
+  if(open&&focus)deckSearch.focus({preventScroll:true});
+  if(!open&&focus){
+    const target=deckOpener?.isConnected&&!shell.contains(deckOpener)?deckOpener:helmNav;
+    target.focus({preventScroll:true});
+  }
+  if(!open)deckOpener=null;
 }
-switcher.addEventListener('click',()=>setDeckOpen(shell.hidden,{focus:true}));
-helmNav.addEventListener('click',()=>setDeckOpen(shell.hidden,{focus:true}));
+helmNav.addEventListener('click',()=>setDeckOpen(shell.hidden,{focus:true,opener:helmNav}));
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!shell.hidden){event.preventDefault();setDeckOpen(false,{focus:true});}
-  else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+  else if(!event.defaultPrevented&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
     event.preventDefault();setDeckOpen(true,{focus:true});
   }
 });
@@ -362,8 +373,9 @@ subscribeWayglassObserver(record=>{
   routeLabel.textContent='ROUTE / '+record.status.toUpperCase()+(record.route_id?' · '+record.route_id:'');
   helm.dataset.routeState=record.status;
 });
-function mountSurface(surfaceId){
+function mountSurface(requestedSurfaceId){
   const request=mountQueue.then(async()=>{
+    const surfaceId=resolveWayglassSurfaceId(requestedSurfaceId);
     const result=await mountWayglassSurface(surfaceId,root);
     fullSpectrum.setScope({room:surfaceId});
     fullSpectrum.capture({kind:'world',strength:.55,motion:.32,continuity:.82,intent:.65,
@@ -372,6 +384,8 @@ function mountSurface(surfaceId){
     motion?.arrive(root);
     document.documentElement.dataset.wayglassSurface=surfaceId;
     roomLabel.textContent=shipDeckDestinationLabel(surfaceId,surfaces);
+    if(surfaceId===HEARTHAVEN_SURFACE)hearthavenShortcut.setAttribute('aria-current','page');
+    else hearthavenShortcut.removeAttribute('aria-current');
     const activeLocus=faeberpunkLocusForRoom(surfaceId);
     for(const button of locusNav.querySelectorAll('[data-locus-room]')){
       if(button.dataset.locus===activeLocus)button.setAttribute('aria-current','page');
@@ -435,7 +449,14 @@ const wayglass = Object.freeze({
   voyage: Object.freeze({observe:observeIntegratedVoyage,inspect:latestIntegratedVoyage,subscribe:subscribeIntegratedVoyage,
     authority:'visualisation-only; separately authenticated host result required'}),
   // Wyrdrune tensor backend remains explicit, never dispatched on entry.
-  tensor: Object.freeze({ divine: divineWayglassTensorKernel, dispatch: dispatchWyrdruneTensorKernel, backend: 'explicit-webgpu' }),
+  // The CPU-side reference kernel uses Node CommonJS and node:crypto. Keep it
+  // behind an explicit invocation so its browser-only module boundary cannot
+  // prevent the Wayglass shell from mounting.
+  tensor: Object.freeze({
+    divine: async (...args) => (await import('./tensor-webgpu.js')).divineWayglassTensorKernel(...args),
+    dispatch: async (...args) => (await import('./tensor-webgpu.js')).dispatchWyrdruneTensorKernel(...args),
+    backend: 'explicit-webgpu',
+  }),
   fullSpectrum,
 });
 

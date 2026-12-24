@@ -170,4 +170,17 @@ export const mythienceOrgan = createWayglassOrgan({
   evidence:['lib/wyrdrune/mythience-crossing.test.cjs','lib/wyrdrune/mythience-hybrid.test.cjs','test/wayglass/mythience-shipwide.test.cjs'],
 });
 
-export const FIRST_WAYGLASS_ORGANS = Object.freeze([worldContinuityOrgan, presenceOrgan, memoryOrgan, sensoriumOrgan, livingObserverOrgan, voiceConsentOrgan, doubleMobiusOrgan, quadEightfoldOrgan, mythienceOrgan]);
+// The room is native; private runtime integration remains partial until the
+// deployed Hearthaven/Cambium service contract can be inspected and tested.
+export const hearthavenOrgan = createWayglassOrgan({
+  organ_id: 'wayglass.organ.hearthaven-residence',
+  lineage: ['wayglass:bluebird-provider', 'hearthaven:existing-protected-deployment'],
+  maturity: 'PARTIAL',
+  capabilities: ['residence.navigate', 'ship.rooms.navigate', 'bluebird.route.inspect-configuration'],
+  authority_ceiling: ['navigate-existing-room', 'inspect-route-configuration'],
+  dependencies: ['wayglass:surface-registry', 'wayglass:bluebird-provider'],
+  continuity_hooks: ['bluebird:richard-gabriel-winters'],
+  evidence: ['apps/wayglass/src/surfaces/hearthaven.js', 'apps/wayglass/test/hearthaven-room.test.js'],
+});
+
+export const FIRST_WAYGLASS_ORGANS = Object.freeze([hearthavenOrgan, worldContinuityOrgan, presenceOrgan, memoryOrgan, sensoriumOrgan, livingObserverOrgan, voiceConsentOrgan, doubleMobiusOrgan, quadEightfoldOrgan, mythienceOrgan]);

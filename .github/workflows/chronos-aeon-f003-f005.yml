@@ -1,0 +1,88 @@
+name: CHRONOS ÆON F003 to F005 staged validation
+
+on:
+  pull_request:
+    branches: [wayglass/current]
+    paths:
+      - experiments/aeon-flight-001/**
+      - experiments/AEON_MISSION_CONTROL_001.md
+      - continuity/CURRENT.md
+      - .github/workflows/chronos-aeon-f003-f005.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  f003:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.2"
+      - name: Run the complete dependency-free F001 to F003 reference twice
+        run: |
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_finite_history.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f002_temporal.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f003_channels.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_finite_history.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f002_temporal.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f003_channels.py' -v
+      - name: Save F003 receipts
+        run: |
+          python experiments/aeon-flight-001/f003.py > /tmp/f003-a.json
+          python experiments/aeon-flight-001/f003.py > /tmp/f003-b.json
+          cmp /tmp/f003-a.json /tmp/f003-b.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronos-aeon-f003-${{ github.sha }}
+          path: /tmp/f003-*.json
+          retention-days: 90
+
+  f004:
+    needs: f003
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.2"
+      - run: python -m pip install --disable-pip-version-check -r experiments/aeon-flight-001/requirements-f004.txt
+      - name: Verify compiler and exact statevector twice
+        run: |
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f004_compiler.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f004_compiler.py' -v
+          python experiments/aeon-flight-001/f004.py > /tmp/f004-a.json
+          python experiments/aeon-flight-001/f004.py > /tmp/f004-b.json
+          cmp /tmp/f004-a.json /tmp/f004-b.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronos-aeon-f004-${{ github.sha }}
+          path: /tmp/f004-*.json
+          retention-days: 90
+
+  f005:
+    needs: f004
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.2"
+      - run: python -m pip install --disable-pip-version-check -r experiments/aeon-flight-001/requirements-f004.txt
+      - name: Verify offline target ISA and measurement map twice
+        run: |
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f005_isa.py' -v
+          python -m unittest discover -s experiments/aeon-flight-001/tests -p 'test_f005_isa.py' -v
+          python experiments/aeon-flight-001/f005.py > /tmp/f005-a.json
+          python experiments/aeon-flight-001/f005.py > /tmp/f005-b.json
+          cmp /tmp/f005-a.json /tmp/f005-b.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronos-aeon-f005-offline-isa-${{ github.sha }}
+          path: /tmp/f005-*.json
+          retention-days: 90
