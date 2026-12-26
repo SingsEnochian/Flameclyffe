@@ -14,6 +14,9 @@ from pathlib import Path
 # pinned repository-local canonical codec, never caller-supplied modules.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from canonical import digest
+from refinement_contract import RefinementContract
+
+MISSING = object()
 
 PHASES = ("perceive", "compress", "release", "verify", "integrate",
           "choose", "return", "transcend")
@@ -134,12 +137,21 @@ def _shape(record):
 
 
 class Execution:
-    def __init__(self, ir, max_operations, seeds=None):
+    def __init__(self, ir, max_operations, seeds=None, refinements=MISSING):
         if not isinstance(ir, dict) or ir.get("schema") != "wyrdrune.ir/v0.1":
             raise TypeError("Invalid WTL IR")
         if (isinstance(max_operations, bool) or not isinstance(max_operations, int)
                 or not 1 <= max_operations <= 100000):
             raise ValueError("Invalid operation limit")
+        self.refinement_contract = None
+        self.refinement_report = None
+        self.refinement_checks = []
+        if refinements is not MISSING:
+            try:
+                self.refinement_contract = RefinementContract(refinements)
+                self.refinement_report = self.refinement_contract.assert_ir(ir)
+            except (TypeError, ValueError) as error:
+                raise HardStop(str(error)) from error
         self.ir = ir
         self.max_operations = max_operations
         self.operations = 0
@@ -152,8 +164,17 @@ class Execution:
         self.continuing = seeds is not None or any(
             isinstance(u, dict) and u.get("scope") == "carried" for u in units)
         self.register = {} if seeds is None else _carry_record(seeds, "seeds")
+        for name, value in self.register.items():
+            self.refined(name, value, "seed")
         self.seeds_digest = digest(self.register) if self.continuing else None
         self.crossings = []
+
+    def refined(self, name, value, operation):
+        if self.refinement_contract is not None and name in self.refinement_contract.by_name:
+            if not self.refinement_contract.accepts(name, value):
+                raise HardStop("Refinement violated: " + name + " (" + operation + ")")
+            self.refinement_checks.append({"name": name, "operation": operation, "status": "checked"})
+        return value
 
     def tick(self):
         self.operations += 1
@@ -326,16 +347,16 @@ class Execution:
                             name = stmt["name"]
                             if name in self.scope:
                                 raise SyntaxError("Duplicate binding " + name)
-                            self.scope[name] = self.expression(stmt["e"])
+                            self.scope[name] = self.refined(name, self.expression(stmt["e"]), "let")
                         elif kind == "set":
                             name = stmt["name"]
                             if name not in self.scope:
                                 raise NameError("Unknown binding " + name)
-                            self.scope[name] = self.expression(stmt["e"])
+                            self.scope[name] = self.refined(name, self.expression(stmt["e"]), "set")
                         elif kind == "emit":
                             target.append(self.expression(stmt["e"]))
                         elif kind == "carry" and carried and PHASES[index] == "transcend":
-                            out[stmt["name"]] = self.expression(stmt["e"])
+                            out[stmt["name"]] = self.refined(stmt["name"], self.expression(stmt["e"]), "carry")
                         elif kind == "require" and carried and PHASES[index] == "verify":
                             value = self.expression(stmt["e"])
                             if value is True:
@@ -408,6 +429,8 @@ class Execution:
             result["verdict"] = self.verdict
             result["checkpoints"] = self.checkpoints
             result["lineage"] = {"root": self.lineage_root, "intent": None}
+        if self.refinement_report is not None:
+            result["refinements"] = {**self.refinement_report, "checks": self.refinement_checks}
         return result
 
 
@@ -418,7 +441,7 @@ def main():
     envelope = json.loads(raw.decode("utf-8"))
     ir = envelope["ir"]
     limit = envelope.get("maxOperations", 10000)
-    result = Execution(ir, limit, envelope.get("seeds")).execute()
+    result = Execution(ir, limit, envelope.get("seeds"), envelope.get("refinements", MISSING)).execute()
     sys.stdout.write(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
     sys.stdout.write("\n")
 
