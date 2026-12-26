@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-25T20:28:02.691Z",
+  "generated_at": "2026-12-26T00:26:01.977Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-25T15:15",
-    "sky": "Day",
+    "time": "2026-12-25T19:15",
+    "sky": "Night",
     "current": {
-      "time": "2026-12-25T15:15",
+      "time": "2026-12-25T19:15",
       "interval": 900,
-      "temperature_2m": 45.8,
-      "relative_humidity_2m": 45,
-      "is_day": 1,
+      "temperature_2m": 41.1,
+      "relative_humidity_2m": 58,
+      "is_day": 0,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 3,
       "cloud_cover": 100,
-      "pressure_msl": 1029.4,
-      "wind_speed_10m": 8.9,
-      "wind_direction_10m": 331
+      "pressure_msl": 1030.8,
+      "wind_speed_10m": 3.8,
+      "wind_direction_10m": 342
     }
   },
   "space_weather": {
     "kp": {
-      "value": 2.67,
-      "time_tag": "2026-12-25T15:00:00",
-      "a_running": 12
+      "value": 3,
+      "time_tag": "2026-12-25T21:00:00",
+      "a_running": 15
     },
     "solar_wind": {
-      "time_tag": "2026-12-25T20:23:00Z",
-      "bz": -2,
+      "time_tag": "2026-12-26T00:22:00Z",
+      "bz": 2,
       "bt": 3,
       "density": null,
-      "speed": 563
+      "speed": 553
     }
   },
   "moon": {
-    "age_days": 16.41,
-    "illumination": 97,
+    "age_days": 16.57,
+    "illumination": 96.3,
     "name": "Full Moon"
   },
   "field": {
-    "P": 0.7022222222222232,
-    "C": 0.2538095238095239,
-    "R": 0.9775,
-    "E": 0.6537912087912088,
-    "M": 0.97,
-    "A": 0.6,
+    "P": 0.6577777777777772,
+    "C": 0.14380952380952386,
+    "R": 0.8841666666666667,
+    "E": 0.6773626373626374,
+    "M": 0.963,
+    "A": 0.38,
     "Q": null,
-    "dpdt": 0.9775,
+    "dpdt": 0.8841666666666667,
     "dynamic_axes": [
       "P",
       "C",
