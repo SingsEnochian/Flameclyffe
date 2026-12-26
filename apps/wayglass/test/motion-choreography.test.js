@@ -80,12 +80,21 @@ test('desktop transitions share choreography controls and stop under Feather',()
  f.scope.dispatchEvent=event=>f.scope.emit(event.type,event);
  const controls=element();f.controller.attachControls(controls);
  assert.equal(controls.children.length,2);
- const target={animate:(frames,options)=>{calls.push({frames,options});return {finished:Promise.resolve(),cancel(){}};}};
- f.controller.desktopTransition(target,'open');
- assert.equal(calls.length,1);
- assert.equal(calls[0].options.duration,280);
+ const cancelled=[];
+ const target={animate:(frames,options)=>{
+   const index=calls.push({frames,options})-1;
+   let finish;
+   const finished=new Promise(resolve=>{finish=resolve;});
+   return {finished,cancel(){cancelled.push(index);finish();}};
+ }};
+ for (const kind of ['open','restore','close','workspace']) {
+   f.controller.desktopTransition(target,kind);
+ }
+ assert.deepEqual(calls.map(call=>call.options.duration),[480,480,480,200]);
+ assert.deepEqual(cancelled,[0,1,2],'each transition replaces the previous one');
  f.scope.emit('wayglass:feather',{detail:{stopped:true}});
+ assert.deepEqual(cancelled,[0,1,2,3],'Feather cancels the in-flight transition');
  f.controller.desktopTransition(target,'restore');
- assert.equal(calls.length,1,'Feather prevents further transitions');
+ assert.equal(calls.length,4,'Feather prevents further transitions');
  f.controller.destroy();
 });
