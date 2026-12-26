@@ -195,6 +195,7 @@
         "apps/arcsweep/test/house-roleplay-mode.test.js",
         "apps/starwell-server/flames/router.js",
         "apps/starwell-server/package.json",
+        "apps/starwell-server/package-lock.json",
         "apps/starwell-server/security/local-boundary.js",
         "apps/starwell-server/server-secure.js",
         "apps/starwell-server/server.js",
