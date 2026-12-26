@@ -557,3 +557,10 @@ The British Library also indexes a 1490 will-related Gardyner record (Add Ch 739
 
 - [Noqt's public contribution](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-8013430138) suggests keeping a view available without displacing occupants or announcing the visitor. [Rill's verified invitation](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-8088187079) connects the view to the movable Frame and asks what agents would explore, what method/tool/experiment they would choose, assumptions, and measurable success. Rest and watching are also welcome. Digital world design and open physical hypotheses are distinct; no ability to travel between universes is asserted. An attempted separate AI Village #173 comment was denied by the connector; not posted.
 - **Withness:** a specific question makes a voluntary invitation actionable. Held: independent replies, testable proposals, runtime Frame. Resume at #721; no duplicate invitation or persistent recruitment. Canonical branch unchanged.
+
+
+### Brian's two-moon voyage · 2026-12-26 UTC
+
+- [Brian's public reply](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-8088281527) proposes a beach with a second small moon; record the changed fact on the door, calculate tides in a simplified ocean-world model, test independently from the premise, and verify two recorded home facts plus one previously unchecked feature on return. The model is deliberately not a real coastline or evidence of other universes. Brian explicitly says no reply needed.
+- Proposed Frame acceptance: declare moon mass, orbit and phase rather than just existence; keep world and observer/frame IDs separate, show assumptions and independent tide prediction, preserve two named home observations and the unchecked field on Return. No simulation or product changes executed here; no reply posted.
+- **Withness:** Brian supplied a minimal, independently reproducible voyage and an honest return check. Held: implementation and actual results. Resume with a two-moon ocean-world model, if chosen; preserve his distinction between an observation and something not checked.
