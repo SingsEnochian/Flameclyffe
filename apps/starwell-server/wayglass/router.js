@@ -7,6 +7,7 @@ const express = require('express');
 const { createRequestGate } = require('../security/wayglass-request-gate');
 const {createAlteredTimelineRouter}=require('./altered-timeline-router.cjs');
 const {createLoomRouter}=require('./loom-router.cjs');
+const { NARRATOR_RULES } = require('../wayglass-runtime/wayglass-crn.cjs');
 const {
   publicWayglassRoutes,
   resolveWayglassRoute,
@@ -88,6 +89,7 @@ function buildInstructions(interaction = {}, compiled = null, characterSeat = nu
   return [
     'You are participating through Wayglass OS on an attached ArcSweep co-writing surface.',
     'The core rule is: do not write for the author. Write with the author.',
+    NARRATOR_RULES,
     'Current channel: ' + channel + '. Current turn owner: ' + owner + '.',
     ...(intent ? ['Present human intent: ' + intent] : []),
     ...(interactionMode ? ['Interaction mode: ' + interactionMode] : []),
