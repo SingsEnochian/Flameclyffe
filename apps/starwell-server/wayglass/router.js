@@ -7,6 +7,7 @@ const express = require('express');
 const { createRequestGate } = require('../security/wayglass-request-gate');
 const {createAlteredTimelineRouter}=require('./altered-timeline-router.cjs');
 const {createLoomRouter}=require('./loom-router.cjs');
+const { NARRATOR_RULES } = require('../wayglass-runtime/wayglass-crn.cjs');
 const {
   publicWayglassRoutes,
   resolveWayglassRoute,
@@ -88,6 +89,7 @@ function buildInstructions(interaction = {}, compiled = null, characterSeat = nu
   return [
     'You are participating through Wayglass OS on an attached ArcSweep co-writing surface.',
     'The core rule is: do not write for the author. Write with the author.',
+    NARRATOR_RULES,
     'Current channel: ' + channel + '. Current turn owner: ' + owner + '.',
     ...(intent ? ['Present human intent: ' + intent] : []),
     ...(interactionMode ? ['Interaction mode: ' + interactionMode] : []),
@@ -544,6 +546,31 @@ function createWayglassRouter({ inheritanceContext = null, fetchImpl = globalThi
   // Same authenticated House gateway as Wayglass route custody. No separate user identity.
   router.use('/timeline/altered',createAlteredTimelineRouter({authorise:griffStewardAuthorized}));
   router.use('/loom',createLoomRouter({authorise:griffStewardAuthorized}));
+
+  // CRN is opt-in until a host provides authenticated world binding,
+  // evidence resolution and scoped authority. Never infer any from req.body.
+  router.post('/crn/lookup', createRequestGate({maxRequests:30,maxConcurrent:2}), async (req,res)=>{
+    res.setHeader('Cache-Control','no-store');
+    const crn=req.app.locals.wayglassCRN;
+    if(typeof crn?.lookup!=='function') return res.status(503).json({error:'CRN host adapters are not configured.'});
+    try {
+      const {world_id,subject_ref,field,name}=req.body||{};
+      return res.json(await crn.lookup(req,world_id,subject_ref,field,name));
+    } catch(error) {
+      const status=[400,401,403,409,503].includes(error.status)?error.status:503;
+      return res.status(status).json({error:'CRN lookup refused or unavailable.',status});
+    }
+  });
+  router.post('/crn/submit', createRequestGate({maxRequests:12,maxConcurrent:1}), async (req,res)=>{
+    res.setHeader('Cache-Control','no-store');
+    const crn=req.app.locals.wayglassCRN;
+    if(typeof crn?.submit!=='function') return res.status(503).json({error:'CRN host adapters are not configured.'});
+    try { return res.status(201).json(await crn.submit(req,req.body)); }
+    catch(error) {
+      const status=[400,401,403,409,503].includes(error.status)?error.status:503;
+      return res.status(status).json({error:'CRN command refused or unavailable.',status});
+    }
+  });
   // Stable, public, metadata-free process readiness. Never use the private
   // /routes catalogue as a health probe (401 is expected without House auth).
   router.get('/healthz', (_req, res) => {
