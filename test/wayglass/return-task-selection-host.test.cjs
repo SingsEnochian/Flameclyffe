@@ -182,7 +182,22 @@ test('a fresh verifier accepts the durable fixture receipt and rejects changed W
   assert.equal(verification.transport_fixture_verified, true);
   assert.equal(verification.selected_task_id, 'wayglass:return:continue-verified');
   assert.deepEqual(JSON.parse(fs.readFileSync(verificationPath, 'utf8')), verification);
-  assert.equal(fs.statSync(verificationPath).mode & 0o777, 0o600);
+  if (process.platform === 'win32') {
+    const shell = path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+    const check = spawnSync(shell, ['-NoProfile', '-NonInteractive', '-Command', `
+      $ErrorActionPreference = 'Stop'
+      $acl = [IO.File]::GetAccessControl($env:WG_TEST_FILE)
+      $rules = $acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
+      if (!$acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or
+          $rules[0].AccessControlType -ne 'Allow' -or
+          $rules[0].IdentityReference.Value -ne [Security.Principal.WindowsIdentity]::GetCurrent().User.Value) {
+        throw 'Receipt is not private to the current user'
+      }
+    `], { encoding: 'utf8', windowsHide: true, env: { ...process.env, WG_TEST_FILE: verificationPath } });
+    assert.equal(check.status, 0, check.stderr);
+  } else {
+    assert.equal(fs.statSync(verificationPath).mode & 0o777, 0o600);
+  }
 
   fs.writeFileSync(inputPath, JSON.stringify({
     stop_receipt: departure.stop_receipt,

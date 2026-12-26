@@ -1862,6 +1862,9 @@
       "changed_paths": [
         "lib/wayglass-return-task-selection-host.cjs",
         "scripts/wayglass-return-trial-004.mjs",
+        "lib/wayglass-departure-store.cjs",
+        "test/wayglass/eightfold-cold-return.test.cjs",
+        "scripts/return-private-receipt.mjs",
         "scripts/wayglass-verify-return-trial-004.mjs",
         "test/wayglass/return-task-selection-host.test.cjs",
         "docs/wayglass/current.json"

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs/promises';
+import { writeReceipt } from './return-private-receipt.mjs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -31,10 +32,7 @@ const result = await runReturnTaskSelectionViaHost({
 const serialised = JSON.stringify(result, null, 2) + '\n';
 let coldVerification = null;
 if (receiptPath) {
-  await fs.mkdir(path.dirname(path.resolve(receiptPath)), { recursive: true });
-  const temporary = path.resolve(receiptPath) + '.tmp-' + process.pid;
-  await fs.writeFile(temporary, serialised, { mode: 0o600 });
-  await fs.rename(temporary, path.resolve(receiptPath));
+  await writeReceipt(receiptPath, serialised);
   const verifierPath = fileURLToPath(new URL('./wayglass-verify-return-trial-004.mjs', import.meta.url));
   const verificationPath = path.resolve(receiptPath) + '.verification.json';
   const child = spawnSync(process.execPath, [

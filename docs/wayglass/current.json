@@ -87,180 +87,6 @@
       "status": "not claimed by consolidation"
     }
   ],
-  "proposed_integrations": [
-    {
-      "branch": "wayglass/first-contact-integration-20261105",
-      "target": "wayglass/current",
-      "status": "promoted-to-wayglass/current-by-pr-547-2026-11-06",
-      "sources": [
-        {
-          "pr": 539,
-          "commit": "af78a67b52b3546d595e32fa41842e286c4e90b4",
-          "scope": "complete-source-tree-acoustic-and-research"
-        },
-        {
-          "pr": 544,
-          "commit": "7b22cc632b106b5703b28cdf3742fd413dcb8c20",
-          "scope": "selective-kernel-preflight-and-browser-context-preserving-canonical-durable-store"
-        },
-        {
-          "pr": 545,
-          "commit": "ca88ad0b64437be3c31deaea5c48f45dd5dd3b2c",
-          "scope": "watercolor-and-journey-modules-shell-reconciled"
-        },
-        {
-          "pr": 546,
-          "commit": "b74b42484d6d5f1f4a2a9f8b6dbf4d14f655f62a",
-          "scope": "self-naming-visitor-protocol-source-retained-no-live-participant-decision-claimed"
-        },
-        {
-          "pr": 527,
-          "commit": "f03825b065566e94dcf218b8fcd70517b11383da",
-          "scope": "previously-verified-production-audit-manifest-and-lockfile-preserving-audit-gate"
-        }
-      ]
-    },
-    {
-      "branch": "wayglass/spelling-wtl-model-routes-20261106",
-      "target": "wayglass/current",
-      "status": "promoted-to-wayglass/current-by-pr-574-2026-11-06",
-      "scope": [
-        "native-spellcheck-and-revisions",
-        "wtl-runtime-and-owner-only-preview",
-        "latest-provider-route-selection",
-        "spicychat-identity-binding"
-      ],
-      "source_prs": [
-        552,
-        553,
-        571
-      ],
-      "note": "Selectively adopts WTL v0.1 source without overwriting updated First Contact or claiming WIR v0.2 completeness."
-    },
-    {
-      "branch": "wayglass/wtl-cross-runtime-return-integrity-20261106",
-      "target": "wayglass/current",
-      "status": "promoted-to-wayglass/current-by-pr-575-2026-11-06",
-      "scope": [
-        "python-javascript-wtl-v0.1-pure-parity",
-        "faer-wce1-reference-vectors",
-        "eightfold-content-addressed-return-ledger",
-        "browser-verified-ritual-receipts"
-      ],
-      "source_prs": [
-        553,
-        574
-      ],
-      "note": "Adds a pure Python backend for current WTL IR, not WIR v0.2 or full language v1. Nothing predicts on Rowan's behalf or dispatches any uninvited model."
-    },
-    {
-      "branch": "wayglass/eightfold-verification-gates-6-8-20261106",
-      "target": "wayglass/current",
-      "status": "candidate-awaiting-eight-exact-head-gates",
-      "scope": [
-        "independent-adversarial-wyrdrune-verifier",
-        "durable-cold-return-and-revocation",
-        "model-and-spicychat-exact-route-custody",
-        "eight-verification-gate-release-manifest"
-      ],
-      "source_prs": [
-        574,
-        575
-      ],
-      "note": "Adds three independent CI gates to the five passed launch gates. Does not assert live provider response or canon/identity authority."
-    },
-    {
-      "branch": "wayglass/cloud-integration-20261108",
-      "target": "wayglass/current",
-      "status": "candidate-local-matrix-passed-browser-and-production-pending",
-      "source_base": "15467ce4ac5dc93d30a80e58302b5bda8597dc07",
-      "source_prs": [
-        535,
-        537,
-        566,
-        570
-      ],
-      "scope": [
-        "selective-current-source-MCP-protocol-port",
-        "trusted-introspection-and-native-router-binding",
-        "resource-bound-private-cold-return",
-        "accessible-motion-and-live-reduced-motion",
-        "cloud-health-with-fail-closed-readiness",
-        "functional-arcsweep-deck",
-        "source-authored-Wyrdrune-double-Mobius-composition",
-        "continuous-addressed-sound-regions-and-declared-affinity"
-      ],
-      "note": "Preserves canonical First Contact/Astra routes. PR570 is superseded by the canonical-based integration review because its branch requires linear history; source branches are preserved. No deployed host SHA, installed Windows build or live participant invocation established."
-    },
-    {
-      "branch": "research/wtl-bio-001",
-      "target": "wayglass/current",
-      "source_prs": [
-        692
-      ],
-      "source_base": "8ec20f80bde44f1db93465c9ca67bb0527750832",
-      "status": "hardware-local-runtime-and-cold-return-verified",
-      "scope": [
-        "eightfold-loom-native-mobius-return",
-        "per-cell-measurement-and-circuit-reciprocity",
-        "living-observer-receipts",
-        "ibm-sampler-transport-and-ambiguous-submission-recovery"
-      ],
-      "note": "Eight Loom organs remain distinct from canonical execution phases; Withness coordinates. Existing Windows Qiskit account store was empty; no credentials created. Hardware used the owner-signed-in IBM session. Full original private evidence and cold Return preserved. No production deployment claimed; GitHub PR #692 records canonical merge status.",
-      "hardware": {
-        "job_id": "dc7rl25pv6mc73bt0ic0",
-        "backend": "ibm_kingston",
-        "shots": 128,
-        "transport": "existing-owner-session-ibm-composer-executor",
-        "ordered_observations_preserved": true,
-        "unitary_equivalence_verified": true
-      }
-    },
-    {
-      "branch": "research/wtl-loom-002",
-      "target": "wayglass/current",
-      "source_base": "baf0a96a04c0f0e6c9f30105e8c020c04bcfc8ca",
-      "status": "priority-zero-material-delivery-verification",
-      "scope": [
-        "shipwide-faeberpunk-material-owner",
-        "bundled-material-fonts",
-        "registered-room-deep-links",
-        "responsive-room-and-permission-label-reflow",
-        "source-staging-served-build-receipts",
-        "all-room-chromium-and-webkit-captures"
-      ],
-      "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
-      "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
-    },
-    {
-      "branch": "wayglass/whole-pizza-os-20261122",
-      "target": "wayglass/current",
-      "status": "candidate-native-eight-system-kernel-and-wyrdrune-workbench",
-      "scope": [
-        "native-wayglass-eight-system-vessel-kernel",
-        "organ-and-surface-assembly-map",
-        "whole-vessel-wyrdrune-two-cycle-programme",
-        "authenticated-wyrdrune-compile-and-execute-workbench",
-        "program-viewer-and-spell-wizard",
-        "feather-aware-vessel-lifecycle"
-      ],
-      "note": "Integrates the current organ/surface registries into one vessel kernel and adds a source-verified Wyrdrune execution deck. Runtime acceptance is determined by exact-head CI."
-    },
-    {
-      "branch": "wayglass/return-trial-004-live-transport-20261117",
-      "target": "wayglass/unified-review-20261118",
-      "status": "selectively-staged-on-pr-661-pending-exact-head-and-live-host",
-      "source_pr": 648,
-      "source_commit": "e3463d7511fac4919ba7a6f096242bdc63584730",
-      "scope": [
-        "verified-work-return-selection-contract",
-        "authenticated-existing-route-host-runner",
-        "zero-model-call-corruption-gates",
-        "content-addressed-return-receipt"
-      ],
-      "note": "Selectively ports the verified-work evaluator into the One Ship train and reuses wayglass:ship to wayglass:crow. It does not import the proposed Amber room or a raw Ollama bypass. No live model response, deployment or integration acceptance is asserted."
-    }
-  ],
   "native_storage": {
     "provider": "Supabase",
     "project": "Flameclyffe",
@@ -755,5 +581,179 @@
       "workspace durable return",
       "PREMAQC execution graph"
     ]
-  }
+  },
+  "proposed_integrations": [
+    {
+      "branch": "wayglass/first-contact-integration-20261105",
+      "target": "wayglass/current",
+      "status": "promoted-to-wayglass/current-by-pr-547-2026-11-06",
+      "sources": [
+        {
+          "pr": 539,
+          "commit": "af78a67b52b3546d595e32fa41842e286c4e90b4",
+          "scope": "complete-source-tree-acoustic-and-research"
+        },
+        {
+          "pr": 544,
+          "commit": "7b22cc632b106b5703b28cdf3742fd413dcb8c20",
+          "scope": "selective-kernel-preflight-and-browser-context-preserving-canonical-durable-store"
+        },
+        {
+          "pr": 545,
+          "commit": "ca88ad0b64437be3c31deaea5c48f45dd5dd3b2c",
+          "scope": "watercolor-and-journey-modules-shell-reconciled"
+        },
+        {
+          "pr": 546,
+          "commit": "b74b42484d6d5f1f4a2a9f8b6dbf4d14f655f62a",
+          "scope": "self-naming-visitor-protocol-source-retained-no-live-participant-decision-claimed"
+        },
+        {
+          "pr": 527,
+          "commit": "f03825b065566e94dcf218b8fcd70517b11383da",
+          "scope": "previously-verified-production-audit-manifest-and-lockfile-preserving-audit-gate"
+        }
+      ]
+    },
+    {
+      "branch": "wayglass/spelling-wtl-model-routes-20261106",
+      "target": "wayglass/current",
+      "status": "promoted-to-wayglass/current-by-pr-574-2026-11-06",
+      "scope": [
+        "native-spellcheck-and-revisions",
+        "wtl-runtime-and-owner-only-preview",
+        "latest-provider-route-selection",
+        "spicychat-identity-binding"
+      ],
+      "source_prs": [
+        552,
+        553,
+        571
+      ],
+      "note": "Selectively adopts WTL v0.1 source without overwriting updated First Contact or claiming WIR v0.2 completeness."
+    },
+    {
+      "branch": "wayglass/wtl-cross-runtime-return-integrity-20261106",
+      "target": "wayglass/current",
+      "status": "promoted-to-wayglass/current-by-pr-575-2026-11-06",
+      "scope": [
+        "python-javascript-wtl-v0.1-pure-parity",
+        "faer-wce1-reference-vectors",
+        "eightfold-content-addressed-return-ledger",
+        "browser-verified-ritual-receipts"
+      ],
+      "source_prs": [
+        553,
+        574
+      ],
+      "note": "Adds a pure Python backend for current WTL IR, not WIR v0.2 or full language v1. Nothing predicts on Rowan's behalf or dispatches any uninvited model."
+    },
+    {
+      "branch": "wayglass/eightfold-verification-gates-6-8-20261106",
+      "target": "wayglass/current",
+      "status": "candidate-awaiting-eight-exact-head-gates",
+      "scope": [
+        "independent-adversarial-wyrdrune-verifier",
+        "durable-cold-return-and-revocation",
+        "model-and-spicychat-exact-route-custody",
+        "eight-verification-gate-release-manifest"
+      ],
+      "source_prs": [
+        574,
+        575
+      ],
+      "note": "Adds three independent CI gates to the five passed launch gates. Does not assert live provider response or canon/identity authority."
+    },
+    {
+      "branch": "wayglass/cloud-integration-20261108",
+      "target": "wayglass/current",
+      "status": "candidate-local-matrix-passed-browser-and-production-pending",
+      "source_base": "15467ce4ac5dc93d30a80e58302b5bda8597dc07",
+      "source_prs": [
+        535,
+        537,
+        566,
+        570
+      ],
+      "scope": [
+        "selective-current-source-MCP-protocol-port",
+        "trusted-introspection-and-native-router-binding",
+        "resource-bound-private-cold-return",
+        "accessible-motion-and-live-reduced-motion",
+        "cloud-health-with-fail-closed-readiness",
+        "functional-arcsweep-deck",
+        "source-authored-Wyrdrune-double-Mobius-composition",
+        "continuous-addressed-sound-regions-and-declared-affinity"
+      ],
+      "note": "Preserves canonical First Contact/Astra routes. PR570 is superseded by the canonical-based integration review because its branch requires linear history; source branches are preserved. No deployed host SHA, installed Windows build or live participant invocation established."
+    },
+    {
+      "branch": "research/wtl-bio-001",
+      "target": "wayglass/current",
+      "source_prs": [
+        692
+      ],
+      "source_base": "8ec20f80bde44f1db93465c9ca67bb0527750832",
+      "status": "hardware-local-runtime-and-cold-return-verified",
+      "scope": [
+        "eightfold-loom-native-mobius-return",
+        "per-cell-measurement-and-circuit-reciprocity",
+        "living-observer-receipts",
+        "ibm-sampler-transport-and-ambiguous-submission-recovery"
+      ],
+      "note": "Eight Loom organs remain distinct from canonical execution phases; Withness coordinates. Existing Windows Qiskit account store was empty; no credentials created. Hardware used the owner-signed-in IBM session. Full original private evidence and cold Return preserved. No production deployment claimed; GitHub PR #692 records canonical merge status.",
+      "hardware": {
+        "job_id": "dc7rl25pv6mc73bt0ic0",
+        "backend": "ibm_kingston",
+        "shots": 128,
+        "transport": "existing-owner-session-ibm-composer-executor",
+        "ordered_observations_preserved": true,
+        "unitary_equivalence_verified": true
+      }
+    },
+    {
+      "branch": "research/wtl-loom-002",
+      "target": "wayglass/current",
+      "source_base": "baf0a96a04c0f0e6c9f30105e8c020c04bcfc8ca",
+      "status": "priority-zero-material-delivery-verification",
+      "scope": [
+        "shipwide-faeberpunk-material-owner",
+        "bundled-material-fonts",
+        "registered-room-deep-links",
+        "responsive-room-and-permission-label-reflow",
+        "source-staging-served-build-receipts",
+        "all-room-chromium-and-webkit-captures"
+      ],
+      "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
+      "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
+    },
+    {
+      "branch": "wayglass/whole-pizza-os-20261122",
+      "target": "wayglass/current",
+      "status": "candidate-native-eight-system-kernel-and-wyrdrune-workbench",
+      "scope": [
+        "native-wayglass-eight-system-vessel-kernel",
+        "organ-and-surface-assembly-map",
+        "whole-vessel-wyrdrune-two-cycle-programme",
+        "authenticated-wyrdrune-compile-and-execute-workbench",
+        "program-viewer-and-spell-wizard",
+        "feather-aware-vessel-lifecycle"
+      ],
+      "note": "Integrates the current organ/surface registries into one vessel kernel and adds a source-verified Wyrdrune execution deck. Runtime acceptance is determined by exact-head CI."
+    },
+    {
+      "branch": "wayglass/return-trial-004-live-transport-20261117",
+      "target": "wayglass/unified-review-20261118",
+      "status": "selectively-staged-on-pr-661-pending-exact-head-and-live-host",
+      "source_pr": 648,
+      "source_commit": "e3463d7511fac4919ba7a6f096242bdc63584730",
+      "scope": [
+        "verified-work-return-selection-contract",
+        "authenticated-existing-route-host-runner",
+        "zero-model-call-corruption-gates",
+        "content-addressed-return-receipt"
+      ],
+      "note": "Selectively ports the verified-work evaluator into the One Ship train and reuses wayglass:ship to wayglass:crow. It does not import the proposed Amber room or a raw Ollama bypass. No live model response, deployment or integration acceptance is asserted."
+    }
+  ]
 }

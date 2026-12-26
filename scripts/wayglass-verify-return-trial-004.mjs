@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs/promises';
-import path from 'node:path';
+import { writeReceipt } from './return-private-receipt.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -47,10 +47,7 @@ const output = Object.freeze({
 
 const serialised = JSON.stringify(output, null, 2) + '\n';
 if (verificationPath) {
-  await fs.mkdir(path.dirname(path.resolve(verificationPath)), { recursive: true });
-  const temporary = path.resolve(verificationPath) + '.tmp-' + process.pid;
-  await fs.writeFile(temporary, serialised, { mode: 0o600 });
-  await fs.rename(temporary, path.resolve(verificationPath));
+  await writeReceipt(verificationPath, serialised);
 }
 process.stdout.write(serialised);
 process.exitCode = output.verified ? 0 : 2;
