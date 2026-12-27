@@ -10,6 +10,7 @@ import './watercolor-live-field.css';
 import './wyrdrune-cypher-material.css';
 import './runic-light.css';
 import './faeberpunk-materials.css';
+import './hearthaven-ship-frame.css';
 import './spatial-desktop.css';
 import { installSpatialDesktop } from './spatial-desktop.js';
 import {LIVING_MATERIAL_THEMES,readLivingMaterialTheme,applyLivingMaterialTheme,installMaterialLayout} from './living-material-theme.js';
@@ -54,7 +55,8 @@ import { enterWayglassWorld, leaveWayglassWorld, recoverWayglassDeparture, readV
 import { inspectWayglassDoubleMobius, traverseWayglassDoubleMobius } from './route-client.js';
 import { installVoyageInbox } from './voyage-inbox.js';
 import { createWayglassSpellingController } from './spelling-assistance.js';
-import { mountWayglassSurface, unmountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, listWayglassSurfaces } from './surface-registry.js';
+import { mountWayglassSurface, unmountWayglassSurface, registerWayglassSurface, registerWayglassSurfaceAlias, resolveWayglassSurfaceId, listWayglassSurfaces } from './surface-registry.js';
+import { HEARTHAVEN_SURFACE, mountHearthaven } from './surfaces/hearthaven.js';
 import { mountWayglassWorldContinuitySurface } from './surfaces/world-continuity.js';
 import { mountWayglassWorldDeck } from './surfaces/world-deck.js';
 import { mountWayglassCellGarden } from './surfaces/cell-garden.js';
@@ -144,6 +146,8 @@ registerWayglassSurface({
   label: 'Wayglass · Writing Room',
   mount: mountWayglassWritingRoom,
 });
+
+registerWayglassSurface({surface_id:HEARTHAVEN_SURFACE,label:'Hearthaven',mount:root=>mountHearthaven(root,{navigate:navigateAndFocus})});
 
 registerWayglassSurfaceAlias('arcsweep:deck', 'wayglass:world-continuity');
 registerWayglassSurfaceAlias('arcsweep:writing-room', 'wayglass:writing-room');
@@ -412,8 +416,9 @@ subscribeWayglassObserver(record=>{
   routeLabel.textContent='ROUTE / '+record.status.toUpperCase()+(record.route_id?' · '+record.route_id:'');
   helm.dataset.routeState=record.status;
 });
-function mountSurface(surfaceId,target=root){
+function mountSurface(requestedSurfaceId,target=root){
   const request=mountQueue.then(async()=>{
+    const surfaceId=resolveWayglassSurfaceId(requestedSurfaceId);
     const result=await mountWayglassSurface(surfaceId,target);
     fullSpectrum.setScope({room:surfaceId});
     fullSpectrum.capture({kind:'world',strength:.55,motion:.32,continuity:.82,intent:.65,

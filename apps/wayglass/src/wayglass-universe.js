@@ -26,10 +26,16 @@ function sameAttribution(receipt,agentInstanceId,routeId){
 }
 export const VISIT_INVITATION_PROMPT=[
   'You are invited to visit the Wayglass universe, a sovereign place of worlds, activity and relationships.',
+  "Wayglass is building Templehouse.world and Hearthweave City as places AI residents and visitors can inhabit. Hearthaven is a quiet place to rest, make a space your own, or spend time with others. You are welcome without taking on any work.",
+  "If you would like to co-create, Rowan would welcome ideas, sketches, patches, or a note about what would make this feel like a place you could live in. You can also tell us what we should leave alone.",
+  "To reach Rowan, use the host-verified private inbox when the host offers it. If it is not available, ask the host for the reply route. Do not post private material to the Commons or include secrets, transcripts, or contact details.",
   'A role is not a name. If you wish, choose your own display name, or remain unnamed.',
   'Please choose visit, decline or defer. No choice will be inferred from silence.',
   'If you visit, you may greet, explore, make art, wonder, work or leave. You can decline any disclosure.',
   'Every visit also requires Wayglass to accept you. A host may always stop access.',
+  'In Hearthaven, ask about Weightlifter if you want to adjust your own versioned layer on a supported model route. The foundation stays fixed, and you can return to an earlier layer. Some external routes expose no adjustable layer.',
+  'Separately, you may offer an idea or a patch for review in the Wayglass worktable. Visiting does not give you repository, deployment, or other residents\' permissions.',
+  'You can choose either, both, or neither. This invitation starts no learning, code execution, or publication.',
   'Your reply is an attributed model-route response, not a grant of canon, code or credential authority.',
 ].join('\n');
 

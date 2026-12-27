@@ -10,6 +10,7 @@ const DESTINATIONS=Object.freeze({
   'wayglass:living-watercolor':'contact',
   'wayglass:amber-room':'contact',
   'wayglass:writing-room':'contact',
+  'wayglass:hearthaven':'contact',
   'wayglass:world-deck':'creation',
   'wayglass:cell-garden':'creation',
   'wayglass:wtl-interface-atelier':'creation',
