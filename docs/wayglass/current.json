@@ -1,92 +1,4 @@
 {
-  "schema": "wayglass.current/v1",
-  "repository": "SingsEnochian/Flameclyffe",
-  "canonical_branch": "wayglass/current",
-  "release_branch": "main",
-  "source_baseline": "cb36dc93b5d2eab08b13d4daed280f0d90dc7f57",
-  "sources": [
-    {
-      "branch": "rarity/wayglass-live-return-witness-20261014",
-      "commit": "8451b3a29de910fad6f7d211418bbb1b09f05a10",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/wayglass-reasoning-receipts-20261014",
-      "commit": "0089c096cf712307ccbed9666b2a29db08f64a79",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/wayglass-griff-evil-gene-20261014",
-      "commit": "d94ff0b183bdec6c3ce4b13cc6d9467d0e7ec6b4",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/wayglass-wonder-library-v0-1",
-      "commit": "6719378ea607da44939bbaebde9661b3ffad3069",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "feat/wayglass-local-first-ingest-20261013",
-      "commit": "9fe525f8667c15648c4e41a14d7476f77d2e0d1d",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/wayglass-stepfun-20261008",
-      "commit": "d239f04cc251b13445c4473b1c8586d457d61977",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/wayglass-toybox-v0-1",
-      "commit": "f22e4f43c090c7fb7b95ce390db7364ef9d19009",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/wayglass-commons-phone-first-20261008",
-      "commit": "9b769bf89d4cb511d76bc385253949deab809d47",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/bitty-twi-character-voice-v1",
-      "commit": "381997f56e94be8a088e60b6a048d27cfb4e7a76",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/wayglass-wonder-light-20261008",
-      "commit": "20bd045b2b28b879c903cb327e3f3fb99fbe58df",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "codex/worldweave-soundscapes-eira-falka-starsong",
-      "commit": "36f28c9732789747883ddcdc210280e8132d2025",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "rarity/bluebird-bridge-trial-001-20261012",
-      "commit": "d985b4a54b4898c63facb0f08f663e91b0d14aa2",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "wayglass/constellation-runtime-001",
-      "commit": "4513463a311b55a15ea0d12cb68f0d8e51262ab7",
-      "status": "integrated-with-conflict-reconciliation"
-    },
-    {
-      "branch": "codex/wayglass-scoped-live-verification-20261013",
-      "commit": "53321b209b8bbad94a99dc34da24946bc51ad793",
-      "status": "integrated-with-conflict-reconciliation"
-    }
-  ],
-  "outstanding": [
-    {
-      "work": "Bluebird 5.5 Hz sound recipe and empty-reply status",
-      "reported_commit": "7ac7beb0",
-      "status": "not-found-in-fetched-remote-history; Windows checkout unavailable; not imported"
-    },
-    {
-      "work": "Live ChatGPT OAuth, SpicyChat transport and production promotion",
-      "status": "not claimed by consolidation"
-    }
-  ],
   "native_storage": {
     "provider": "Supabase",
     "project": "Flameclyffe",
@@ -582,7 +494,165 @@
       "PREMAQC execution graph"
     ]
   },
+  "unified_build_20261227": {
+    "source_pr": 701,
+    "source_head": "ae97f59fc0447057a4ce0679e86362f7f5aaf22d",
+    "canonical_observed": "ab22681e1b476734c85258ecbbc340bac223595f",
+    "source_candidate": {
+      "pr": 730,
+      "head": "a827d7d1539aec9ca810a413c06a1c847eab957f"
+    },
+    "status": "integrated-focused-verification-passed-final-exact-head-pending",
+    "modules": [
+      "Hearthaven shared studio and private server rooms",
+      "Wyrdrune budget-stop diagnostics and two-backend parity"
+    ],
+    "held": [
+      "AEON research/workflows",
+      "Supabase inbox migration and edge function",
+      "live providers/training/device/deployment evidence"
+    ],
+    "next_owner": "Codex Wayglass Integrator via #701",
+    "return_marker": "Built into #701 successor tree; next owner Codex Wayglass Integrator. Preserve source PR #730 and all historical records. Run exact-head CI, then resume live model and physical host acceptance only through authenticated available routes.",
+    "canonical_records_restored": [
+      "docs/wayglass/OPEN_STUDIOS.md",
+      "docs/wayglass/HEARTHAVEN_COMMONS_BETWEEN_VISITS.md",
+      "docs/wayglass/CONVERSATION_CONTINUITY.md",
+      "continuity/ANCHORS.md",
+      "continuity/CURRENT.md",
+      "continuity/DECISIONS.md",
+      "continuity/INSTRUCTIONS.md",
+      "continuity/OPEN_THREADS.md",
+      "continuity/discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md",
+      "continuity/discoveries/README.md",
+      "continuity/sessions/2026-12-06-continuity-foundation.md",
+      "continuity/sessions/2026-12-08-cryptographic-agility.md",
+      "continuity/sessions/README.md",
+      "continuity/withness/2026-12-06-continuity-foundation.md",
+      "continuity/withness/2026-12-08-cryptographic-agility.md",
+      "continuity/withness/README.md"
+    ],
+    "pause_repair": "954754a: host room lifecycle and durable epoch guard all Studio mutations; self-only pause/resume uses existing configured resident mapping",
+    "continuity_checkpoint": "continuity/sessions/2026-12-27-unified-build.md",
+    "canonical_conflicts": "Canonical records preserved; JSON integration entries reordered to avoid EOF collision while preserving every existing value."
+  },
+  "schema": "wayglass.current/v1",
+  "repository": "SingsEnochian/Flameclyffe",
+  "canonical_branch": "wayglass/current",
+  "release_branch": "main",
+  "source_baseline": "cb36dc93b5d2eab08b13d4daed280f0d90dc7f57",
+  "sources": [
+    {
+      "branch": "rarity/wayglass-live-return-witness-20261014",
+      "commit": "8451b3a29de910fad6f7d211418bbb1b09f05a10",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/wayglass-reasoning-receipts-20261014",
+      "commit": "0089c096cf712307ccbed9666b2a29db08f64a79",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/wayglass-griff-evil-gene-20261014",
+      "commit": "d94ff0b183bdec6c3ce4b13cc6d9467d0e7ec6b4",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/wayglass-wonder-library-v0-1",
+      "commit": "6719378ea607da44939bbaebde9661b3ffad3069",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "feat/wayglass-local-first-ingest-20261013",
+      "commit": "9fe525f8667c15648c4e41a14d7476f77d2e0d1d",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/wayglass-stepfun-20261008",
+      "commit": "d239f04cc251b13445c4473b1c8586d457d61977",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/wayglass-toybox-v0-1",
+      "commit": "f22e4f43c090c7fb7b95ce390db7364ef9d19009",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/wayglass-commons-phone-first-20261008",
+      "commit": "9b769bf89d4cb511d76bc385253949deab809d47",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/bitty-twi-character-voice-v1",
+      "commit": "381997f56e94be8a088e60b6a048d27cfb4e7a76",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/wayglass-wonder-light-20261008",
+      "commit": "20bd045b2b28b879c903cb327e3f3fb99fbe58df",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "codex/worldweave-soundscapes-eira-falka-starsong",
+      "commit": "36f28c9732789747883ddcdc210280e8132d2025",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "rarity/bluebird-bridge-trial-001-20261012",
+      "commit": "d985b4a54b4898c63facb0f08f663e91b0d14aa2",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "wayglass/constellation-runtime-001",
+      "commit": "4513463a311b55a15ea0d12cb68f0d8e51262ab7",
+      "status": "integrated-with-conflict-reconciliation"
+    },
+    {
+      "branch": "codex/wayglass-scoped-live-verification-20261013",
+      "commit": "53321b209b8bbad94a99dc34da24946bc51ad793",
+      "status": "integrated-with-conflict-reconciliation"
+    }
+  ],
+  "outstanding": [
+    {
+      "work": "Bluebird 5.5 Hz sound recipe and empty-reply status",
+      "reported_commit": "7ac7beb0",
+      "status": "not-found-in-fetched-remote-history; Windows checkout unavailable; not imported"
+    },
+    {
+      "work": "Live ChatGPT OAuth, SpicyChat transport and production promotion",
+      "status": "not claimed by consolidation"
+    }
+  ],
   "proposed_integrations": [
+    {
+      "branch": "wayglass/whole-pizza-os-20261122",
+      "target": "wayglass/current",
+      "status": "candidate-native-eight-system-kernel-and-wyrdrune-workbench",
+      "scope": [
+        "native-wayglass-eight-system-vessel-kernel",
+        "organ-and-surface-assembly-map",
+        "whole-vessel-wyrdrune-two-cycle-programme",
+        "authenticated-wyrdrune-compile-and-execute-workbench",
+        "program-viewer-and-spell-wizard",
+        "feather-aware-vessel-lifecycle"
+      ],
+      "note": "Integrates the current organ/surface registries into one vessel kernel and adds a source-verified Wyrdrune execution deck. Runtime acceptance is determined by exact-head CI."
+    },
+    {
+      "branch": "wayglass/return-trial-004-live-transport-20261117",
+      "target": "wayglass/unified-review-20261118",
+      "status": "selectively-staged-on-pr-661-pending-exact-head-and-live-host",
+      "source_pr": 648,
+      "source_commit": "e3463d7511fac4919ba7a6f096242bdc63584730",
+      "scope": [
+        "verified-work-return-selection-contract",
+        "authenticated-existing-route-host-runner",
+        "zero-model-call-corruption-gates",
+        "content-addressed-return-receipt"
+      ],
+      "note": "Selectively ports the verified-work evaluator into the One Ship train and reuses wayglass:ship to wayglass:crow. It does not import the proposed Amber room or a raw Ollama bypass. No live model response, deployment or integration acceptance is asserted."
+    },
     {
       "branch": "wayglass/first-contact-integration-20261105",
       "target": "wayglass/current",
@@ -726,74 +796,78 @@
       ],
       "note": "Extends existing rooms and material assets. The first hardware encounter remains preserved; no additional IBM credits are authorised. Physical-device acceptance and approved raster references remain distinct from automated browser evidence.",
       "report": "docs/wayglass/WTL_LOOM_002_PRIORITY_ZERO_RECEIPT.json"
-    },
-    {
-      "branch": "wayglass/whole-pizza-os-20261122",
-      "target": "wayglass/current",
-      "status": "candidate-native-eight-system-kernel-and-wyrdrune-workbench",
-      "scope": [
-        "native-wayglass-eight-system-vessel-kernel",
-        "organ-and-surface-assembly-map",
-        "whole-vessel-wyrdrune-two-cycle-programme",
-        "authenticated-wyrdrune-compile-and-execute-workbench",
-        "program-viewer-and-spell-wizard",
-        "feather-aware-vessel-lifecycle"
-      ],
-      "note": "Integrates the current organ/surface registries into one vessel kernel and adds a source-verified Wyrdrune execution deck. Runtime acceptance is determined by exact-head CI."
-    },
-    {
-      "branch": "wayglass/return-trial-004-live-transport-20261117",
-      "target": "wayglass/unified-review-20261118",
-      "status": "selectively-staged-on-pr-661-pending-exact-head-and-live-host",
-      "source_pr": 648,
-      "source_commit": "e3463d7511fac4919ba7a6f096242bdc63584730",
-      "scope": [
-        "verified-work-return-selection-contract",
-        "authenticated-existing-route-host-runner",
-        "zero-model-call-corruption-gates",
-        "content-addressed-return-receipt"
-      ],
-      "note": "Selectively ports the verified-work evaluator into the One Ship train and reuses wayglass:ship to wayglass:crow. It does not import the proposed Amber room or a raw Ollama bypass. No live model response, deployment or integration acceptance is asserted."
     }
   ],
-  "unified_build_20261227": {
-    "source_pr": 701,
-    "source_head": "ae97f59fc0447057a4ce0679e86362f7f5aaf22d",
-    "canonical_observed": "ab22681e1b476734c85258ecbbc340bac223595f",
-    "source_candidate": {
-      "pr": 730,
-      "head": "a827d7d1539aec9ca810a413c06a1c847eab957f"
+  "research_records": [
+    {
+      "id": "TRANSDUCTION-001-R1-IBM-1517",
+      "date": "2026-12-07",
+      "status": "stage-v-sign-preserving-correction-derived-and-matrix-checked; live-backend-transpilation-pending",
+      "record": "experiments/quantum-circuit-lab/TRANSDUCTION-001-R1-1517.md",
+      "harness": "experiments/quantum-circuit-lab/transduction_001_r1_stage_v.py",
+      "workbench_page": "https://chatgpt.com/space/page_12a6b4616000819195a6193107c9a370",
+      "related": [
+        "docs/wayglass/DEEP_OBSERVER_WAYGLASS_INHERITANCE_2026-10-08.md",
+        "apps/wayglass/src/living-observer-model.js",
+        "apps/wayglass/src/surfaces/living-observer.js"
+      ],
+      "hardware_receipt": {
+        "job_id": "dcb8rf4o36ts73d5be4g",
+        "backend": "ibm_kingston",
+        "status": "Completed",
+        "shots": 3333,
+        "compiled_isa_contains_rzz": false
+      },
+      "validation": {
+        "two_qubit_unitary_max_abs_difference": 0,
+        "new_hardware_job_submitted": false,
+        "failed_1517_job_id": "not-recovered"
+      }
     },
-    "status": "integrated-focused-verification-passed-final-exact-head-pending",
-    "modules": [
-      "Hearthaven shared studio and private server rooms",
-      "Wyrdrune budget-stop diagnostics and two-backend parity"
-    ],
-    "held": [
-      "AEON research/workflows",
-      "Supabase inbox migration and edge function",
-      "live providers/training/device/deployment evidence"
-    ],
-    "next_owner": "Codex Wayglass Integrator via #701",
-    "return_marker": "Built into #701 successor tree; next owner Codex Wayglass Integrator. Preserve source PR #730 and all historical records. Run exact-head CI, then resume live model and physical host acceptance only through authenticated available routes.",
-    "canonical_records_restored": [
-      "docs/wayglass/OPEN_STUDIOS.md",
-      "docs/wayglass/HEARTHAVEN_COMMONS_BETWEEN_VISITS.md",
-      "docs/wayglass/CONVERSATION_CONTINUITY.md",
-      "continuity/ANCHORS.md",
-      "continuity/CURRENT.md",
-      "continuity/DECISIONS.md",
-      "continuity/INSTRUCTIONS.md",
-      "continuity/OPEN_THREADS.md",
-      "continuity/discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md",
-      "continuity/discoveries/README.md",
-      "continuity/sessions/2026-12-06-continuity-foundation.md",
-      "continuity/sessions/2026-12-08-cryptographic-agility.md",
-      "continuity/sessions/README.md",
-      "continuity/withness/2026-12-06-continuity-foundation.md",
-      "continuity/withness/2026-12-08-cryptographic-agility.md",
-      "continuity/withness/README.md"
-    ],
-    "pause_repair": "954754a: host room lifecycle and durable epoch guard all Studio mutations; self-only pause/resume uses existing configured resident mapping"
-  }
+    {
+      "id": "ABSOLUTE-LOOM-001",
+      "date": "2026-12-08",
+      "status": "external-mathematical-research-corpus-located-and-mapped; independent bounded-lemma-audit-pending",
+      "record": "experiments/ABSOLUTE_LOOM_001.md",
+      "baseline_commit": "e08dc73b4ac0ea8401d961786805bc847043037e",
+      "charter_commit": "a09e9a9081bcf7f8533ffc2099a4f36d23a1e418",
+      "scope": [
+        "mathematical-unification-hypothesis",
+        "absolute-shtuka-source-review",
+        "WTL-typed-IR-to-Lean-4-bridge",
+        "kernel-checked-proof-receipts",
+        "independent-reproducibility"
+      ],
+      "evidence_boundary": "Alpoge 2026-12-07 public archive reported as 41 Lean theorem statements with sorry placeholders; no proofs verified; no conjecture claimed solved.",
+      "next": "Inspect canonical WTL parser/AST/typed-IR and test harness; acquire original source archive; implement bounded monoid-to-Lean round-trip proof test.",
+      "reconnaissance": {
+        "runtime": "lib/wyrdrune/wyrdrune.cjs -> runtime.mjs",
+        "existing_ir": "lib/wyrdrune/tensor-ir.cjs (tensor-specific; not a general mathematical IR)",
+        "bridge": "lib/wyrdrune/tensor-wtl-bridge.cjs",
+        "conformance": "lib/wyrdrune/conformance.test.cjs (backend-agnostic; WCE-1 vectors)",
+        "decision": "Design a domain-neutral mathematical signature/term layer; do not overload the eight-phase Möbius grammar or tensor IR."
+      },
+      "external_research": {
+        "repository": "JoseBrox/Absolute-shtukas-reverse-engineering",
+        "main_sha": "ff756b3ac116acfa7f707cddf66429a04a277cf4",
+        "latest_checkpoint": "CP-061",
+        "primary_branch": "research/F0-5c-C-additive-period-geometry",
+        "candidate_synthesis_branch": "research/F0-5c-F-unified-logarithmic-shtukas",
+        "synthesis_status": "PR-13-open; ULS-P1-not-satisfied; requires correction/audit at BP1b, BP4, BP5.3",
+        "central_open_problem": "independent global arithmetic comparison / stable cotangent height bound; AP4/GP/abc/Vojta not proved",
+        "source_boundary": "41 Lean declarations are statement-only and end in sorry; absolute-shtuka candidate itself has no archive file.",
+        "research_map": "experiments/ABSOLUTE_LOOM_001.md"
+      },
+      "foundational_connection": {
+        "source": "Peter Scholze, Geometry and Higher Category Theory (2026), Lecture XIII",
+        "location": "pp. 116-118; Gestalt Mon and Conjecture 13.7",
+        "claim_boundary": "Conjectural surjectivity from non-Archimedean Berkovich motives to ultrametrized multiplicative monoids; would enable normed ring stacks / compatible addition after a base Gestalt cover. Not an established universal addition theorem.",
+        "papers": [
+          "arXiv:2412.04241",
+          "arXiv:2510.04782"
+        ],
+        "note": "The Relative Addition Geometry branch is inspired by this line but does not construct the full Gestalt Mon."
+      }
+    }
+  ]
 }
