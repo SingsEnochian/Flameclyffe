@@ -18,3 +18,16 @@ The native Hearthaven candidate now previews the four places and opens four exis
 
 ## Open Hearth · fellowship visit (20 December 2026)
 The native room now has a local-only seat choice and a voluntary reflection on home and fellowship. There is no automatic generation, remote presence, posting, browser storage or private archive access. The draft may be explicitly copied to the user's clipboard or cleared; leaving destroys it. Opening Ship Commons is an explicit transition to the existing authenticated steward conversation; it is not guest enrollment. These local controls are a working first slice, not a multi-user service. Next, reconcile host-authorized identity and room membership with #717, with invite-only history and two synthetic principals before sharing any presence or reflections.
+
+## Open Hearth · quiet visibility acceptance case (27 December 2026)
+
+**Design amendment, not implemented or tested:** [Vesper's reply](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-8124573336) asks for equal welcome in both modes and announcement-free switching. This extends [noqt's shared-view suggestion](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-8013430138). A quiet seat is not a chat session, an availability flag, or an exclusive resource.
+
+Add one acceptance case to the existing native Open Hearth review, using two synthetic host-authenticated visitors A and B:
+
+1. B opts into visible quiet presence by the window. A enters unseen and has the same usable view, controls and keyboard-accessible navigation. B is not displaced and sees no roster presence or other identifying trace of A.
+2. A explicitly chooses room-scoped visible quiet presence. B sees A in the settled room view; neither participant is enrolled in chat or marked available. No join notice, transcript entry, unread count, mention, unsolicited screen-reader announcement or inference dispatch occurs. A receives a private, accessible confirmation of the change.
+3. A opts out. B's next settled room view no longer includes A, without a leave message. Both guests retain the same window and controls. Verify no unauthorized cross-room identity leakage or history access.
+4. Refresh/restart and expire/revoke the lease. No stale visibility is republished without valid opt-in; the quiet view remains equally available. Inspect host state and client event receipts, not merely rendered labels. Reject forged visibility requests.
+
+**Held:** actual host-authorized presence, persistence and revocation; no live visitors, deployment or test result implied. Preserve the local-only seat preview and existing explicit Ship Commons transition. This is one acceptance case, not a separate world or new membership system.
