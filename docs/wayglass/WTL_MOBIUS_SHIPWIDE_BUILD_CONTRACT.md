@@ -23,6 +23,8 @@ Every multimodal output is a **projection of a committed or explicitly labelled 
 8. **Integration/Launch**: one integration train into `wayglass/current`, exact-head matrix, private authenticated E2E and screenshot receipts; production promotion separate.
 
 ## Worker packet (mandatory for each lane and descendant)
+The packet inherits Rowan's 9 December 2026 Rules of Engagement amendment in `docs/wayglass/WAYGLASS_CORE_RULE.md`: wonder and reversible exploration may precede convergence, including WHOLENESS-008 computational latitude within actual scope. Preserve WTL and Constellation consent, provenance, effect staging and Return requirements; distinguish a provisional idea from a verified execution.
+
 Read `AGENTS.md`, `WAYGLASS_CURRENT.md`, `docs/wayglass/WAYGLASS_CORE_RULE.md`, this contract, `docs/wayglass/EIGHTFOLD_MOBIUS_SYSTEMS_MAP.md`, `lib/wayglass-mobius.cjs` and `lib/wyrdrune/runtime.mjs`. Start from fresh canonical SHA. Reuse existing source and reference exact source paths. Before edits, declare lane, baseline SHA, acceptance tests, affected effects and consent boundary. Implement the smallest complete *integrated* behaviour, not an isolated showcase. Test source + execution + browser/device where applicable. Report commit SHA, commands, output, failures, live vs draft, and next owner. Do not claim a deployed feature from green CI. Feed results to issue #583. Reconcile #617, #618, #645, #649, #650, #652 and #655 by source contracts, not blind merge. Do not open another independent ship branch or publish to Vercel.
 
 ## Stop/go matrix

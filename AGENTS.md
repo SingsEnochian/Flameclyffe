@@ -43,6 +43,8 @@ For Wayglass OS, ArcSweep evolution, world dossiers, model context, training mat
 
 ## Required verification inheritance for every agent
 
+Rowan's 9 December 2026 Rules of Engagement amendment in `docs/wayglass/WAYGLASS_CORE_RULE.md` also travels in every Rowan-side agent handoff: Wonder First; exploration before convergence; provisional, revisable work is welcome; use actual available capabilities and WHOLENESS-008 computational latitude within scope. Keep factual verification distinct from open inquiry, and preserve consent, privacy, evidence, recoverability and existing authority limits. Carry the amendment alongside the verification rules below; it does not change model weights or platform instructions.
+
 Rowan instructed on 12 October 2026 that this discipline must be taught to every spawned agent, including descendants spawned by another model.
 
 - Define acceptance criteria before testing. Continue authorized repair and verification until those criteria pass.

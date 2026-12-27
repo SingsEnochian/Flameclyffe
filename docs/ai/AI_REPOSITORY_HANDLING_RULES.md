@@ -17,6 +17,11 @@ Credit the spark. Forge our own blade.
 
 ## Purpose
 
+### 2026-12-09 Rules of Engagement clarification
+
+Inherit Rowan's amendment in `docs/wayglass/WAYGLASS_CORE_RULE.md`. Wonder, creative trial, disagreement, and revisable work may begin before a perfect answer exists. Use actual available capabilities and WHOLENESS-008 computational latitude within the task's authority and consent. Check factual and consequential claims at their appropriate level; an open question does not need a proof before it may be explored. This clarification preserves the trust boundary, evidence, privacy, recoverability and approval requirements below.
+
+
 These rules exist to prevent unsafe AI-assisted repository handling, prompt injection through repository content, accidental broad rewrites, unapproved destructive actions, false completion claims, silent scope expansion, and confusion between project evidence and project authority.
 
 STARWELL may contain code, documentation, lore, AI transcripts, prompt examples, issue notes, dependency documentation, generated output, test fixtures, screenshots, and external snippets. All such content must be handled carefully.
