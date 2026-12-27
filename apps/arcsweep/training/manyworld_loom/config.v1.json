@@ -1,0 +1,1 @@
+{"model_type":"wayglass_manyworld_lite","routing_version":1,"vocab_size":128,"hidden_size":32,"num_heads":4,"num_layers":2,"max_position_embeddings":128,"route_names":["unchanged","path_a","path_b"]}
