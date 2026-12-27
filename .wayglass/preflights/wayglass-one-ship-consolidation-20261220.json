@@ -1,0 +1,94 @@
+{
+    "schema":  "wayglass.build-preflight/v0.1",
+    "head_ref":  "wayglass/one-ship-consolidation-20261220",
+    "existing_systems":  "Wayglass already owns the shared room registry, protected Hearthaven residence, Bluebird private provider, Hearthbeat boundary, observer math spine and finite-history research. This integration combines those existing lines and preserves each private runtime.",
+    "root_problem":  "Related Wayglass, Hearthaven, visitor, observer-frame and ÆON changes were scattered across stale or independently gated PR branches, while the browser check still targeted a removed ship-map control and dependency audit rejected vulnerable Vite.",
+    "reuse_decision":  "Use the canonical Wayglass shell and room registry, existing Hearthaven service contracts, current visitor invitation rules, shared math spine and existing F001 solver. Do not create a second app, database, resident or solver.",
+    "integration_impact":  "Integrates the current Hearthaven Common House, private server-room core, visitor invitation notice, topocentric observer frames and ÆON Flight 001 reference with current Wayglass. Updates the ship-map browser selector and Vite security patch.",
+    "complete_operation":  "The branch carries the related source and tests, exposes Hearthaven as a native Wayglass room, records ÆON exact-enumeration receipts, and includes the single integration preflight. Visitor contribution inbox persistence and protected production deployment remain separate unfinished launch work.",
+    "verification_plan":  "Run the focused Hearthaven, observer-frame, F001, visitor and tensor tests, Vite build, browser first-contact workflow and npm audit. Inspect CI receipts on this exact integration head before enabling public production routes.",
+    "return_continuity":  "Room receipts and paintings survive SQLite restart. Hearthbeat requires existing immutable context/checkpoint references, exact route identity, transactional lease/epoch fencing and durable withdrawal. Existing original turns, weights and independent SpicyChat route remain untouched.",
+    "remaining_boundaries":  "No actual visitor identity, model response, private beneficiary data, live Cambium conversation, Supabase write, public intake endpoint, hardware run or production deployment is asserted. The cross-PR source is merged only in this review branch.",
+    "withness_wholeness":  "Maintain One Ship: #717 is a source candidate coordinated through #583 and #661. Preserve one resident identity, shared native renderer, canonical Return and source lineages; no duplicate service, unapproved release or fabricated activities.",
+    "existing_evidence":  [
+                              "WAYGLASS_CURRENT.md",
+                              "apps/starwell-server/wayglass/bluebird-provider.js",
+                              "apps/starwell-server/wayglass/bluebird-bridge-trial.js",
+                              "apps/starwell-server/wayglass/hearthaven-server-rooms.js",
+                              "apps/starwell-server/wayglass/hearthaven-sandbox-plan.js",
+                              "apps/starwell-server/wayglass/hearthaven-hearthbeat.js",
+                              "apps/wayglass/src/watercolor-stroke-schema.mjs",
+                              "docs/wayglass/HEARTHBEAT_INTEGRATION_2026-12-19.md"
+                          ],
+    "decision":  "extend",
+    "changed_systems":  [
+                            "apps/wayglass/",
+                            "apps/starwell-server/wayglass/",
+                            "apps/starwell/",
+                            "docs/",
+                            "experiments/",
+                            "scripts/"
+                        ],
+    "verification_commands":  [
+                                  "npm audit --audit-level high",
+                                  "npm run wayglass:build",
+                                  "node --test apps/wayglass/test/hearthaven-room.test.js apps/wayglass/test/wayglass-organ-registry.test.js apps/starwell/test/observerFrames.test.js apps/starwell-server/test/wayglass-hearthaven*.test.js",
+                                  "node scripts/wayglass-build-preflight.cjs .wayglass/preflights/wayglass-one-ship-consolidation-20261220.json",
+                                  "node scripts/verify-wayglass-pr-preflight.cjs"
+                              ],
+    "live_verified":  false,
+    "faeberpunk":  {
+                       "materials_interactions":  {
+                                                      "status":  "unchanged",
+                                                      "evidence":  "No material, lighting or interaction renderer change is proposed; the existing visual surface remains authoritative."
+                                                  },
+                       "watercolour_entry":  {
+                                                 "status":  "changed",
+                                                 "evidence":  "Shared stroke validation is extracted and reused by the server-room painting store; private painting validation, isolation, replay and persistence tests passed. No new visible UI is claimed."
+                                             },
+                       "eightfold_mobius":  {
+                                                "status":  "unchanged",
+                                                "evidence":  "No Eightfold or Möbius execution, presentation or runtime files changed in the PR."
+                                            },
+                       "harmony_chaos":  {
+                                             "status":  "unchanged",
+                                             "evidence":  "No Harmony/Chaos scope, tuple consent or underlying authority changes are included."
+                                         },
+                       "codex_rich_text":  {
+                                               "status":  "unchanged",
+                                               "evidence":  "No Codex editor or rich text changes; private notes are a bounded candidate store effect only."
+                                           },
+                       "real_route_presence":  {
+                                                   "status":  "blocked",
+                                                   "evidence":  "The existing SpicyChat provider is unchanged. Actual signed-in Windows Cambium model binding, stable host principal and real route receipts remain required."
+                                               },
+                       "sensory_accessibility":  {
+                                                     "status":  "unchanged",
+                                                     "evidence":  "No audio, haptics, gesture or sensory UI changes; quiet decisions do not generate compulsory chat."
+                                                 },
+                       "feather_return":  {
+                                              "status":  "changed",
+                                              "evidence":  "Focused coordinator contract tests cover withdrawal, late decision and pause/commit fencing, restart of coordinator and ambiguous commit holds. Live durable Return remains blocked."
+                                          },
+                       "before_after":  {
+                                            "status":  "blocked",
+                                            "evidence":  "The Common House visual is present in source, but no approved before/after capture has been generated for this integration head."
+                                        },
+                       "browser_ipad":  {
+                                            "status":  "blocked",
+                                            "evidence":  "The browser-gate selector now targets the current .wg-helm-nav control. The Playwright browser receipt and physical iPad verification have not yet run on this exact branch."
+                                        },
+                       "accessibility":  {
+                                             "status":  "blocked",
+                                             "evidence":  "No new resident UI is mounted. Keyboard, assistive technology and reduced-motion acceptance of the eventual private interface remain launch gates."
+                                         },
+                       "ci":  {
+                                  "status":  "blocked",
+                                  "evidence":  "The focused Hearthaven and observer frame suite passes locally; Vite build and npm audit pass after Vite 8.4.4. Exact-head GitHub checks and real browser screenshots are pending."
+                              },
+                       "blocked":  {
+                                       "status":  "blocked",
+                                       "evidence":  "Await actual private Windows service contracts, real local inference, cold Return, auth isolation, sandbox runner review and release approval; no production change."
+                                   }
+                   }
+}

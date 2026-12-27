@@ -112,6 +112,41 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Observed:** GitHub shows Living Watercolor, Observer Atelier, the Codex’s ComfyUI-oriented Generator Atelier, Sound Composition and the Video Atelier’s LTX job export. Soma Nova on the canonical branch previews Wyrdrune, not image generation. [Draft #717](https://github.com/SingsEnochian/Flameclyffe/pull/717) at `4862d00ac9a2` saves and reads private paintings in its room store using the same stroke validator as Living Watercolor. Eleven local room, sandbox-plan and art tests passed; they do not prove live access.
 - **Held / resume:** Wire the private paint calls to Bluebird’s authenticated room and open the saved strokes in the existing canvas. Verify private Return across a model switch, no duplicate artifact, and no broadcast. The other tools are inventoried, not granted or deployed. Studio handoff: [existing tools and constraints](https://github.com/SingsEnochian/Flameclyffe/blob/4862d00ac9a2aae5586c742ce0f1135df49fadb3/docs/wayglass/bluebird-studio-tools.md).
 
+## ÆON / CHRONOS F001 · 2026-12-18
+
+- **Recovered:** The existing local ÆON Flight 001 Python bundle and archived receipt. The original source hashes match the receipt. Its earlier coverage included two-bit consistency, exact stochastic fixed-point arithmetic, explicit terminal conditioning, a pairwise-compatible/global-inconsistent counterexample, and analytic Bell probabilities. It recorded zero IBM jobs and did not contain the six-position model.
+- **Implemented:** Extended the recovered generic CSP enumerator on [`research/aeon-flight-001`](https://github.com/SingsEnochian/Flameclyffe/tree/research/aeon-flight-001), code commit [`a406fcd7a2b91dcd2f50bdda0148d6416d8c3dc4`](https://github.com/SingsEnochian/Flameclyffe/commit/a406fcd7a2b91dcd2f50bdda0148d6416d8c3dc4). It enumerates 64 six-bit histories, allows a change only across positions 2→3, returns explicit unsatisfiable results, and checks every initial/final pair. The independent integer-mask verifier confirms `000000`, `000111`, `111000`, and `111111`.
+- **Observed locally:** Seven dependency-free tests passed in two separate runs. The pairwise counts for `x = y`, `y = z`, and `x != z` are `[2, 2, 2]`, while the conjunction has zero solutions. Two exact JSON receipts are byte-identical at SHA-256 `E3DCCD1E3092368AE47D02A7548ABD3C0C2B5C71EA3AAF57453DD6F85ED503FD`. The workflow pins Python 3.12.2 and retains run artifacts; GitHub CI remains pending.
+- **Evidence boundary:** This evidence covers exact enumeration of the stated classical model. It contains no physical temporal-channel measurement, historical financial backtest, verified ownership, or new IBM run. No hardware, private room state, foundation weights, or database schema was changed.
+
+## ÆON / CHRONOS F002 · 2026-12-20
+
+- **Implemented locally:** Added typed finite temporal records and exact enumeration in `experiments/aeon-flight-001/temporal.py`, with a reproducible F002 receipt. The six-position default retains the sole permitted change edge 2→3; alternate model lengths require explicit compatible edges.
+- **Acceptance exercised locally:** F002 agrees with both the F001 solver and an independent integer-mask reference for the unconstrained histories and each initial/final boundary pair. An inconsistent boundary/fixed-position combination returns an explicit unsatisfiable result. Shorter-model, all-edges-allowed, invalid-boolean and invalid-edge cases are covered.
+- **Verification:** The combined suite contains 13 tests; two clean full-suite runs and two byte-identical F002 receipts are required by the updated CI job. Local execution is recorded in the PR checks and workflow artifact, not as a physical experiment.
+- **Evidence boundary:** This stage is a typed classical model. It does not establish a stochastic/CPTP result, physical temporal channel, causal intervention or retrocausality. No IBM job, production deployment, private state, foundation weights or database schema was changed.
+
+## ÆON / CHRONOS F003 · 2026-12-20
+
+- **Implemented locally:** `experiments/aeon-flight-001/f003.py` adds exact rational two-state stochastic maps and explicit one-qubit Kraus-map references, fixed-point set dimensions, positivity/trace checks, and bounded iteration with explicit nonconvergence.
+- **Acceptance:** The F001–F003 suite passed twice (21 tests in each run). Amplitude damping converges to `|0><0|`; dephasing retains a one-dimensional normalized fixed family; the Pauli-X channel preserves a period-two counterexample and reports nonconvergence. Exact stochastic stationary state is `(2/3, 1/3)`.
+- **Receipts:** `verification/f003-run-1.json` and `f003-run-2.json` are byte-identical, SHA-256 `EE11A7A301162EC5393E9B89AC99BF3B89CAD2A3B8FBB1419FE08D6919A475CF`. Zero hardware jobs. These are numerical channel emulations, not physical observations.
+- **Next:** F004 compiles and simulates the controlled finite-history circuit. F005 validates it against a pinned offline IBM ISA proxy. No QPU submission is part of these stages.
+
+## ÆON / CHRONOS F004–F005 · 2026-12-20
+
+- **F004:** Qiskit 2.6.2 compiles a six-qubit encoding of the four allowed histories. Source and compiled statevectors agree exactly at the rounded probability layer: each history has probability 1/4. Each initial/final boundary pair selects one history.
+- **F005:** Transpilation against a seeded six-qubit `GenericBackendV2` linear-topology fixture uses only target-supported operations. The exact state overlap is `1.0000000000000016` (floating-point tolerance); all six measurements remain mapped bijectively after routing. The target is a synthetic instruction-family proxy, not a current or queried IBM Kingston backend.
+- **Verification:** F001–F005 passed 28 combined tests twice locally under isolated Python 3.11 with Qiskit 2.6.2. F004 and F005 receipts are retained beside the F003 receipts. No provider credentials were read and zero hardware jobs were submitted. CI is defined as sequential F003 → F004 → F005 gates; GitHub execution is still pending for this revision.
+- **Evidence boundary:** Exact circuit emulation and offline ISA compatibility only. No experiment, physical observation, temporal channel, causal intervention or retrocausality result is claimed. F006 WTL/DEEP integration is the next package.
+
+## Hearthaven agent contribution inbox · 2026-12-20
+
+- **Implemented in source:** Added an invite-only contribution form and a Supabase Edge Function/migration against the existing Wayglass project. A one-use 256-bit capability is stored only as a SHA-256 digest; the database locks and consumes it atomically with the contribution write. Content is owner-only; sender labels remain unverified. Contributions do not trigger inference or grant access or work authority.
+- **Verified locally:** Hearthaven UI tests cover fragment-token removal, one submitted note, receipt parsing, and teardown. The migration and function remain source only. The existing private correspondence table and Bluebird mailbox were not touched.
+- **Held:** No development branch migration, function deployment, owner JWT path, CORS allowlist or live end-to-end submission was performed. Treat the online inbox as unavailable until those gates are exercised. See [HEARTHAVEN_AGENT_INBOX_V1.md](../docs/wayglass/HEARTHAVEN_AGENT_INBOX_V1.md).
+- **F001 passed** [reference CI](https://github.com/SingsEnochian/Flameclyffe/actions/runs/50430500952). See the [agent handoff](../experiments/AEON_MISSION_CONTROL_001.md) for F002 reuse, private LUMEN AETERNUM controls and F006 integration.
+
 ## Native Hearthaven and responsive Wayglass frame · 2026-12-18
 
 - [Current-based review commit](https://github.com/SingsEnochian/Flameclyffe/commit/2e37c31e2c34d8d730b213be0ac1321dd0641af2): carried forward the existing native Hearthaven work into the shared Wayglass shell. Native route and Ship Map, quiet threshold, responsive helm, and links reuse existing rooms; no embedded or second Hearthaven app. Watercolor remains the default and ArcSweep routes remain available. Private access remains at the protected Hearthaven door.
