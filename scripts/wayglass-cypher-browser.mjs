@@ -45,11 +45,32 @@ async function checkWatercolour(page,profile){
  const stage=page.locator('.wc-stage');
  await stage.waitFor({state:'visible'});
  const countBefore=await page.locator('#wc-events').innerText();
- await page.clock.runFor(2500);
- await page.waitForFunction(()=>{
-  const stage=document.querySelector('.wc-stage');
-  return Number(stage?.dataset.ambientCycles||0)>=1;
- },null,{timeout:7500});
+ const samples=receipt.watercolour??=[];
+ const start=Date.now();
+ async function sample(phase){
+  const state=await stage.evaluate(el=>({
+   clock:performance.now(),cycles:Number(el.dataset.ambientCycles||0),
+   paused:el.dataset.paused,hidden:document.hidden,
+   reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+   runtime:document.documentElement.dataset.wayglassRuntimeProfile,
+   feather:document.querySelector('#wc-live-title')?.textContent.startsWith('Feather held')
+  }));
+  const row={profile,phase,wallMs:Date.now()-start,...state};
+  samples.push(row);
+  console.log(JSON.stringify(row));
+  return state;
+ }
+ const before=await sample('mounted');
+ try{
+  await page.clock.fastForward(2500);
+  await sample('advanced');
+  await page.waitForFunction(n=>Number(document.querySelector('.wc-stage')?.dataset.ambientCycles||0)>n,
+   before.cycles,{timeout:7500,polling:100});
+  await sample('progressed');
+ }catch(error){
+  await sample('failed').catch(()=>{});
+  throw error;
+ }
  const countAfter=await page.locator('#wc-events').innerText();
  assert.equal(countAfter,countBefore,'Local ambient breathing must not fabricate agent events');
  assert.equal(await page.locator('#wc-live-title').isVisible(),true);
@@ -397,7 +418,7 @@ try{
   await spatialCypher.waitFor({state:'visible'});
   await spatialCypher.waitFor({state:'attached'});
   await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='reading');
-  await page.clock.runFor(2500);
+  await page.clock.fastForward(2500);
   await page.waitForFunction(()=>document.querySelector('[data-spatial-cypher-reading]')?.dataset.cypherState==='english');
   assert.ok(await spatialCypher.locator('[data-cypher-line]').count()>0,
     'Spatial glyph reading must render compiled Wyrdrune source lines');
