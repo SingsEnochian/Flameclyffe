@@ -76,6 +76,24 @@ Check:
 
 A visual pass is not an accessibility pass. Report what was checked and what still needs a real device or assistive-technology check.
 
+#### Wayglass FAEberpunk interface review
+
+Begin with one thing Rowan came here to do. Try it on the existing surface before changing the composition. Keep a recognisable landmark through the action and its return. Atmosphere is a valid purpose. Leave room for beauty and quiet.
+
+| Surface | What to keep | What to test |
+| --- | --- | --- |
+| Writing Room | Stonewood framing the page, living glass at the Wonder Window | Open the keyboard with a long draft. Can Rowan still see the caret, pause and leave? End must remain reachable throughout an animation. |
+| Held Folio | Page depth, the spine and a ribbon marking the last place | With motion reduced, turn a page and return without a drag gesture. The same passage and focus should come back into view. |
+| Wyrdrune worktable | Skýrunor beside readable names, a glow marking the selected path | With colour and sound unavailable, identify the selection, compare outcomes and find the circuit export. Align comparable values under labelled headings. |
+
+Use the existing materials, type and colours. Test lettering against the brightest and darkest scene behind the glass. If readability fails, strengthen the backing immediately beneath the text. Preserve the view elsewhere. Give interactive runes accessible names and a visible way to learn their meaning. Keep ornamental runes out of the tab order.
+
+Remove repeated frames, empty metrics and introductions that push the work out of reach. Let the page, instrument or scene carry its own hierarchy. A pause or exit must work even when an effect stalls. Check that Feather stops the activity and leaves a clear choice about resuming.
+
+For each changed surface, record the task, viewport, input method, observed result and smallest useful correction. Try a narrow phone, an iPad in both orientations and a desktop. Repeat with reduced motion and transparency, enlarged text and a realistic interruption. Identify emulation explicitly. Mark untested cases open. Recheck the original failure after a fix.
+
+Review approach informed by [Leo Stehlik’s No Slop UI](https://github.com/LeoStehlik/no-slop-ui). Wayglass retains its own art direction.
+
 ### Engineering practice
 Use the listed engineering skills (code review, system design, architecture, testing strategy and documentation) on every meaningful implementation.
 
