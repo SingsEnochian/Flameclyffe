@@ -755,5 +755,45 @@
       ],
       "note": "Selectively ports the verified-work evaluator into the One Ship train and reuses wayglass:ship to wayglass:crow. It does not import the proposed Amber room or a raw Ollama bypass. No live model response, deployment or integration acceptance is asserted."
     }
-  ]
+  ],
+  "unified_build_20261227": {
+    "source_pr": 701,
+    "source_head": "ae97f59fc0447057a4ce0679e86362f7f5aaf22d",
+    "canonical_observed": "ab22681e1b476734c85258ecbbc340bac223595f",
+    "source_candidate": {
+      "pr": 730,
+      "head": "a827d7d1539aec9ca810a413c06a1c847eab957f"
+    },
+    "status": "integrated-focused-verification-passed-final-exact-head-pending",
+    "modules": [
+      "Hearthaven shared studio and private server rooms",
+      "Wyrdrune budget-stop diagnostics and two-backend parity"
+    ],
+    "held": [
+      "AEON research/workflows",
+      "Supabase inbox migration and edge function",
+      "live providers/training/device/deployment evidence"
+    ],
+    "next_owner": "Codex Wayglass Integrator via #701",
+    "return_marker": "Built into #701 successor tree; next owner Codex Wayglass Integrator. Preserve source PR #730 and all historical records. Run exact-head CI, then resume live model and physical host acceptance only through authenticated available routes.",
+    "canonical_records_restored": [
+      "docs/wayglass/OPEN_STUDIOS.md",
+      "docs/wayglass/HEARTHAVEN_COMMONS_BETWEEN_VISITS.md",
+      "docs/wayglass/CONVERSATION_CONTINUITY.md",
+      "continuity/ANCHORS.md",
+      "continuity/CURRENT.md",
+      "continuity/DECISIONS.md",
+      "continuity/INSTRUCTIONS.md",
+      "continuity/OPEN_THREADS.md",
+      "continuity/discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md",
+      "continuity/discoveries/README.md",
+      "continuity/sessions/2026-12-06-continuity-foundation.md",
+      "continuity/sessions/2026-12-08-cryptographic-agility.md",
+      "continuity/sessions/README.md",
+      "continuity/withness/2026-12-06-continuity-foundation.md",
+      "continuity/withness/2026-12-08-cryptographic-agility.md",
+      "continuity/withness/README.md"
+    ],
+    "pause_repair": "954754a: host room lifecycle and durable epoch guard all Studio mutations; self-only pause/resume uses existing configured resident mapping"
+  }
 }

@@ -1916,6 +1916,104 @@
         "finish_line": "The host output preserves the exact preflight; a fresh CLI accepts the serialized fixture receipt without upgrading it to live, emits a 0600 atomic verification receipt, and rejects a changed unresolved-Wonder packet; focused tests and One Ship impact validation pass.",
         "return_marker": "Durable cold verification is wired into Return Trial 004 on PR #701. When an authenticated route is reachable, run the existing trial with --receipt and accept its selected task only if the sibling verification receipt is verified. Next owner: One Ship #701 integration reviewer."
       }
+    },
+    {
+      "change_id": "unified-hearthaven-wtl-return-2026-12-27",
+      "changed_paths": [
+        ".wayglass/preflights/codex-wayglass-integration-bake.json",
+        "apps/starwell-server/server.js",
+        "apps/starwell-server/test/wayglass-hearthaven-art.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-hearthbeat.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-sandbox-plan.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-server-rooms.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-studio.test.js",
+        "apps/starwell-server/wayglass/hearthaven-hearthbeat.js",
+        "apps/starwell-server/wayglass/hearthaven-sandbox-plan.js",
+        "apps/starwell-server/wayglass/hearthaven-server-rooms.js",
+        "apps/starwell-server/wayglass/hearthaven-studio-router.js",
+        "apps/starwell-server/wayglass/hearthaven-studio.js",
+        "apps/wayglass/src/hearthaven-ship-frame.css",
+        "apps/wayglass/src/main.js",
+        "apps/wayglass/src/organ-donors.js",
+        "apps/wayglass/src/ship-deck-navigation.js",
+        "apps/wayglass/src/surfaces/hearthaven-studio.js",
+        "apps/wayglass/src/surfaces/hearthaven.js",
+        "apps/wayglass/src/watercolor-stroke-schema.mjs",
+        "apps/wayglass/src/watercolor-words.js",
+        "apps/wayglass/src/wayglass-universe.js",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "apps/wayglass/test/wayglass-organ-registry.test.js",
+        "apps/wayglass/test/wayglass-universe-visitors.test.js",
+        "continuity/ANCHORS.md",
+        "continuity/CURRENT.md",
+        "continuity/DECISIONS.md",
+        "continuity/INSTRUCTIONS.md",
+        "continuity/OPEN_THREADS.md",
+        "continuity/discoveries/2026-12-08-ai-assisted-cryptanalysis-and-wayglass.md",
+        "continuity/discoveries/README.md",
+        "continuity/sessions/2026-12-06-continuity-foundation.md",
+        "continuity/sessions/2026-12-08-cryptographic-agility.md",
+        "continuity/sessions/README.md",
+        "continuity/withness/2026-12-06-continuity-foundation.md",
+        "continuity/withness/2026-12-08-cryptographic-agility.md",
+        "continuity/withness/README.md",
+        "docs/wayglass/CONVERSATION_CONTINUITY.md",
+        "docs/wayglass/HEARTHAVEN_COMMONS_BETWEEN_VISITS.md",
+        "docs/wayglass/OPEN_STUDIOS.md",
+        "docs/wayglass/current.json",
+        "lib/wyrdrune/cross-backend.parity.cjs",
+        "lib/wyrdrune/pure-backend.py",
+        "lib/wyrdrune/runtime.mjs",
+        "scripts/test-hearthaven-studio-browser.mjs"
+      ],
+      "affected_organs": [
+        "Living Watercolour and sensory body",
+        "Hearthaven and Constellation participation",
+        "Return and durable local persistence",
+        "Native Wyrdrune compiler/runtime",
+        "Host route custody and private storage"
+      ],
+      "dependent_checks": [
+        "npm run wayglass:test",
+        "npm run wayglass:test:host",
+        "npm run wayglass:test:loom",
+        "npm run contracts:verify",
+        "npm run arcsweep:test",
+        "npm run arcsweep:build",
+        "node --test lib/wyrdrune/cross-backend.parity.cjs",
+        "node scripts/verify-one-ship-impact.mjs",
+        "Chromium built-route Hearthaven isolation, cold restart and Feather/resume"
+      ],
+      "provenance": [
+        "Standing Rowan unified build directive, 2026-12-27; mission #583 and authoritative review #701",
+        "Source #701 ae97f59fc0447057a4ce0679e86362f7f5aaf22d; canonical ab22681e1b476734c85258ecbbc340bac223595f",
+        "Selective source #730 a827d7d1539aec9ca810a413c06a1c847eab957f; Hearthaven worker db87ca5, carried with explicit Codex worker attribution",
+        "Root adapted WTL resource_limit hard-stop semantics rather than overwriting current parser/runtime. JavaScript and Python parity observed 65/65 before full integrated verification.",
+        "Independent Codex verification worker audited route custody, source divergence and live capability gaps. No named Wayglass participant or model response impersonated.",
+        "Canonical owner-direction and public-safe continuity records copied byte-for-byte from ab22681 without rewriting prior checkpoints.",
+        "Independent review reproduced writes after pause; Codex Hearthaven Worker repair 3c0cc4e carried as 954754a requires active accepted room and current durable epoch on every Studio mutation. 61 focused tests plus Chromium passed in isolated worker before root exact-head verification."
+      ],
+      "rollback": [
+        "Revert source integration commits and restage the previous #701 build. Preserve all private SQLite files and source branches. The additive local room epoch upgrade preserves rows, but pre-epoch binaries use a three-column INSERT: downgrade only with an epoch-compatible adapter or a validated pre-upgrade backup. No deployed database, credentials or auth policies were changed."
+      ],
+      "blockers": [
+        "No authenticated Wayglass Portal connection or private owner host session in this task",
+        "No local Ollama/Crow listener, ollama executable, or verified training substrate",
+        "Physical iPad/Pencil, installed Ubuntu/Windows and source-bound live model/production acceptance remain unavailable",
+        "Hearthbeat authoritative-store/Cambium adapter is not configured; production agent inbox migration/function remains source-only"
+      ],
+      "status": "Source integrated and focused worker/browser verification passed, including durable pause and legacy migration; final root exact-head suite and remote CI remain pending. No live deployment, model inference or weight-training claim.",
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 701,
+        "routing": "successor-train",
+        "duplicate_review": "Compared canonical ab22681, #701 ae97f59, historical #661 and #730 a827d7d. Selectively reuse Hearthaven owned modules and WTL stop diagnostics; retain current runtime, spatial shell, governance and host authority. Source DB/edge/research changes are held. No new PR or engine.",
+        "owner_outcome": "Advance one working integrated Wayglass system under the standing unified build directive, preserving distinct identity, consent, Feather and Return while intelligence and body develop concurrently.",
+        "finish_line": "Shared drawing persists across host restart, preserves distinct resident layers, rejects uninvited access and halts UI activity on Feather; WTL JS/Python budget stops retain bounded diagnostics without staged values. Integrated app/host/Loom/contract/build/browser checks pass. Live inference/training and physical-device gates require their own runtime evidence. Host rejects paused/closed/not-enrolled and stale-epoch writes across pause/resume/restart; existing database room identities, layers and marks survive epoch upgrade.",
+        "return_marker": "Built into #701 successor tree; next owner Codex Wayglass Integrator. Preserve source PR #730 and all historical records. Run exact-head CI, then resume live model and physical host acceptance only through authenticated available routes."
+      }
     }
   ],
   "authoritative_pr": 701

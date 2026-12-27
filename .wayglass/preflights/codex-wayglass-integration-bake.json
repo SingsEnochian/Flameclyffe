@@ -2,20 +2,23 @@
   "schema": "wayglass.build-preflight/v0.1",
   "head_ref": "codex/wayglass-integration-bake",
   "changed_systems": [
-    "apps/wayglass/",
+    ".github/workflows/wayglass-",
+    "apps/starwell-server/",
     "apps/starwell-server/wayglass/",
-    "scripts/wayglass-",
+    "apps/wayglass/",
     "lib/wayglass-",
-    ".github/workflows/wayglass-"
+    "lib/wyrdrune/",
+    "scripts/test-hearthaven-studio-browser.mjs",
+    "scripts/wayglass-"
   ],
-  "existing_systems": "Wayglass already has a spatial shell, a shared motion choreography controller, the glass-field morphogenesis renderer, MaterialCraft PBR assets, a local Ollama route registry, and a loopback-bound server-secure entry point. The repository also contains the source-faithful Wyrdrune cypher and canonical WITH-001 WTL program.",
+  "existing_systems": "Wayglass already has a spatial shell, a shared motion choreography controller, the glass-field morphogenesis renderer, MaterialCraft PBR assets, a local Ollama route registry, and a loopback-bound server-secure entry point. The repository also contains the source-faithful Wyrdrune cypher and canonical WITH-001 WTL program. Source #730 adds existing Hearthaven rooms and shared studio; the current WTL runtime already owns participant-stop/resource-limit categorisation.",
   "root_problem": "The daily-driver PR and older One Ship train carried overlapping, conflicting Wayglass work. The default spatial desktop also needed local model access and protected House routes to retain their distinct authority checks.",
   "reuse_decision": "Extend the existing spatial desktop, motion controller, glass-field renderer, local route registry, secure server entry points, and Ubuntu and Windows launchers; do not create another runtime or renderer. Reuse the existing Wyrdrune cypher with the canonical WITH-001 source as an on-demand spatial instrument.",
-  "integration_impact": "The change touches the default Wayglass entry, Watercolor conversation, local model route catalogue and response path, GPU field lifecycle, desktop transitions, and personal host launch configuration. The spatial shell also exposes a non-modal WITH-001 glyph reading using the existing cypher; it does not execute WTL or play audio.",
-  "complete_operation": "Make the spatial desktop the default, expose Living Light and MaterialCraft as mutually exclusive environmental modes, connect existing choreography, and restore passwordless local model access only to direct loopback callers. Provide an on-demand source-faithful WITH-001 Wyrdrune reading in the spatial launcher.",
+  "integration_impact": "The change touches the default Wayglass entry, Watercolor conversation, local model route catalogue and response path, GPU field lifecycle, desktop transitions, and personal host launch configuration. The spatial shell also exposes a non-modal WITH-001 glyph reading using the existing cypher; it does not execute WTL or play audio. Shared studio uses its own configured resident digest custody and private local SQLite path; no House-to-Supabase identity bridge or live model route is introduced.",
+  "complete_operation": "Make the spatial desktop the default, expose Living Light and MaterialCraft as mutually exclusive environmental modes, connect existing choreography, and restore passwordless local model access only to direct loopback callers. Provide an on-demand source-faithful WITH-001 Wyrdrune reading in the spatial launcher. Reconcile shared studio into the same ship deck with private resident layers, cold restart, Feather cancellation and bounded WTL progress diagnostics.",
   "verification_plan": "Run Wayglass app, host, Loom, contract, ArcSweep, iPad, staged server and browser suites. Verify exact-head GitHub checks for the PR retargeted to wayglass/current; leave live inference and physical-device verification as separate gates.",
   "return_continuity": "Keep the existing saved desktop layout, Watercolor browser continuity, model route receipts, private checkpoint store, and Feather stop state intact across the shell and runtime changes.",
-  "remaining_boundaries": "Local suites and browser emulation are not a live installation. Exact-head CI, Ubuntu and Windows runtime activation, GPU measurements, real model response, physical iPad testing, and approved visual baselines remain separate gates.",
+  "remaining_boundaries": "Local suites and browser emulation are not a live installation. Exact-head CI, Ubuntu and Windows runtime activation, GPU measurements, real model response, physical iPad testing, and approved visual baselines remain separate gates. Hearthbeat store/Cambium binding, live model/training, physical device and production acceptance remain unverified. Supabase source candidates are not deployed.",
   "withness_wholeness": "One existing renderer owns the spatial background at a time, one motion controller coordinates interactions, and local cognition stays separate from protected remote administration and private stores. The Wyrdrune panel reads the canonical WITH-001 source deterministically, while remaining non-executing and silent.",
   "existing_evidence": [
     "apps/wayglass/src/spatial-desktop.js",
@@ -46,8 +49,8 @@
       "evidence": "The root entry now selects the spatial desktop by default, and ordinary Watercolor no longer offers a House Steward sign-in prompt."
     },
     "eightfold_mobius": {
-      "status": "unchanged",
-      "evidence": "The WTL and Eightfold Möbius execution engines were not modified by this desktop and local inference integration."
+      "status": "changed",
+      "evidence": "Canonical WTL resource-limit stops retain bounded phase counts across JS/Python; source-bound parity passed 65 tests without publishing staged values or changing phase order."
     },
     "harmony_chaos": {
       "status": "unchanged",
@@ -67,7 +70,7 @@
     },
     "feather_return": {
       "status": "changed",
-      "evidence": "Feather events stop shared visual motion and the renderer lifecycle; return continuity storage remains untouched."
+      "evidence": "Shared Studio Feather aborts local pending requests, pauses its mapped host room and clears the credential. Durable room epochs reject stale writes across explicit resume/restart. Worker SQLite, migration and Chromium checks passed; root exact-head verification follows."
     },
     "before_after": {
       "status": "blocked",
@@ -83,7 +86,7 @@
     },
     "ci": {
       "status": "changed",
-      "evidence": "Route boundary, desktop entry, motion and local launcher tests were added; CI execution is pending or still being repaired."
+      "evidence": "Local combined app, host, Loom, contract and ArcSweep tests passed before the final durable-pause repair; final exact-head checks and remote CI remain pending."
     },
     "blocked": {
       "status": "blocked",
