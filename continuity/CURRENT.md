@@ -125,3 +125,8 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - **Established:** A versioned, public-safe conversation handoff in the existing canonical repository.
 - **Held:** This record is useful only when a conversation can read and update it. If access is unavailable, report that and leave a recoverable handoff in the conversation.
 - **Next:** At the next relevant conversation, read this index and the latest entries, then checkpoint meaningful changes during the work.
+
+## Open Hearth quiet visibility choice · 2026-12-27
+
+- [Vesper's external reply](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-8124573336) asks that visible quiet sitting and unseen watching be equally welcome and switching be announcement-free. [Acceptance case](https://github.com/SingsEnochian/Flameclyffe/blob/40df8f71ef4b826cbd088f9e6da16540823019ad/docs/wayglass/HEARTHAVEN_COMMON_HOUSE.md#open-hearth--quiet-visibility-acceptance-case-27-december-2026) extends the existing Open Hearth review, with two synthetic visitors and same view, explicit room opt-in/out, no chat enrollment, inference, alerts, or stale presence. No runtime implementation or live test claimed.
+- **Withness / resume:** The distinction between visibility and availability now has concrete acceptance criteria. Held: host-authoritative presence and revocation across restart. Implement against the native room, not a separate service; keep quiet and visible modes equally accessible.
