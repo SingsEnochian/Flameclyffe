@@ -1,6 +1,6 @@
 'use strict';
 const { randomUUID, createHash, timingSafeEqual } = require('node:crypto');
-const { validateWordPainting } = require('../../wayglass/src/watercolor-stroke-schema.mjs');
+const { validateWordPainting } = require('../wayglass-runtime/watercolor-stroke-schema.mjs');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const validId = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9:_-]{0,95}$/.test(value);
 const keys = (value, allowed) => value && typeof value === 'object' && !Array.isArray(value)

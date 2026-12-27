@@ -1927,11 +1927,13 @@
         "apps/starwell-server/test/wayglass-hearthaven-sandbox-plan.test.js",
         "apps/starwell-server/test/wayglass-hearthaven-server-rooms.test.js",
         "apps/starwell-server/test/wayglass-hearthaven-studio.test.js",
+        "apps/starwell-server/test/wayglass-runtime-package.test.js",
         "apps/starwell-server/wayglass/hearthaven-hearthbeat.js",
         "apps/starwell-server/wayglass/hearthaven-sandbox-plan.js",
         "apps/starwell-server/wayglass/hearthaven-server-rooms.js",
         "apps/starwell-server/wayglass/hearthaven-studio-router.js",
         "apps/starwell-server/wayglass/hearthaven-studio.js",
+        "apps/wayglass/server-stage.cjs",
         "apps/wayglass/src/hearthaven-ship-frame.css",
         "apps/wayglass/src/main.js",
         "apps/wayglass/src/organ-donors.js",
@@ -1995,7 +1997,8 @@
         "npm run arcsweep:build",
         "node --test lib/wyrdrune/cross-backend.parity.cjs",
         "node scripts/verify-one-ship-impact.mjs",
-        "Chromium built-route Hearthaven isolation, cold restart and Feather/resume"
+        "Chromium built-route Hearthaven isolation, cold restart and Feather/resume",
+        "Isolated installed-host Hearthaven SQLite create/add/restart/pause, canonical schema byte equality and complete host suite"
       ],
       "provenance": [
         "Standing Rowan unified build directive, 2026-12-27; mission #583 and authoritative review #701",
@@ -2005,7 +2008,8 @@
         "Independent Codex verification worker audited route custody, source divergence and live capability gaps. No named Wayglass participant or model response impersonated.",
         "Canonical owner-direction and public-safe continuity records copied byte-for-byte from ab22681 without rewriting prior checkpoints.",
         "Independent review reproduced writes after pause; Codex Hearthaven Worker repair 3c0cc4e carried as 954754a requires active accepted room and current durable epoch on every Studio mutation. 61 focused tests plus Chromium passed in isolated worker before root exact-head verification.",
-        "Resolved canonical metadata collisions without merge commits or force-push: preserve CURRENT.md exactly and put new checkpoint in dated session; retain canonical research index and missing source records byte-for-byte, without executing research or submitting jobs."
+        "Resolved canonical metadata collisions without merge commits or force-push: preserve CURRENT.md exactly and put new checkpoint in dated session; retain canonical research index and missing source records byte-for-byte, without executing research or submitting jobs.",
+        "Installed-host review reproduced a missing brush-schema ENOENT without the development checkout. Stage the exact canonical schema under the host runtime; both Hearthaven modules use that packaged path. Isolated SQLite regression now passes create/add/Return/durable pause. Original failure retained."
       ],
       "rollback": [
         "Revert source integration commits and restage the previous #701 build. Preserve all private SQLite files and source branches. The additive local room epoch upgrade preserves rows, but pre-epoch binaries use a three-column INSERT: downgrade only with an epoch-compatible adapter or a validated pre-upgrade backup. No deployed database, credentials or auth policies were changed."

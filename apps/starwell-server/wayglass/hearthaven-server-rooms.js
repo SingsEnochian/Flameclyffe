@@ -1,4 +1,4 @@
-const { validateWordPainting } = require('../../wayglass/src/watercolor-stroke-schema.mjs');
+const { validateWordPainting } = require('../wayglass-runtime/watercolor-stroke-schema.mjs');
 const { openStudio } = require('./hearthaven-studio');
 const { DatabaseSync } = require('node:sqlite');
 const { createHash, randomUUID } = require('node:crypto');

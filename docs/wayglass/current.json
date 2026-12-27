@@ -534,7 +534,8 @@
     ],
     "pause_repair": "954754a: host room lifecycle and durable epoch guard all Studio mutations; self-only pause/resume uses existing configured resident mapping",
     "continuity_checkpoint": "continuity/sessions/2026-12-27-unified-build.md",
-    "canonical_conflicts": "Canonical records preserved; JSON integration entries reordered to avoid EOF collision while preserving every existing value."
+    "canonical_conflicts": "Canonical records preserved; JSON integration entries reordered to avoid EOF collision while preserving every existing value.",
+    "installed_host_schema": "Canonical brush schema is staged inside wayglass-runtime; isolated installed-host SQLite drawing/Return/pause regression verifies no dependency on development checkout."
   },
   "schema": "wayglass.current/v1",
   "repository": "SingsEnochian/Flameclyffe",

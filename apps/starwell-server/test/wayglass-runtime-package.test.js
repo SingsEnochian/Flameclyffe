@@ -14,6 +14,44 @@ const modules = fs.readdirSync(repositoryLib).filter(name => /^wayglass-.*\.cjs$
 const packageRoot = path.resolve(__dirname, '..');
 const runtime = path.join(packageRoot, 'wayglass-runtime');
 
+test('packaged Hearthaven preserves shared drawings without the development checkout', t => {
+  const schema = 'watercolor-stroke-schema.mjs';
+  assert.equal(fs.readFileSync(path.join(runtime, schema), 'utf8'),
+    fs.readFileSync(path.resolve(packageRoot, '../wayglass/src', schema), 'utf8'));
+  const isolated = fs.mkdtempSync(path.join(os.tmpdir(), 'hearthaven-package-'));
+  t.after(() => fs.rmSync(isolated, { recursive: true, force: true }));
+  const host = path.join(isolated, 'host');
+  fs.mkdirSync(path.join(host, 'wayglass'), { recursive: true });
+  fs.mkdirSync(path.join(host, 'wayglass-runtime'));
+  for (const name of ['hearthaven-server-rooms.js', 'hearthaven-studio.js'])
+    fs.copyFileSync(path.join(packageRoot, 'wayglass', name), path.join(host, 'wayglass', name));
+  fs.copyFileSync(path.join(runtime, schema), path.join(host, 'wayglass-runtime', schema));
+  const smoke = `
+    const assert = require('node:assert/strict');
+    const path = require('node:path');
+    const { openHearthavenServerRooms } = require(path.join(process.argv[1], 'wayglass/hearthaven-server-rooms.js'));
+    const filename = path.join(process.argv[1], 'private.sqlite');
+    let rooms = openHearthavenServerRooms(filename);
+    rooms.approve('alice'); rooms.accept('alice');
+    const epoch = rooms.studioLifecycle('alice').epoch;
+    const drawing = rooms.studio.create('alice', {title:'Packaged Return', requestId:'create', invite:[], epoch}, () => false);
+    rooms.studio.add('alice', drawing.id, {requestId:'stroke', epoch, strokes:[{
+      kind:'watercolor.stroke/v1', words:'A quiet line', color:'#123456', density:0.5, spread:0.5, points:[[0.2,0.4]]
+    }]});
+    rooms.pauseStudio('alice'); rooms.dispose();
+    rooms = openHearthavenServerRooms(filename);
+    assert.equal(rooms.studio.read('alice', drawing.id).revision, 1);
+    assert.equal(rooms.studioLifecycle('alice').status, 'paused');
+    assert.throws(() => rooms.studio.create('alice', {title:'Stale', requestId:'stale', invite:[], epoch}, () => false), /paused/);
+    rooms.dispose();
+  `;
+  const child = spawnSync(process.execPath, ['-e', smoke, host], {
+    cwd: isolated, encoding: 'utf8', timeout: 15000,
+    env: { PATH: process.env.PATH || '', SystemRoot: process.env.SystemRoot || '' },
+  });
+  assert.equal(child.status, 0, child.stderr || child.error?.message || 'isolated Hearthaven failed');
+});
+
 test('staged Wayglass runtime is complete and matches canonical lib sources', () => {
   assert.ok(fs.existsSync(path.join(packageRoot, 'public/wayglass/index.html')), 'Wayglass UI must be staged before host tests');
   const router = fs.readFileSync(path.join(packageRoot, 'wayglass/router.js'), 'utf8');

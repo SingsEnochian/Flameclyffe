@@ -33,6 +33,10 @@ async function copyTree(from, to) {
   await fsp.mkdir(runtime, { recursive: true });
   // The checked-in local House session module keeps Hearthgate's credential policy.
   await fsp.access(path.join(runtime, 'house-session.mjs'));
+  // The host and browser validate the same stroke contract. Installed hosts must
+  // resolve it inside their staged runtime, without the development checkout.
+  await fsp.copyFile(path.join(repoRoot, 'apps', 'wayglass', 'src', 'watercolor-stroke-schema.mjs'),
+    path.join(runtime, 'watercolor-stroke-schema.mjs'));
   for (const name of await fsp.readdir(path.join(repoRoot, 'lib'))) {
     if (name.startsWith('wayglass-') && name.endsWith('.cjs')) {
       await fsp.copyFile(path.join(repoRoot, 'lib', name), path.join(runtime, name));
