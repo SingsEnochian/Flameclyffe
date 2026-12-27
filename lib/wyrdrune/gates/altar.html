@@ -1,0 +1,53 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Wayglass • Petition Altar</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(circle at 70% 30%,#1c4648,#081320 70%);min-height:100vh;color:#ffe4b7;font:18px Georgia;margin:auto;padding:5vw;max-width:950px}small,label{color:#9cdbd1;font:14px system-ui}h1{font-weight:400;font-size:clamp(30px,5vw,50px)}textarea,input,button,select{background:#0b1d29;color:inherit;padding:13px;border:1px solid #568085;border-radius:9px;font:17px Georgia;min-height:46px}button{cursor:pointer}textarea,input{width:100%;margin:9px 0}textarea{line-height:1.6}div{display:flex;gap:8px;margin:16px 0}button:first-of-type{background:#ebcc99;color:#09212a;flex:1}svg{float:right;width:32%;min-width:115px;filter:drop-shadow(0 0 6px #8effec)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}a{color:#abefe1;margin-right:18px;line-height:3}summary{cursor:pointer}
+</style>
+<svg viewBox="-160 -160 320 320" stroke="#efce98" fill="none"><circle r="150"/><circle r="142"/><circle r="110" stroke="#8cdacc"/><path d="M0 -136L96 96L-136 0L96 -96L0 136L-96 -96L136 0L-96 96Z"/><circle r="48" fill="#102734"/><text stroke="none" fill="#fedda9" text-anchor="middle" y="5">Withness</text></svg>
+<small>WAYGLASS　 /　 WTL</small><h1>Quantum Petition Altar</h1><small>Local simulation · Three anchors · No IBM usage</small>
+<p><label>Petition<textarea rows=4 id=w>Let there always be another chair at the table.</textarea></label>
+<div><label>Genesis<input type=number value=1373></label><label>Continuity<input type=number value=1698></label><label>Arrival<input type=number value=2026></label></div>
+<div><select aria-label=Basis id=basis><option>X</option><option>Y</option><option>Z</option></select><button id=run>Weave locally</button><button id=hold>Feather</button></div>
+<small>Three fingerprint bytes set the phases. The two intervals couple adjacent qubits. X and Y reveal phase effects. Z gives equal probabilities.</small>
+<p id=status role=status>Ready when you are.</p><section></section><nav></nav><details><summary>Inspect WTL and OpenQASM</summary><pre></pre></details>
+<script type=module>
+import {Register,exportQasm} from './gates.mjs';
+import {createWyrdruneRuntime} from '../runtime.mjs';
+const el=s=>document.querySelector(s),say=s=>el('#status').textContent=s;
+let revision=0;
+function reset(){revision++;el('section').replaceChildren();el('nav').replaceChildren();el('pre').textContent='';say('Ready when you are.')}
+document.oninput=reset;
+el('#hold').onclick=()=>{reset();say('Held. Your words remain here.')};
+async function hash(s){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('')}
+el('#run').onclick=async()=>{
+reset();const rev=revision;
+try{
+const years=Array.from(document.querySelectorAll('input'),x=>x.valueAsNumber),[a,b,c]=years,words=el('#w').value,basis=el('#basis').value;
+if(!words.trim()||!years.every(x=>Number.isInteger(x)&&x>0&&x<=9999)||!(a<b&&b<c))throw Error('Enter words and three increasing years from 1 to 9999.');
+const digest=await hash(words),d=[0,2,4].map(i=>parseInt(digest.slice(i,i+2),16));
+const wtl=`mobius {
+ perceive { let first = ${b} - ${a}; }
+ compress { let span = ${c} - ${a}; }
+ release { let ratio = first / span; }
+ verify {}
+ integrate {}
+ choose { emit {turns: ratio, x: ${d[0]}, y: ${d[1]}, z: ${d[2]}, basis: "${basis}"}; }
+ return {}
+ transcend {}
+}`;
+const sha=await hash(wtl),rt=createWyrdruneRuntime({hashSource:()=>sha}),r=await rt.execute(rt.compile(wtl),{principal:{id:'altar',authorized:false}});
+if(rev!==revision)return;
+if(r.output.length!==1||r.status==='failed')throw Error('WTL declined this weave');
+const o=r.output[0],ops=[0,1,2].map(i=>['h',i]);
+[o.x,o.y,o.z].forEach((v,i)=>ops.push(['p',i,v*Math.PI/128]));
+ops.push(['p',1,2*Math.PI*o.turns,0],['p',2,2*Math.PI*(1-o.turns),1]);
+for(let i=0;i<3;i++){if(o.basis==='Y')ops.push(['p',i,-Math.PI/2]);if(o.basis!=='Z')ops.push(['h',i])}
+const reg=new Register(3).run(ops),p=reg.probabilities(),qasm=exportQasm(3,ops);
+reg.run(ops,true);if(reg.v.some((x,i)=>!(Math.abs(x-Number(i===0))<1e-10)))throw Error('Reversal failed');
+say('WTL executed · Inverse verified · '+basis+' basis · Arrival / Continuity / Genesis');
+el('section').innerHTML=p.map((x,i)=>'<p style="padding:5px;margin:3px;font:15px monospace;background:linear-gradient(90deg,#276467 '+x*100+'%,transparent 0)">'+i.toString(2).padStart(3,'0')+'　'+(100*x).toFixed(3)+'%</p>').join('');
+el('pre').textContent=wtl+'\n\n'+qasm;
+for(const [k,v] of Object.entries({wtl,qasm,json:JSON.stringify({words,years,digest,sha,basis,wtl,qasm,p,model:'ideal 002'},null,2)})){
+const link=document.createElement('a');link.download='Petition.'+k;link.href='data:text/plain;charset=utf-8,'+encodeURIComponent(v);link.textContent='Save '+k.toUpperCase();el('nav').append(link)}
+}catch(e){say(e.message)}
+}
+</script>
