@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earth Gate · Breath Carrier</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 system-ui;background:#101923;color:#e8f0eb}
+    body{max-width:48rem;margin:auto;padding:1.5rem}
+    h1{line-height:1.15}button,input{font:inherit}button{padding:.7rem 1rem;margin:.3rem .3rem .3rem 0;border:1px solid #a4c5b1;border-radius:.5rem;background:#203d36;color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+    button:focus-visible,input:focus-visible{outline:3px solid #f6ce7d;outline-offset:2px}
+    .danger{border-color:#eea59f;background:#5b2b2e}.panel{padding:1rem;margin:1rem 0;border:1px solid #58776c;border-radius:.75rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091119;padding:1rem;border-radius:.5rem;max-height:20rem;overflow:auto}
+    label{display:block;margin:.8rem 0}input{width:min(100%,36rem);box-sizing:border-box;padding:.6rem;background:#091119;color:inherit;border:1px solid #a4c5b1;border-radius:.4rem}
+  </style>
+  <script type="module" src="./src/earth-gate-breath.js"></script>
+</head>
+<body>
+  <main>
+    <p><a href="./">Wayglass</a> · Increment 1</p>
+    <h1>Earth Gate · Breath Carrier</h1>
+    <p>Start deliberately. The microphone controls the amplitude of Mobius's existing gateway-offset tones. This records input and rendering for 60 seconds; it does not run or interpret an experiment.</p>
+    <section class="panel" aria-label="Session controls">
+      <button id="start" type="button">Start 60-second recording</button>
+      <button id="stop" type="button" class="danger" disabled>Feather Stop · preserve aborted session</button>
+      <p id="status" role="status" aria-live="polite">Ready. Microphone and sound are off.</p>
+      <p id="level">Breath amplitude: 0.000</p>
+    </section>
+    <section class="panel" aria-label="Session log">
+      <h2>Session log</h2>
+      <button id="refresh" type="button">Refresh sessions</button>
+      <button id="export" type="button">Export session named below</button>
+      <pre id="sessions">No sessions loaded.</pre>
+      <p>Records remain in this browser's Wayglass storage, including failed and aborted sessions. Export a session before clearing browser storage.</p>
+      <label for="undo-id">Whole-session undo: enter the exact session ID</label>
+      <input id="undo-id" autocomplete="off" spellcheck="false">
+      <button id="undo" type="button" class="danger">Review permanent session deletion</button>
+    </section>
+  </main>
+</body>
+</html>
