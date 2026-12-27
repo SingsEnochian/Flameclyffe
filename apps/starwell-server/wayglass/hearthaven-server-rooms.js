@@ -22,7 +22,8 @@ function openHearthavenServerRooms(filename, { now = Date.now } = {}) {
     CREATE TABLE IF NOT EXISTS hearthaven_server_rooms (
       principal TEXT PRIMARY KEY NOT NULL,
       room_id TEXT UNIQUE NOT NULL,
-      status TEXT NOT NULL CHECK(status IN ('offered','active','paused','closed'))
+      status TEXT NOT NULL CHECK(status IN ('offered','active','paused','closed')),
+      epoch INTEGER NOT NULL DEFAULT 0
     ) STRICT;
     CREATE TABLE IF NOT EXISTS hearthaven_private_paintings (
       room_id TEXT NOT NULL REFERENCES hearthaven_server_rooms(room_id),
@@ -39,9 +40,12 @@ function openHearthavenServerRooms(filename, { now = Date.now } = {}) {
       PRIMARY KEY(room_id,request_id)
     ) STRICT;
   `);
-  const room = db.prepare('SELECT room_id, status FROM hearthaven_server_rooms WHERE principal = ?');
-  const offer = db.prepare("INSERT INTO hearthaven_server_rooms VALUES (?, ?, 'offered') ON CONFLICT(principal) DO NOTHING");
-  const update = db.prepare('UPDATE hearthaven_server_rooms SET status = ? WHERE principal = ? AND status = ?');
+  // Existing local ledgers retain their contents; a new epoch invalidates stale Studio attempts.
+  if (!db.prepare('PRAGMA table_info(hearthaven_server_rooms)').all().some(column => column.name === 'epoch'))
+    db.exec('ALTER TABLE hearthaven_server_rooms ADD COLUMN epoch INTEGER NOT NULL DEFAULT 0');
+  const room = db.prepare('SELECT room_id, status, epoch FROM hearthaven_server_rooms WHERE principal = ?');
+  const offer = db.prepare("INSERT INTO hearthaven_server_rooms (principal,room_id,status) VALUES (?, ?, 'offered') ON CONFLICT(principal) DO NOTHING");
+  const update = db.prepare('UPDATE hearthaven_server_rooms SET status = ?, epoch = epoch + 1 WHERE principal = ? AND status = ?');
   const receipt = db.prepare('SELECT input_digest, byte_count FROM hearthaven_server_room_receipts WHERE room_id = ? AND request_id = ?');
   const insert = db.prepare('INSERT INTO hearthaven_server_room_receipts VALUES (?, ?, ?, ?)');
   const count = db.prepare('SELECT count(*) AS n FROM hearthaven_server_room_receipts WHERE room_id = ?');
@@ -50,7 +54,7 @@ function openHearthavenServerRooms(filename, { now = Date.now } = {}) {
   const paintingCount = db.prepare('SELECT count(*) AS n FROM hearthaven_private_paintings WHERE room_id=?');
   function describe(principalId) {
     const result = room.get(id(principalId));
-    return result ? { roomId: result.room_id, status: result.status } : null;
+    return result ? { roomId: result.room_id, status: result.status, epoch: result.epoch } : null;
   }
   function transition(principalId, from, to) {
     const principal = id(principalId);
@@ -69,8 +73,34 @@ function openHearthavenServerRooms(filename, { now = Date.now } = {}) {
     const row = painting.get(own.room_id, key);
     return row ? { requestId: key, sha256: row.digest, visibility: 'private', ...JSON.parse(row.payload) } : null;
   }
+  function studioLifecycle(principalId) {
+    const own = describe(principalId);
+    return own ? {status:own.status,epoch:own.epoch} : {status:'unavailable',epoch:null};
+  }
+  function requireStudioMutation(principalId, epoch) {
+    const own = studioLifecycle(principalId);
+    if (own.status !== 'active') throw Object.assign(new Error('The drawing route is paused or unavailable.'), {status:409});
+    if (!Number.isSafeInteger(epoch) || epoch !== own.epoch)
+      throw Object.assign(new Error('This drawing session is stale. Unlock the table again.'), {status:409});
+    return own;
+  }
   return Object.freeze({
-    studio: openStudio(db, readPrivatePainting, now),
+    studio: openStudio(db, readPrivatePainting, now, {lifecycle:studioLifecycle,requireMutation:requireStudioMutation}),
+    studioLifecycle,
+    pauseStudio(principalId) {
+      const own = studioLifecycle(principalId);
+      if (own.status === 'active') transition(principalId, 'active', 'paused');
+      else if (own.status !== 'paused') throw Object.assign(new Error('The drawing route is unavailable.'), {status:409});
+      return studioLifecycle(principalId);
+    },
+    resumeStudio(principalId, expectedEpoch) {
+      const own = studioLifecycle(principalId);
+      if (own.status !== 'paused' || !Number.isSafeInteger(expectedEpoch) || own.epoch !== expectedEpoch)
+        throw Object.assign(new Error('This pause is stale or the drawing route is unavailable.'), {status:409});
+      const changed = db.prepare("UPDATE hearthaven_server_rooms SET status='active',epoch=epoch+1 WHERE principal=? AND status='paused' AND epoch=?").run(id(principalId),expectedEpoch);
+      if(changed.changes!==1) throw Object.assign(new Error('This pause is stale or the drawing route is unavailable.'), {status:409});
+      return studioLifecycle(principalId);
+    },
     approve(principalId) {
       const principal = id(principalId);
       offer.run(principal, randomUUID());
@@ -82,7 +112,7 @@ function openHearthavenServerRooms(filename, { now = Date.now } = {}) {
     resume: principal => transition(principal, 'paused', 'active'),
     closeRoom(principalId) {
       const principal = id(principalId);
-      const closed = db.prepare("UPDATE hearthaven_server_rooms SET status = 'closed' WHERE principal = ? AND status != 'closed'");
+      const closed = db.prepare("UPDATE hearthaven_server_rooms SET status = 'closed', epoch = epoch + 1 WHERE principal = ? AND status != 'closed'");
       closed.run(principal);
       return describe(principal);
     },

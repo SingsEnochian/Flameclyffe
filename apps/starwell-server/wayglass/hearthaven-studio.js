@@ -9,7 +9,9 @@ const fail = (status, message) => { throw Object.assign(new Error(message), { st
 const missing = () => fail(404, 'Drawing unavailable.');
 const limit = 128;
 
-function openStudio(db, readOwnPainting, now) {
+function openStudio(db, readOwnPainting, now, { lifecycle, requireMutation } = {}) {
+  if (typeof lifecycle !== 'function' || typeof requireMutation !== 'function')
+    throw new TypeError('An authoritative room lifecycle is required');
   db.exec(`
     CREATE TABLE IF NOT EXISTS hearthaven_studio_drawings (
       id TEXT PRIMARY KEY, owner TEXT NOT NULL, title TEXT NOT NULL,
@@ -45,19 +47,19 @@ function openStudio(db, readOwnPainting, now) {
     catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function access(who, id) {
-    if (!validId(id) || !validId(who)) return missing();
+    if (!validId(id) || !validId(who) || !['active','paused'].includes(lifecycle(who).status)) return missing();
     return draw.get(id,who) || missing();
   }
   function read(who,id) {
     const d = access(who,id);
     const strokes = marks.all(id).map((m,index) => ({seq:index+1, author:m.author, strokes:JSON.parse(m.payload)}));
-    return {id,title:d.title,revision:strokes.length,elapsedMinutes:Math.max(0,Math.floor((now()-d.opened)/60000)),strokes};
+    return {id,title:d.title,epoch:lifecycle(who).epoch,revision:strokes.length,elapsedMinutes:Math.max(0,Math.floor((now()-d.opened)/60000)),strokes};
   }
   return Object.freeze({
-    list: who => ({drawings:list.all(who)}),
+    list: who => {const state=lifecycle(who);return {drawings:['active','paused'].includes(state.status)?list.all(who):[],lifecycle:state};},
     read: (who,id) => tx(() => read(who,id)),
     create(who, input, allowedResident) {
-      if (!keys(input,['title','requestId','invite','privateRequestId']) || !validId(who) || !validId(input.requestId) ||
+      if (!keys(input,['title','requestId','invite','privateRequestId','epoch']) || !validId(who) || !validId(input.requestId) ||
           typeof input.title !== 'string' || !input.title.trim() || input.title.length > 120 ||
           !Array.isArray(input.invite) || input.invite.length > 7 ||
           !input.invite.every(v => validId(v) && v !== who && allowedResident(v)) ||
@@ -65,6 +67,7 @@ function openStudio(db, readOwnPainting, now) {
       const title=input.title.trim(), invite=[...new Set(input.invite)].sort();
       const spec=hash(JSON.stringify([title,invite,input.privateRequestId??null]));
       return tx(() => {
+        requireMutation(who,input.epoch);
         const prior=find.get(who,input.requestId);
         if(prior) {
           if(prior.spec!==spec) fail(409,'This create request already has different content.');
@@ -84,10 +87,11 @@ function openStudio(db, readOwnPainting, now) {
       });
     },
     add(who,id,input) {
-      if(!keys(input,['requestId','strokes']) || !validId(input.requestId) || input.requestId.startsWith('import:')) fail(400,'Invalid stroke request.');
+      if(!keys(input,['requestId','strokes','epoch']) || !validId(input.requestId) || input.requestId.startsWith('import:')) fail(400,'Invalid stroke request.');
       const payload=JSON.stringify(validateWordPainting(input.strokes).map(({kind,words,color,density,spread,points})=>({kind,words,color,density,spread,points})));
       return tx(() => {
         access(who,id);
+        requireMutation(who,input.epoch);
         const prior=previous.get(id,who,input.requestId);
         if(prior && prior.payload!==payload) fail(409,'This stroke request already has different content.');
         if(!prior) {
@@ -97,9 +101,10 @@ function openStudio(db, readOwnPainting, now) {
         return read(who,id);
       });
     },
-    revoke(who,id,guest) {
+    revoke(who,id,guest,{epoch}={}) {
       return tx(()=>{
         if(access(who,id).owner!==who || !validId(guest) || guest===who) return missing();
+        requireMutation(who,epoch);
         removeMember.run(id,guest);
         return {revoked:true};
       });

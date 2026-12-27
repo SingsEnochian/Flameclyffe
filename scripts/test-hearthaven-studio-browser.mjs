@@ -20,6 +20,9 @@ for(const id of ['alice','bob','carol']) {
   digests[id]=createHash('sha256').update(creds[id]).digest('hex');
 }
 let now=1_700_000_000_000, db, host, browser;
+const enrollment=openHearthavenServerRooms(join(dir,'studio.sqlite'));
+for(const id of ['alice','bob','carol']) {enrollment.approve(id);enrollment.accept(id);}
+enrollment.dispose();
 async function start() {
   const app=express();
   app.use(express.json());
@@ -110,14 +113,21 @@ try {
   assert.equal(await third.page.getByLabel('Drawings',{exact:true}).locator('option').count(),0);
   assert.equal(third.mutations.length,0);
   await returned.page.evaluate(()=>globalThis.dispatchEvent(new CustomEvent('wayglass:feather',{detail:{stopped:true}})));
-  await returned.page.getByText('Feather stopped the drawing table. Your saved marks remain; this view has been locked.',{exact:true}).waitFor();
+  await returned.page.getByText('Feather paused your drawing route on the host. Saved marks remain.',{exact:true}).waitFor();
   assert.equal(await returned.page.locator('[data-studio-room]').isVisible(),false);
   assert.equal(await returned.page.getByLabel('Studio resident key').inputValue(),'');
   await returned.page.getByLabel('Studio resident key').fill(creds.alice);
   await returned.page.getByRole('button',{name:'Unlock my drawings'}).click();
   await returned.page.getByText('Feather holds the drawing table. Resume Wayglass before unlocking it again.',{exact:true}).waitFor();
-  assert.equal(returned.mutations.length,0);
+  assert.equal(returned.mutations.length,1);
+  assert.equal(db.describe('alice').status,'paused');
+  assert.equal(db.describe('bob').status,'active');
   await returned.page.evaluate(()=>globalThis.dispatchEvent(new CustomEvent('wayglass:feather',{detail:{stopped:false}})));
+  await returned.page.getByLabel('Studio resident key').fill(creds.alice);
+  await returned.page.getByRole('button',{name:'Resume my drawing route',exact:true}).click();
+  await returned.page.getByText('Your drawing route resumed. Unlock the table again.',{exact:true}).waitFor();
+  assert.equal(db.describe('alice').status,'active');
+  assert.equal(db.describe('bob').epoch,1);
   await returned.page.getByLabel('Studio resident key').fill(creds.alice);
   await returned.page.getByRole('button',{name:'Unlock my drawings'}).click();
   await returned.page.getByLabel('Drawings',{exact:true}).waitFor();

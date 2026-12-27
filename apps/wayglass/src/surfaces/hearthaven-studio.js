@@ -21,6 +21,7 @@ export function mountSharedStudio(root, { request = studioRequest, events = glob
       <form data-studio-login>
         <label>Studio resident key <input type="password" required autocomplete="off" maxlength="43" name="key"></label>
         <button class="glass-chip">Unlock my drawings</button>
+        <button type="button" class="glass-chip" data-studio-resume>Resume my drawing route</button>
       </form>
       <div data-studio-room hidden>
         <label for="wg-studio-drawings">Drawings</label><select id="wg-studio-drawings" data-studio-list></select>
@@ -65,7 +66,7 @@ export function mountSharedStudio(root, { request = studioRequest, events = glob
   const abort=new AbortController();
   const on=(el,event,fn)=>el.addEventListener(event,fn,{signal:abort.signal});
   let token='', current=null, local=[], pointer=null, pending=null, retry=null, pendingCreate=null;
-  let held=doc.documentElement?.dataset?.runeHeld==='true';
+  let held=doc.documentElement?.dataset?.runeHeld==='true', epoch=null, lifecycleOperation=0;
   const setStatus=value=>{status.textContent=value;};
   function render() {
     svg.replaceChildren(); q('marks').replaceChildren();
@@ -97,13 +98,13 @@ export function mountSharedStudio(root, { request = studioRequest, events = glob
     if(local.length) draw({points:local,color:form.elements.pigment.value,density:.8,spread:.3},svg,.6);
   }
   function show(canvas) {
-    current=canvas; local=[]; retry=null; pointer=null; form.elements.words.value='';
+    current=canvas; epoch=canvas.epoch; local=[]; retry=null; pointer=null; form.elements.words.value='';
     work.hidden=false;q('title').textContent=canvas.title;
     q('time').textContent='Revision '+canvas.revision+' · '+canvas.elapsedMinutes+' minutes since this table opened';
     render();
   }
   function clear() {
-    pending?.abort();pending=null;token='';current=null;local=[];pointer=null;retry=null;pendingCreate=null;
+    pending?.abort();pending=null;token='';epoch=null;current=null;local=[];pointer=null;retry=null;pendingCreate=null;
     login.reset();create.reset();form.reset();list.replaceChildren();render();
     room.hidden=true;work.hidden=true;login.hidden=false;
     q('title').textContent='';q('time').textContent='';setStatus('');
@@ -119,6 +120,7 @@ export function mountSharedStudio(root, { request = studioRequest, events = glob
     finally { if(pending===controller) pending=null; }
   }
   function setList(value) {
+    epoch=value.lifecycle?.epoch;
     list.replaceChildren(...value.drawings.map(d=>{
       const option=doc.createElement('option');option.value=d.id;option.textContent=d.title;return option;
     }));
@@ -131,7 +133,20 @@ export function mountSharedStudio(root, { request = studioRequest, events = glob
     void run(async(call,signal)=>{
       const result=await call('');
       if(signal.aborted) return;
+      if(result.lifecycle?.status!=='active') {clear();setStatus('Your drawing route is paused or unavailable. Use Resume my drawing route for a paused room.');return;}
       setList(result);room.hidden=false;login.hidden=true;setStatus('Choose a drawing, or start one.');
+    });
+  });
+  on(q('resume'),'click',()=>{
+    if(held || pending) {login.reset();return;}
+    token=login.elements.key.value.trim();login.reset();
+    void run(async(call,signal)=>{
+      const state=await call('/lifecycle');
+      if(signal.aborted) return;
+      if(state.status!=='paused') {clear();setStatus('This route is already active or requires a host offer. No room was changed.');return;}
+      const result=await call('/lifecycle/resume',{method:'POST',body:{epoch:state.epoch}});
+      if(signal.aborted) return;
+      clear();setStatus(result.status==='active'?'Your drawing route resumed. Unlock the table again.':'The host did not confirm resume.');
     });
   });
   on(q('lock'),'click',()=>{clear();login.elements.key.focus()});
@@ -149,7 +164,7 @@ export function mountSharedStudio(root, { request = studioRequest, events = glob
     const signature=JSON.stringify(input);
     if(pendingCreate?.signature!==signature) pendingCreate={signature,id:globalThis.crypto.randomUUID()};
     void run(async(call,signal)=>{
-      const canvas=await call('',{method:'POST',body:{...input,requestId:pendingCreate.id}});
+      const canvas=await call('',{method:'POST',body:{...input,epoch,requestId:pendingCreate.id}});
       if(signal.aborted) return;
       if(![...list.options].some(o=>o.value===canvas.id)) {
         const option=doc.createElement('option');option.value=canvas.id;option.textContent=canvas.title;list.prepend(option);
@@ -190,13 +205,24 @@ export function mountSharedStudio(root, { request = studioRequest, events = glob
     const signature=JSON.stringify(stroke), path='/'+encodeURIComponent(current.id)+'/strokes';
     if(retry?.signature!==signature) retry={signature,id:globalThis.crypto.randomUUID()};
     void run(async(call,signal)=>{
-      const result=await call(path,{method:'POST',body:{requestId:retry.id,strokes:[stroke]}});
+      const result=await call(path,{method:'POST',body:{requestId:retry.id,strokes:[stroke],epoch}});
       if(!signal.aborted) {show(result);setStatus('Your mark was saved to your layer.');}
     });
   });
   const onFeather=event=>{
     held=event.detail?.stopped===true;
-    if(held) {clear();setStatus('Feather stopped the drawing table. Your saved marks remain; this view has been locked.');}
+    if(held) {
+      const key=token, operation=++lifecycleOperation;
+      clear();
+      if(!key) {setStatus('Feather locked this view. No unlocked host route was available to pause.');return;}
+      setStatus('Feather locked this view. Waiting for the host pause receipt…');
+      void request(key,'/lifecycle/pause',{method:'POST',body:{}}).then(result=>{
+        if(operation!==lifecycleOperation || !held || abort.signal.aborted) return;
+        setStatus(result.status==='paused'?'Feather paused your drawing route on the host. Saved marks remain.':'This view is locked; host pause was not confirmed.');
+      }).catch(()=>{
+        if(operation===lifecycleOperation && held && !abort.signal.aborted) setStatus('This view is locked; host pause could not be verified.');
+      });
+    } else lifecycleOperation++;
   };
   events.addEventListener?.('wayglass:feather',onFeather);
   return ()=>{events.removeEventListener?.('wayglass:feather',onFeather);abort.abort();clear();};
