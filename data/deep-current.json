@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-27T09:09:48.019Z",
+  "generated_at": "2026-12-27T16:27:01.534Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-27T04:00",
-    "sky": "Night",
+    "time": "2026-12-27T11:15",
+    "sky": "Day",
     "current": {
-      "time": "2026-12-27T04:00",
+      "time": "2026-12-27T11:15",
       "interval": 900,
-      "temperature_2m": 54.1,
-      "relative_humidity_2m": 93,
-      "is_day": 0,
+      "temperature_2m": 63.1,
+      "relative_humidity_2m": 94,
+      "is_day": 1,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 3,
       "cloud_cover": 100,
-      "pressure_msl": 1023.8,
-      "wind_speed_10m": 6.1,
-      "wind_direction_10m": 342
+      "pressure_msl": 1018.4,
+      "wind_speed_10m": 3.4,
+      "wind_direction_10m": 33
     }
   },
   "space_weather": {
     "kp": {
-      "value": 1.33,
-      "time_tag": "2026-12-27T06:00:00",
-      "a_running": 5
+      "value": 1,
+      "time_tag": "2026-12-27T12:00:00",
+      "a_running": 4
     },
     "solar_wind": {
-      "time_tag": "2026-12-27T09:05:00Z",
-      "bz": 3,
-      "bt": 6,
+      "time_tag": "2026-12-27T16:22:00Z",
+      "bz": -2,
+      "bt": 5,
       "density": null,
-      "speed": 410
+      "speed": 373
     }
   },
   "moon": {
-    "age_days": 17.94,
-    "illumination": 89,
+    "age_days": 18.24,
+    "illumination": 86.9,
     "name": "Waning Gibbous"
   },
   "field": {
-    "P": 0.5799999999999994,
+    "P": 0.5799999999999997,
     "C": 0.2538095238095239,
-    "R": 0.8233333333333333,
-    "E": 0.6926923076923077,
-    "M": 0.89,
-    "A": 0.38,
+    "R": 0.7275,
+    "E": 0.722967032967033,
+    "M": 0.8690000000000001,
+    "A": 0.6,
     "Q": null,
-    "dpdt": 0.8233333333333333,
+    "dpdt": 0.7275,
     "dynamic_axes": [
       "P",
       "C",
