@@ -1,0 +1,29 @@
+name: Hearthaven Worldseed
+on:
+  push:
+    branches: ['wayglass/hearthaven-worldseed-001']
+  pull_request:
+    paths: ['experiments/hearthaven-worldseed/**', '.github/workflows/hearthaven-worldseed.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node experiments/hearthaven-worldseed/world.test.mjs
+  renderer:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: godot --headless --path experiments/hearthaven-worldseed/godot --editor --import --quit
+      - run: godot --headless --path experiments/hearthaven-worldseed/godot --quit-after 120
+  integration-gate:
+    needs: [runtime, renderer]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Prototype smoke gates passed; multiplayer and device acceptance remain separate.'
