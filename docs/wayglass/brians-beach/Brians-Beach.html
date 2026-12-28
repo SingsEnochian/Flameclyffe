@@ -1,0 +1,68 @@
+<!doctype html><html lang=en-GB><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Brian’s Beach · Hearthaven</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1c30;color:#fff6de;font:16px/1.45 system-ui}canvas,main{position:fixed;inset:0;width:100%;height:100%}main{display:flex;flex-direction:column;justify-content:space-between;padding:max(22px,env(safe-area-inset-top)) 5vw max(24px,env(safe-area-inset-bottom));background:linear-gradient(#05112166,transparent 34%,transparent 64%,#051423cc);pointer-events:none}button,input,dialog,select{pointer-events:auto;font:inherit;color:inherit}button,select{background:#10283ad9;border:1px solid #fff4da55;border-radius:30px;padding:10px 17px;min-height:44px;cursor:pointer;font-size:14px}button:hover,button:focus-visible{background:#30536b}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}small{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.21em;color:#f4d9aa}h1,h2{font:normal clamp(36px,5vw,74px)/1.1 Georgia,serif;margin:14px 0}h2{font-size:32px}header{align-items:start;text-shadow:0 2px 14px #001}footer{display:flex;justify-content:space-between;gap:15px;align-items:end;flex-wrap:wrap}#height{font:32px Georgia}#read{font-size:14px;margin-top:5px}dialog{background:#0d2636;color:#fff3dc;border:1px solid #e6d0a955;border-radius:20px;width:min(530px,94vw);max-height:90vh;max-height:90dvh;padding:24px}dialog::backdrop{background:#05162788}input{display:block;width:100%;margin:7px 0 16px;accent-color:#f8cf95;background:#091e2c;border:1px solid #adc0c966;border-radius:8px;padding:10px}input[type=range]{padding:0;height:32px}#chart{width:100%;background:#091e2c;border-radius:12px}p{font-size:15px}summary{cursor:pointer}.row{flex-wrap:wrap}#read{font-variant-numeric:tabular-nums}#show{position:fixed;right:18px;bottom:20px;opacity:.75} [hidden]{display:none!important}#pause{min-width:88px} @media(max-width:600px){main{padding:20px 4vw}button,select{padding:9px 12px;font-size:13px}small{font-size:9px}nav{width:100%;justify-content:start}#height{font-size:26px}h1{font-size:34px}dialog{padding:17px}}@media(max-height:480px){main{padding:10px 3vw}h1{font-size:27px;margin:0}#height{font-size:22px}footer{flex-wrap:nowrap}nav{width:auto}}
+</style>
+<canvas id=sea aria-label="An illustrated twilight shore with a lighthouse and two moons. The waterline follows the model tide."></canvas>
+<main><header><div><small>✧ &nbsp; Wayglass &nbsp; / &nbsp; Hearthaven</small><h1>Brian’s Beach</h1></div><button id=quiet>Just sit</button></header>
+<footer><div><div id=height></div><div id=read></div></div><nav><button id=pause>Pause</button><button id=table>Tide table</button><button id=card>Return card</button></nav></footer></main>
+<button id=show hidden>Show controls</button>
+<dialog id=tides><div class=row><small>On the door</small><button onclick="this.closest('dialog').close()">Close</button></div>
+<h2>One thing changed</h2>
+<p>Give the beach a second moon of the same rock, half as wide and half as far away. Both look equally large. Each raises the same tide on its own.</p>
+<div class=row><select id=count aria-label="Moon count"><option value=2>Two moons</option><option value=1>One moon</option></select><select id=speed aria-label="Passage of time"><option value=1>1 hour / min</option><option value=12>12 hours / min</option><option value=144>6 days / min</option><option value=0>Hold time</option></select></div>
+<p id=clock></p><svg id=chart viewBox="0 0 420 125" role=img aria-label="Daily tide, midnight to midnight, with a mark for the current time"><path d="M0 59H420" stroke="#ffffff44"/><path id=curve fill=none stroke="#8cddd7" stroke-width="2"/><circle id=point r="5" fill="#ffd297"/><g fill="#ddd" font-size="11"><text x="6" y="119">00</text><text x="202" y="119">12</text><text x="395" y="119">24</text></g></svg>
+<div id=range></div><label>Day of the year<input id=day type=range min=1 max=365 value=1></label><label>Time of day<input id=minute type=range min=0 max=1439 value=0></label>
+<div class=row><button id=peak>Largest range</button><button id=low>Quietest day</button></div>
+<details><summary>How the sea works</summary><p>Brian (@MrBrianFish), Hearthaven invitation #721, 28 December 2026. The sky is an illustration. The waterline uses a calculated equilibrium tide at the equator, with circular orbits, no continents and no ocean lag.</p><p>For each body add A cos(4πt(1 + 1/365.256 − 1/P)), where A = ¾ (mass / Earth mass) (R / distance)³ R. Time t is in solar days from an aligned high tide. R = 6,371 km. Lunar mass ratio 0.0123, distance 384,400 km, P = 27.32166 days. Divide these by 8, 2 and √8 for the second moon. Solar ratio 332,946, distance 149,597,870 km, P = 365.256 days.</p><p>Daily ranges sample every minute over 365 days. The two lunar tides cycle together every 7.47 days. The Sun shifts the quietest water. The clock holds at year’s end.</p></details></dialog>
+<dialog id=notes><div class=row><small>Hearthaven · Private</small><button onclick="this.closest('dialog').close()">Close</button></div><h2>Something of home</h2><p>Before you leave, write two things about home and one thing you haven’t checked. On your return, look at all three.</p>
+<label>One thing I know<input maxlength=300></label><label>Another thing I know<input maxlength=300></label><label>Something I left open<input maxlength=300></label><p id=status></p><button id=clearCard>Clear card</button></dialog>
+<script>
+const $=s=>document.querySelector(s),C=$('#sea'),ctx=C.getContext('2d'),B=document.createElement('canvas'),b=B.getContext('2d'),pi=Math.PI,tau=2*pi,{sin,cos}=Math;
+const A=(m,d)=>.75*m*(6371/d)**3*6371e5,L=A(.0123,384400),S=A(332946,149597870),P=27.32166,Q=P/Math.sqrt(8);
+function tide(t,n){let f=p=>cos(4*pi*t*(1+1/365.256-1/p));return L*(f(P)+(n===2?f(Q):0))+S*cos(4*pi*t)}
+let n=2,t=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=still?0:1,phase=0,cache=new Map(),last='',dirty=true;
+function daily(d){let k=n*400+d;if(!cache.has(k)){let lo=Infinity,hi=-Infinity,path='';for(let i=0;i<1440;i++){let h=tide(d+i/1440,n);lo=Math.min(lo,h);hi=Math.max(hi,h);if(i%8===0)path+=(i?'L':'M')+(420*i/1440).toFixed(1)+' '+(59-.75*h).toFixed(2)}cache.set(k,{lo,hi,path,r:hi-lo})}return cache.get(k)}
+function update(){let d=Math.floor(t),m=Math.floor((t-d)*1440+.00001),h=tide(t,n),time=[Math.floor(m/60),m%60].map(x=>String(x).padStart(2,'0')).join(':'),stamp='Day '+(d+1)+' · '+time+' · '+(n===2?'Two moons':'One moon');
+$('#height').textContent=(h>0?'+':'')+h.toFixed(1)+' cm · '+(tide(t+.00001,n)>tide(t-.00001,n)?'Rising':Math.abs(tide(t+.00001,n)-tide(t-.00001,n))<.000001?'High water':'Falling');$('#read').textContent=stamp;$('#pause').textContent=still?'Resume':'Pause';$('#clock').textContent=stamp;$('#day').value=d+1;$('#minute').value=m;$('#speed').value=speed;
+if(last!==n+'-'+d){last=n+'-'+d;let a=daily(d);$('#curve').setAttribute('d',a.path);$('#range').textContent='High '+a.hi.toFixed(1)+' · Low '+a.lo.toFixed(1)+' · Range '+a.r.toFixed(1)+' cm'}
+$('#point').setAttribute('cx',420*(t-d));$('#point').setAttribute('cy',59-.75*h);dirty=true}
+function seek(v){t=v;speed=0;update()}
+$('#day').oninput=e=>seek(+e.target.value-1+(t%1));$('#minute').oninput=e=>seek(Math.floor(t)+e.target.value/1440);
+$('#count').onchange=e=>{n=+e.target.value;sky();update()};$('#speed').onchange=e=>{speed=+e.target.value;if(speed)still=false;update()};
+for(let id of ['peak','low'])$('#'+id).onclick=()=>{let idx=0;for(let i=1;i<365;i++)if((daily(i).r-daily(idx).r)*(id==='peak'?1:-1)>0)idx=i;seek(idx)};
+$('#pause').onclick=()=>{still=!still;if(!still&&!speed){speed=1;if(t>=365-1/1440)t=0}update()};
+$('#table').onclick=()=>$('#tides').showModal();$('#card').onclick=()=>$('#notes').showModal();
+$('#quiet').onclick=$('#show').onclick=()=>{$('main').hidden=!$('main').hidden;$('#show').hidden=!$('main').hidden;($('main').hidden?$('#show'):$('#quiet')).focus()};
+let fields=[...document.querySelectorAll('#notes input')],key='wayglass.brian.card.v1';
+function save(read){try{if(read){let a=JSON.parse(localStorage.getItem(key)||'[]');fields.forEach((x,i)=>x.value=a[i]||'')}else localStorage.setItem(key,JSON.stringify(fields.map(x=>x.value)));$('#status').textContent='Stored in this browser only. Nothing is sent.'}catch{$('#status').textContent='Storage unavailable. This visit only.'}}
+save(true);fields.forEach(x=>x.oninput=()=>save(false));$('#clearCard').onclick=()=>{if(confirm('Clear all three entries?')){fields.forEach(x=>x.value='');save(false)}};
+let W,H,Y,moons,seed;function rnd(){return(seed=seed*16807%2147483647)/2147483647}
+function dot(g,x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+function glow(g,x,y,r,col){let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,'transparent');dot(g,x,y,r,a)}
+function grad(g,y,z,cols){let a=g.createLinearGradient(0,y,0,z);cols.forEach((c,i)=>a.addColorStop(i/(cols.length-1),c));return a}
+function sky(){
+W=C.width=B.width=Math.min(1600,Math.round(innerWidth*Math.min(2,devicePixelRatio)));H=C.height=B.height=Math.round(W*innerHeight/innerWidth);Y=H*.525;seed=721;
+b.fillStyle=grad(b,0,Y,['#091830','#193858','#456187','#ac8596','#ffc28c']);b.fillRect(0,0,W,H);
+for(let i=0;i<800;i++)dot(b,rnd()*W,rnd()*Y*.8,rnd()**4*1.7+.25,'rgba(255,242,215,'+rnd()*.8+')');
+let r=Math.min(H,W)*.046;moons=[[.61,.29,'#ffebc0'],[.78,.19,'#d3f8ff']].slice(0,n);
+for(let [u,v,c] of moons){let x=u*W,y=v*H;glow(b,x,y,5*r,c+'65');glow(b,x,y,1.6*r,c);dot(b,x,y,r,c);for(let i=0;i<170;i++){let a=rnd()*tau,l=rnd()*.84*r;dot(b,x+l*sin(a),y+l*cos(a),rnd()*.145*r,'#8669790b')}}
+for(let i=0;i<60;i++){let u=rnd()*W,v=(.64+.32*rnd())*Y;for(let j=0;j<50;j++){let l=rnd();b.fillStyle='#ffe2bb0b';b.fillRect(u+l*.19*W,v+H*(.006*sin(l*6)+rnd()*.008),W*.03,H*.0015)}}
+for(let k=0;k<3;k++){b.beginPath();b.moveTo(0,Y);for(let x=0;x<=W;x+=2){let u=x/W,z=Math.max(0,1-u*(2+k*.8))+.38*Math.max(0,1-(1-u)*6);b.lineTo(x,Y+2-z*H*(.16-.024*k+.027*sin(u*34+k)+.012*cos(u*69)+.006*rnd()))}b.lineTo(W,Y+3);b.fillStyle=['#765e78','#423f5a','#172b40'][k];b.fill()}
+let x=.166*W,y=.39*H,l=Math.min(W,H)*.012;b.fillStyle='#1b2738';b.beginPath();b.moveTo(x-l,y);b.lineTo(x+l,y);b.lineTo(x+1.8*l,Y);b.lineTo(x-1.8*l,Y);b.fill();b.fillRect(x-l*1.5,y,l*3,l*.5);b.fillRect(x-l*1.2,y-l*1.6,l*2.4,l*.5);glow(b,x,y-l*.6,l*6,'#ffb657');b.fillStyle='#fff6bc';b.fillRect(x-l*.8,y-l*1.1,l*1.6,l);dirty=true}
+function paint(){
+let g=ctx,h=tide(t,n),shore=H*(.79-h*.00123);g.drawImage(B,0,0);seed=128;
+g.fillStyle=grad(g,Y,H,['#ad8984','#69576a','#192637']);g.fillRect(0,Y,W,H-Y);
+function edge(u){return shore+H*(.044*sin(5*u+.3)+.008*sin(29*u+phase*.5)+.004*cos(59*u-phase)+.009*sin(phase))}
+g.save();g.beginPath();g.moveTo(0,Y);g.lineTo(W,Y);for(let i=400;i>=0;i--)g.lineTo(W*i/400,edge(i/400));g.closePath();g.clip();
+g.fillStyle=grad(g,Y,shore,['#e6aa86','#52778a','#154460','#216775','#60a6a3']);g.fillRect(0,Y,W,H-Y);
+for(let i=0;i<5200;i++){let u=rnd(),v=rnd()**1.6,x=u*W,y=Y+v*.42*H+sin(phase+u*21+v*80)*v*4;g.fillStyle=i%2?'#071c3933':'#b5eeed2a';g.fillRect(x,y,W*(.002+rnd()*.03),.7+v*2)}
+for(let [u,v,c] of moons.concat([[.166,.4,'#ffbe64']]))for(let i=0;i<540;i++){let z=rnd(),x=W*(u+(rnd()+rnd()-1)*(.028+.12*z)+.008*sin(phase*2+z*140));g.fillStyle=c+(i%4?'45':'a1');g.fillRect(x,Y+z*H*.3,W*rnd()*.023,1+2*z)}
+g.restore();
+for(let k=0;k<6;k++){g.beginPath();for(let i=0;i<=500;i++){let u=i/500;g.lineTo(u*W,edge(u)-H*(k*.007+.008*k*sin(4*u+phase*.4)+rnd()*.004))}g.strokeStyle=k?'#d9ffff49':'#fff9dee0';g.lineWidth=k?1.2:3;g.stroke()}
+for(let i=0;i<1600;i++){let u=rnd();dot(g,u*W,edge(u)-rnd()**3*.028*H,rnd()*1.6,'#e1fffa88')}
+for(let i=0;i<1100;i++){let u=rnd(),y=H*(.73+rnd()*.27);if(y>edge(u)+10)dot(g,u*W,y,rnd()**6*3+.3,i%2?'#101d3455':'#f5bd8c55')}
+for(let i=0;i<65;i++){let x=(i%2?rnd()*.16:1-rnd()*.13)*W,y=H*(.78+rnd()*.25),r=(rnd()**3*.065+.003)*Math.min(W,H);g.fillStyle=grad(g,y-r*.6,y,['#806779','#25283c','#101f2f']);g.beginPath();g.ellipse(x,y,r,r*.56,rnd()-.5,0,tau);g.fill()}
+dirty=false}
+let then=0;function loop(now){requestAnimationFrame(loop);if(now-then<50&&!dirty)return;let dt=Math.min(.15,(now-then)/1000);then=now;if(!still&&!document.hidden&&!$('dialog[open]')){phase+=dt*.76;if(speed){t+=dt*speed/1440;if(t>=365-1/1440){t=365-1/1440;speed=0}update()}dirty=true}if(dirty)paint()}
+window.onresize=sky;sky();update();loop(0)
+</script></html>
