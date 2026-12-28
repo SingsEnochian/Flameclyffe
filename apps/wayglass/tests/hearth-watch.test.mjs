@@ -60,3 +60,17 @@ test('registry mount, Feather, undo, return and re-entry with mock browser',asyn
  assert.equal(db[key],'broken');
  await mountWayglassSurface('wayglass:commons',root);
 });
+import {trial} from '../src/surfaces/hearth-watch.js';
+test('zero-wind matched replay preserves original and isolates preferences',()=>{
+ const log=Array(300).fill('tick');
+ const base=trial(log,false),variant=trial(log,true);
+ assert.deepEqual(base.state,replay(log));
+ assert.deepEqual([base.moves,base.shared,base.alongside],[76,76,75]);
+ assert.deepEqual([variant.moves,variant.shared,variant.alongside],[14,12,1]);
+});
+test('wind at tick 26 produces a shared step only under different traits',()=>{
+ const actions=['wind',...Array(26).fill('tick')];
+ assert.equal(trial(actions,true).together,true);
+ assert.equal(trial(actions,false).together,false);
+ assert.equal(trial(['shutter',...actions],true).shared,0);
+});

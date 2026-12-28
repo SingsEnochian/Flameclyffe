@@ -9,19 +9,34 @@ export const start = () => ({
 export function sense(s,x) {
   return s.lamps.map((v,i)=>s.shutter && (x<1.5)!==(i<1.5) ? 0 : v/(1+(i-x)**2));
 }
-export function witness(s) {
-  const [a,b]=s.keepers.map(k=>sense(s,k.x));
+// Both policies use local readings. There is no other-keeper input.
+const profiles=[
+  {floor:0.5,limit:46,travel:0,recall:3},
+  {floor:4,limit:42,travel:4,recall:1}
+];
+function sample(s,x,profile){
+  return sense(s,x).map(v=>profile && v<profile.floor ? 0 : v);
+}
+export function witness(s,distinct=false) {
+  const [a,b]=s.keepers.map((k,i)=>sample(s,k.x,distinct && profiles[i]));
   const energy=a.concat(b).reduce((n,v)=>n+v*v,0);
   return {a,b,agreement:energy ? 1-a.reduce((n,v,i)=>n+(v-b[i])**2/2,0)/(energy+1e-12) : null};
 }
 
 // Policy gets its own memory and light samples only. Dark is ambiguous.
-export function choose(k,reading) {
+export function choose(k,reading,profile=null) {
   let goal=k.goal;
+  let missed=0;
+  if(profile && goal!==null && !reading[goal]){
+    missed=(k.missed??0)+1;
+    if(missed>profile.recall){goal=null;missed=0}
+  }
+  if(profile) k={...k,goal,missed};
   if(goal===null){
     const level=reading.map((v,i)=>v*(1+(i-k.x)**2));
-    const candidates=level.map((v,i)=>({v,i})).filter(o=>o.v>0 && o.v<44);
-    candidates.sort((a,b)=>a.v-b.v || Math.abs(a.i-k.x)-Math.abs(b.i-k.x));
+    const candidates=level.map((v,i)=>({v,i})).filter(o=>o.v>0 && o.v<(profile?.limit??44));
+    const score=o=>o.v+(profile?.travel??0)*Math.abs(o.i-k.x);
+    candidates.sort((a,b)=>score(a)-score(b) || Math.abs(a.i-k.x)-Math.abs(b.i-k.x));
     goal=candidates[0]?.i ?? null;
   }
   if(goal===null) return {...k};
@@ -29,19 +44,39 @@ export function choose(k,reading) {
   return {...k,x:k.x+Math.sign(goal-k.x),goal};
 }
 
-export function step(s,action) {
+export function step(s,action) { return advance(s,action,false) }
+function advance(s,action,distinct) {
   if(action==='wind'||action==='shutter') return {...s,[action]:!s[action]};
   if(Number.isInteger(action)&&action>=0&&action<4)
     return {...s,lamps:s.lamps.map((v,i)=>i===action?(v?0:95):v)};
   if(action!=='tick') throw Error('Unknown room input');
   const lamps=s.lamps.map((v,i)=>Math.max(0,v-2-(s.wind&&(!s.shutter||i<2)?6:0)));
   const scene={...s,lamps};
-  const keepers=s.keepers.map(k=>choose(k,sense(scene,k.x)));
+  const keepers=s.keepers.map((k,i)=>{
+    const profile=distinct?profiles[i]:null;
+    return choose(k,sample(scene,k.x,profile),profile);
+  });
   // Both decide from the same instant. Only then change the light.
   keepers.forEach((k,i)=>{if(k.tended>s.keepers[i].tended) lamps[k.x]=100});
   return {...scene,tick:s.tick+1,keepers};
 }
 export function replay(log) { return log.reduce(step,start()); }
+
+// A shared journey counts only when BOTH keepers moved on this tick.
+export function track(previous,action,distinct){
+  const {state,moves,shared,alongside}=previous;
+  const next=advance(state,action,distinct);
+  const [a,b]=next.keepers;
+  const moving=a.x!==state.keepers[0].x && b.x!==state.keepers[1].x;
+  const paired=moving && a.goal===b.goal;
+  const together=paired && a.x===b.x && state.keepers[0].x===state.keepers[1].x;
+  return {state:next,moves:moves+Number(moving),shared:shared+Number(paired),
+    alongside:alongside+Number(together),paired,together};
+}
+export function trial(log,distinct){
+  return log.reduce((prev,action)=>track(prev,action,distinct),
+    {state:start(),moves:0,shared:0,alongside:0,paired:false,together:false});
+}
 
 const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
 const left=i=>145+i*170;
@@ -101,20 +136,26 @@ export function mountHearthWatch(root) {
     :focus-visible{outline:3px solid #ffc56c;outline-offset:3px}
     nav,#lights{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
     #lights button{flex:1 1 70px;padding:6px}
-    output{color:#a3e5d4}p{margin:10px 0}summary{cursor:pointer}
+    #compare{border-top:1px solid #527c83}output{color:#a3e5d4}p{margin:10px 0}summary{cursor:pointer}
   </style><article>
   <small>WAYGLASS　 /　 HEARTHAVEN</small>
   <h1>The lantern watch</h1>
   <p>Four cups wait by the sea. Two keepers tend the lamps. Close the screen, darken one side, then let the wind in.</p>
+  <nav aria-label="Choose the watch to view"><button id="original">Original pair</button><button id="distinct">Different traits</button><button id="skip">Advance 30 ticks</button></nav>
   <div id="view"></div>
   <nav><button id="dimension">Open 3D</button><label id="angle" hidden>Lean <input id="lean" type="range" min="-100" max="100" value="0"></label></nav>
   <div id="renderNote" role="status"></div><div id="lights">${repeat(4,i=>`<button data-lamp="${i}"></button>`)}</div>
   <nav><button id="go">Run watch</button><button id="tick">One tick</button><button id="wind"></button><button id="shutter"></button></nav>
   <output id="clock" aria-live="off"></output><p id="keepers"></p>
   <p id="status" role="status"></p>
+  <div id="compare"></div>
+  <details><summary>How their choices differ</summary>
+  <p>Both watches start together and receive the same taps and weather. Switch views at any moment. Each watch keeps the consequences of its own decisions. A tap toggles a lamp relative to that watch.</p>
+  <p>Teal notices readings from 0.5, seeks the dimmest lamp below 46 and remembers it through three missed readings. Amber needs 4, seeks lamps below 42 and adds four brightness units per step when ranking them, favouring shorter trips. Amber remembers through one missed reading.</p>
+  <p>Shared destination counts ticks when both move towards the same lamp. Side by side counts the subset where they also start and finish that step together. Neither can read the other's intentions. The totals cover your whole watch.</p></details>
   <details><summary>DEEP · compare sightlines</summary><p id="signals"></p>
   <p>Each lamp loses two units per tick. Wind costs six more on exposed lamps. A closed screen shelters the right side and blocks sight across the centre. Each keeper sees brightness divided by one plus squared distance in lamp spaces.</p>
-  <p>These are rule-driven inhabitants. Each remembers the dimmest visible lamp below 44, walks one space per tick and refills it on arrival. A remembered target can still be tended in darkness. A keeper with no target waits. Tap a lamp to extinguish or relight it.</p>
+  <p>These are rule-driven inhabitants. In the original pair each remembers the dimmest visible lamp below 44, walks one space per tick and refills it on arrival. A remembered target can still be tended in darkness. A keeper with no target waits. Tap a lamp to extinguish or relight it.</p>
   <p>Shared coherence compares the two light readings using Hearthgate v1.8. Two blank readings give no information. The watch starts paused and time stops on leaving. This rehearsal saves its own history in this browser.</p></details>
   <nav><button id="back">Undo last action</button><button id="save">Export watch</button><button id="return">Return to Commons</button></nav>
   </article>`;
@@ -125,6 +166,15 @@ export function mountHearthWatch(root) {
     if(!Array.isArray(saved)) throw Error();
     s=replay(saved); log=saved;
   }catch{writable=false;get('status').textContent='Storage unavailable or damaged. Original preserved. Export to keep this session.'}
+  let original=trial(log,false),different=trial(log,true),distinct=false;
+  try{distinct=localStorage.getItem(key+'.view')==='different'}catch{}
+  function select(value){
+    pause();distinct=value;
+    try{localStorage.setItem(key+'.view',value?'different':'original')}catch{}
+    paint();
+  }
+  get('original').onclick=()=>select(false);
+  get('distinct').onclick=()=>select(true);
   let live=null,closed=false;
   function fallback(message=''){
     live?.destroy();live=null;
@@ -158,6 +208,12 @@ export function mountHearthWatch(root) {
     finally{button.disabled=false}
   };
   function paint(){
+    const active=distinct?different:original;
+    s=active.state;
+    get('original').ariaPressed=String(!distinct);
+    get('distinct').ariaPressed=String(distinct);
+    const summary=(title,r)=>'<p><strong>'+title+'</strong> · Both moved '+r.moves+' times · Shared destination '+r.shared+' · Side by side '+r.alongside+'</p>';
+    get('compare').innerHTML=summary('Original',original)+summary('Different traits',different);
     if(live)live.paint(s);else get('view').innerHTML=picture(s);
     shadow.querySelectorAll('[data-lamp]').forEach((b,i)=>{
       b.textContent='Lamp '+(i+1)+' · '+s.lamps[i];
@@ -168,7 +224,8 @@ export function mountHearthWatch(root) {
     get('shutter').textContent=s.shutter?'Screen closed':'Screen open';
     get('clock').textContent='Tick '+s.tick+' · '+(timer===null?'Paused':'Watching');
     get('keepers').textContent=s.keepers.map((k,i)=>(i?'Amber':'Teal')+' at '+(k.x+1)+(k.goal===null?' · resting':' → lamp '+(k.goal+1))+' · tended '+k.tended).join('   /   ');
-    const {a,b,agreement}=witness(s);
+    if(active.paired)get('keepers').textContent+=active.together?' · Walking side by side':' · Same destination';
+    const {a,b,agreement}=witness(s,distinct);
     get('signals').textContent='Teal ['+a.map(Math.round).join(', ')+'] · Amber ['+b.map(Math.round).join(', ')+'] · Coherence '+(agreement===null?'unavailable':agreement.toFixed(4));
     get('back').disabled=!log.length;
   }
@@ -177,7 +234,13 @@ export function mountHearthWatch(root) {
     catch{writable=false;get('status').textContent='Saving stopped. Export to keep this watch.'}
     paint();
   }
-  function act(action){s=step(s,action);log.push(action);persist()}
+  function act(action,count=1){
+    for(let i=0;i<count;i++){
+      original=track(original,action,false);different=track(different,action,true);log.push(action);
+    }
+    persist();
+  }
+  get('skip').onclick=()=>{pause();act('tick',30)};
   function pause(){clearInterval(timer);timer=null;get('go').textContent='Run watch';paint()}
   get('go').onclick=()=>{
     if(timer!==null)return pause();
@@ -186,10 +249,10 @@ export function mountHearthWatch(root) {
   get('tick').onclick=()=>{pause();act('tick')};
   for(const id of ['wind','shutter'])get(id).onclick=()=>act(id);
   shadow.querySelectorAll('[data-lamp]').forEach((b,i)=>b.onclick=()=>act(i));
-  get('back').onclick=()=>{pause();log.pop();s=replay(log);persist()};
+  get('back').onclick=()=>{pause();log.pop();original=trial(log,false);different=trial(log,true);persist()};
   get('save').onclick=()=>{
     const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([JSON.stringify({version:key,math_spine:'hearthgate.math-spine/v1.8',log,state:s,witness:witness(s)})],{type:'application/json'}));
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({version:key,math_spine:'hearthgate.math-spine/v1.8',log,state:s,witness:witness(s,distinct),view:distinct?"different":"original",trials:{original,different},profiles})],{type:'application/json'}));
     link.download='hearth-watch.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
   };
   get('return').onclick=()=>{pause();globalThis.__wayglassOS.mount('wayglass:commons')};
