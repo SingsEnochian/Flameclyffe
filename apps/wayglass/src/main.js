@@ -1,3 +1,4 @@
+import { mountHearthWatch } from './surfaces/hearth-watch.js';
 import {mountWayglassSoundComposition} from './surfaces/sound-composition.js';
 import {wayglassSomaticSound} from './somatic-sound.js';
 import {wayglassStoryScoreBinding,installWayglassStoryComposition} from './story-score-binding.js';
@@ -105,6 +106,7 @@ const fullSpectrum = createWayglassSpectralField();
 
 registerWayglassSurface({surface_id:'wayglass:sound-composition',label:'Wayglass · Spatial Soundstage',mount:root=>mountWayglassSoundComposition(root,{composition:wayglassSomaticSound.composition,soundscape:wayglassSomaticSound,storyBinding:wayglassStoryScoreBinding})});
 registerWayglassSurface({surface_id:WAYGLASS_ENTRY_SURFACE,label:'Living Watercolor',mount:mountLivingWatercolorSurface});
+registerWayglassSurface({surface_id:'wayglass:hearth-watch',label:'Hearthaven · Lantern Watch',mount:mountHearthWatch});
 registerWayglassSurface({surface_id:'wayglass:mobius-nursery',label:'Möbius Nursery · Three.js',mount:mountMobiusNursery});
 registerWayglassSurface({surface_id:'wayglass:journey-before-destination',label:'Journey Before Destination',mount:mountJourneyBeforeDestinationSurface});
 registerWayglassSurface({surface_id:'wayglass:triptych-lift',label:'The Möbius Lift · Triptych navigation',mount:root=>mountWayglassTriptychLift(root,{navigate:navigateAndFocus})});
