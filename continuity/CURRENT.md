@@ -413,3 +413,32 @@ The canonical repository is `SingsEnochian/Flameclyffe`; its development branch 
 - Use [Maestro Open's machine-learning guide collection](https://open.maestrocollege.edu/how-machines-learn) as a supplementary subject map for the existing practicum, not a second course or credential. Its [catalogue](https://open.maestrocollege.edu/llms.txt) identifies 35 guides spanning data preparation, train/test separation, model fitting and evaluation. The index was inspected; individual guide content has not yet been reviewed.
 - Connect the learning to Wayglass model development: begin with a tiny reproducible learning experiment and an explicitly programmed WTL baseline. Proposed progression: authorised or synthetic examples; separated training and held-out evaluation; fit a small model; compare predictions and errors against the baseline; preserve configuration, model checkpoint and evaluation receipt. Working on a separate experiment protects existing models and resident continuity; no private conversations are training data by default. Keep Python/WTL/Kelyran and the short mastery-paced daily rhythm intact. No training, dataset collection, weight changes or curriculum advancement performed here.
 - **Withness:** the same real project can make the lessons practical. Held: inventory actual model/training assets, confirm corpus rights and compute budget, and choose the first experiment at the learner's next reachable checkpoint.
+
+
+### Academy optional fitting lab: Brian's Beach · 2026-12-28 UTC
+- Instructor preparation only; do not advance the learner automatically. Use the [pinned public simulated tides CSV](https://github.com/SingsEnochian/Flameclyffe/blob/76864dbe3000e0943c287ebbcad706225eba2a8b/docs/wayglass/brians-beach/Brians-Tides.csv) (blob `6f040ce8f20826b1a7c3d3369a0f2dcb70e4c42f`). Simple question: can the single-moon daily tidal range tell us the two-moon range? The two-moon simulator is the reference, not physical observations. Fit days 1–120, evaluate 121–180, leave 181–365 untouched until a next plan; all rows are already public. Day 153 is a known illustrative failure, not a blind discovery. No existing Wayglass weights, visitor data or LLM training involved.
+- Independently verified 365 ordered rows and computed ordinary least squares in JavaScript; Python standard-library code below was also executed and reproduced baseline MAE 26.393 cm, fitted slope 0.497740, intercept 50.981888 cm and held-out MAE 24.719 cm. Day 153: single-moon range 49.869 cm, predicted 75.804 cm, simulated two-moon range 21.662 cm. A lower average error does not imply an adequate feature set. The missing second-moon phase is a teaching hypothesis; do not present as an independent discovery.
+- Learner-facing sequence: compare one day's input and target, ask what information the model did not receive, and stop after one concrete idea if desired. Later introduce slope as a learned weight, output from the formula, and differences between fixed WTL computation and fitting. Plain Python executable (take local copy of the pinned CSV as argv[1]):
+
+```python
+import csv
+import sys
+from statistics import mean
+
+with open(sys.argv[1], newline="") as f:
+    rows = [(int(r[0]), float(r[5]), float(r[10]))
+            for r in list(csv.reader(f))[1:] if r]
+assert [r[0] for r in rows] == list(range(1,366))
+train = [r for r in rows if 1 <= r[0] <= 120]
+test = [r for r in rows if 121 <= r[0] <= 180]
+x0, y0 = mean(r[1] for r in train), mean(r[2] for r in train)
+w = sum((x-x0)*(y-y0) for _, x, y in train) / sum((x-x0)**2 for _, x, _ in train)
+b = y0-w*x0
+def mae(predict):
+    return mean(abs(predict(x)-y) for _, x, y in test)
+print(f"baseline MAE {mae(lambda x:y0):.3f} cm")
+print(f"weight {w:.6f}; intercept {b:.6f} cm; model MAE {mae(lambda x:b+w*x):.3f} cm")
+_, x, y = next(r for r in test if r[0] == 153)
+print(f"Day 153: predicted {b+w*x:.3f} cm; simulator {y:.3f} cm")
+```
+- **Withness:** the tide table provides a familiar low-stakes collaboration instead of a generic exercise. Held: learner-led session and eventual separate authorised language-model experiment. No automatic change to lesson cadence.
