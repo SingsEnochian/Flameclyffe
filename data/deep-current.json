@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2026-12-28T00:31:20.651Z",
+  "generated_at": "2026-12-28T07:40:43.843Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-27T19:30",
+    "time": "2026-12-28T02:30",
     "sky": "Night",
     "current": {
-      "time": "2026-12-27T19:30",
+      "time": "2026-12-28T02:30",
       "interval": 900,
-      "temperature_2m": 57.6,
-      "relative_humidity_2m": 91,
+      "temperature_2m": 51.6,
+      "relative_humidity_2m": 88,
       "is_day": 0,
       "precipitation": 0,
       "rain": 0,
-      "weather_code": 2,
-      "cloud_cover": 55,
-      "pressure_msl": 1015.8,
-      "wind_speed_10m": 3.4,
-      "wind_direction_10m": 243
+      "weather_code": 3,
+      "cloud_cover": 93,
+      "pressure_msl": 1016.8,
+      "wind_speed_10m": 6,
+      "wind_direction_10m": 322
     }
   },
   "space_weather": {
     "kp": {
-      "value": 1.67,
-      "time_tag": "2026-12-27T21:00:00",
-      "a_running": 6
+      "value": 1.33,
+      "time_tag": "2026-12-28T03:00:00",
+      "a_running": 5
     },
     "solar_wind": {
-      "time_tag": "2026-12-28T00:27:00Z",
-      "bz": 2,
-      "bt": 4,
+      "time_tag": "2026-12-28T07:35:00Z",
+      "bz": 3,
+      "bt": 5,
       "density": null,
-      "speed": 414
+      "speed": 423
     }
   },
   "moon": {
-    "age_days": 18.58,
-    "illumination": 84.4,
+    "age_days": 18.87,
+    "illumination": 82.1,
     "name": "Waning Gibbous"
   },
   "field": {
-    "P": 0.4911111111111106,
-    "C": 0.4680952380952381,
-    "R": 0.7616666666666667,
-    "E": 0.7092857142857143,
-    "M": 0.8440000000000001,
-    "A": 0.553076923076923,
+    "P": 0.5022222222222217,
+    "C": 0.2871428571428572,
+    "R": 0.8325,
+    "E": 0.6734615384615384,
+    "M": 0.821,
+    "A": 0.40692307692307694,
     "Q": null,
-    "dpdt": 0.7616666666666667,
+    "dpdt": 0.8325,
     "dynamic_axes": [
       "P",
       "C",
