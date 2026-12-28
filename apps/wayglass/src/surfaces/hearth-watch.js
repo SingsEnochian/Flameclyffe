@@ -106,7 +106,9 @@ export function mountHearthWatch(root) {
   <small>WAYGLASS　 /　 HEARTHAVEN</small>
   <h1>The lantern watch</h1>
   <p>Four cups wait by the sea. Two keepers tend the lamps. Close the screen, darken one side, then let the wind in.</p>
-  <div id="view"></div><div id="lights">${repeat(4,i=>`<button data-lamp="${i}"></button>`)}</div>
+  <div id="view"></div>
+  <nav><button id="dimension">Open 3D</button><label id="angle" hidden>Lean <input id="lean" type="range" min="-100" max="100" value="0"></label></nav>
+  <div id="renderNote" role="status"></div><div id="lights">${repeat(4,i=>`<button data-lamp="${i}"></button>`)}</div>
   <nav><button id="go">Run watch</button><button id="tick">One tick</button><button id="wind"></button><button id="shutter"></button></nav>
   <output id="clock" aria-live="off"></output><p id="keepers"></p>
   <p id="status" role="status"></p>
@@ -123,8 +125,40 @@ export function mountHearthWatch(root) {
     if(!Array.isArray(saved)) throw Error();
     s=replay(saved); log=saved;
   }catch{writable=false;get('status').textContent='Storage unavailable or damaged. Original preserved. Export to keep this session.'}
-  function paint(){
+  let live=null,closed=false;
+  function fallback(message=''){
+    live?.destroy();live=null;
+    get('dimension').textContent='Open 3D';get('angle').hidden=true;
+    get('renderNote').textContent=message;
     get('view').innerHTML=picture(s);
+  }
+  get('dimension').onclick=async()=>{
+    if(live)return fallback();
+    const button=get('dimension');button.disabled=true;
+    get('renderNote').textContent='Preparing the room…';
+    try{
+      const {stage}=await import('./hearth-stage.js');
+      const response=await fetch(import.meta.env.BASE_URL+'Hearthaven.glb');
+      if(!response.ok)throw Error('Missing asset');
+      const bytes=await response.arrayBuffer();
+      if(closed)return;
+      const next=await stage(get('view'),bytes,()=>fallback('Graphics context lost. The watch continues in 2D.'));
+      if(closed){next.destroy();return}
+      live=next;button.textContent='Show 2D';get('angle').hidden=false;get('renderNote').textContent='';
+      const slider=get('lean');
+      slider.oninput=()=>live?.lean(Number(slider.value)/100);
+      live.canvas.onpointerdown=e=>live?.canvas.setPointerCapture(e.pointerId);
+      live.canvas.onpointermove=e=>{
+        if(!live?.canvas.hasPointerCapture(e.pointerId))return;
+        const rect=live.canvas.getBoundingClientRect();
+        slider.value=Math.round(200*(e.clientX-rect.left)/rect.width-100);slider.oninput();
+      };
+      live.paint(s);slider.oninput();
+    }catch(err){if(!closed)fallback('3D needs WebGL 2 and Hearthaven.glb. Your watch remains available in 2D.')}
+    finally{button.disabled=false}
+  };
+  function paint(){
+    if(live)live.paint(s);else get('view').innerHTML=picture(s);
     shadow.querySelectorAll('[data-lamp]').forEach((b,i)=>{
       b.textContent='Lamp '+(i+1)+' · '+s.lamps[i];
       b.setAttribute('aria-label',(s.lamps[i]?'Extinguish':'Relight')+' lamp '+(i+1)+', level '+s.lamps[i]);
@@ -164,7 +198,7 @@ export function mountHearthWatch(root) {
   globalThis.addEventListener('wayglass:feather-request',pause);
   paint();
   return {surface_id:'wayglass:hearth-watch',destroy(){
-    clearInterval(timer);
+    closed=true;live?.destroy();clearInterval(timer);
     document.removeEventListener('visibilitychange',hide);
     globalThis.removeEventListener('wayglass:feather-request',pause);
     host.remove();
