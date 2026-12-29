@@ -4,6 +4,10 @@ var camera: Camera3D
 var status: Label
 var revision := 0
 var busy := false
+var pending := Vector3.ZERO
+var in_flight := Vector3.ZERO
+var connected := false
+var key := OS.get_environment("WORLDSEED_KEY")
 var http: HTTPRequest
 func block(parent: Node3D, pos: Vector3, dimensions: Vector3, colour: Color):
 	var mesh := MeshInstance3D.new()
@@ -59,24 +63,45 @@ func _ready():
 func refresh():
 	if busy: return
 	busy = true
-	status.text = "Connecting to Worldseed..."
+	if not connected: status.text = "Connecting to Worldseed..."
 	if http.request("http://127.0.0.1:8765/world") != OK:
 		busy = false
 func move_chair(delta: Vector3):
-	if busy: return
-	var p := chair.position + delta
+	pending += delta
+	send_pending()
+func send_pending():
+	if busy or not connected or pending == Vector3.ZERO: return
+	var p := chair.position + pending
+	in_flight = pending
+	pending = Vector3.ZERO
 	busy = true
 	var body := JSON.stringify({"position":[p.x,p.y,p.z],"revision":revision})
-	if http.request("http://127.0.0.1:8765/move",["Content-Type: application/json"],HTTPClient.METHOD_POST,body) != OK:
+	var headers := ["Content-Type: application/json","X-Worldseed-Key: " + key]
+	if http.request("http://127.0.0.1:8765/move",headers,HTTPClient.METHOD_POST,body) != OK:
 		busy = false
+		connected = false
 func receive(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray):
 	busy = false
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
-		status.text = "World unavailable or action stale"
+	var sent := in_flight
+	in_flight = Vector3.ZERO
+	if result != HTTPRequest.RESULT_SUCCESS:
+		connected = false
+		status.text = "World unavailable"
+		return
+	if code == 401:
+		pending = Vector3.ZERO
+		status.text = "The chair stays put: this visitor has no key"
+		return
+	if code != 200:
+		# Refused, so nothing moved: keep the taps and try again after the next refresh.
+		pending += sent
+		connected = false
 		return
 	var data = JSON.parse_string(body.get_string_from_utf8())
 	if not data is Dictionary: return
 	var p = data.objects.chair
 	chair.position = Vector3(p[0],p[1],p[2])
 	revision = int(data.revision)
-	status.text = "Hearthaven | revision %d" % revision
+	connected = true
+	if not status.text.begins_with("The chair stays put"): status.text = "Hearthaven | revision %d" % revision
+	send_pending()
