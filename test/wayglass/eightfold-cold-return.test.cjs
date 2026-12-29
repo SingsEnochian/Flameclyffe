@@ -38,6 +38,21 @@ function makeGate() {
 }
 function clone(x) { return structuredClone(x); }
 
+test('duplicate departure never replaces conflicting evidence and leaves no temporary files', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(),'wayglass-immutable-'));
+  try {
+    const store = createDepartureStore({directory});
+    const original = makeDeparture();
+    const saved = store.save(original);
+    const name = saved.storage_id + '.json';
+    assert.equal(store.save(original).storage_id, saved.storage_id);
+    fs.writeFileSync(path.join(directory,name), 'conflicting evidence');
+    assert.throws(() => store.save(original), /integrity failure/);
+    assert.equal(fs.readFileSync(path.join(directory,name),'utf8'), 'conflicting evidence');
+    assert.deepEqual(fs.readdirSync(directory), [name]);
+  } finally { fs.rmSync(directory,{recursive:true,force:true}); }
+});
+
 test('cold Return survives new store process, retains stop, and checks world entry', () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(),'wayglass-gate7-'));
   try {

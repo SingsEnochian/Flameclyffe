@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {assessQuantumExecution} from '../src/premaqc-contract.js';
+const base={receipt_id:'fixture-1',source_ref:'synthetic-test-fixture',mode:'simulation',status:'completed',shots:10,counts:{'00':5,'11':5}};
+test('simulation counts and provenance',()=>{const r=assessQuantumExecution(base,{authorised:true});assert.equal(r.next,'evaluate-measurements');assert.equal(r.source_verified,false);assert.equal(r.qualia_inferred,false);assert.equal(r.axes_modified,false);});
+test('reject inconsistent counts',()=>assert.throws(()=>assessQuantumExecution({...base,shots:11})));
+test('hardware requires identifiers',()=>assert.throws(()=>assessQuantumExecution({...base,mode:'hardware'})));
+test('failed backend permits investigation, not automatic submission',()=>assert.equal(assessQuantumExecution({...base,mode:'hardware',backend:'fixture-backend',job_id:'fixture-job',status:'failed',error_code:1517},{authorised:true}).next,'inspect-equivalent-circuit-and-target'));
+test('Feather and absent authority hold',()=>{assert.equal(assessQuantumExecution(base,{authorised:true,feather:true}).next,'hold');assert.equal(assessQuantumExecution(base).next,'hold');});
+test('pending receipt awaits evidence',()=>assert.equal(assessQuantumExecution({...base,status:'pending'},{authorised:true}).next,'await-receipt'));
+test('DEEP schema exposes matching receipt vocabulary',()=>{const s=JSON.parse(readFileSync(new URL('../../../starwell/deep-observer/schemas/premaqc-state-v2.schema.json',import.meta.url)));assert.deepEqual(s.properties.quantum_execution.properties.mode.enum,['simulation','hardware']);assert.equal(s.$defs.qualiaReport.properties.inferred.const,false);});

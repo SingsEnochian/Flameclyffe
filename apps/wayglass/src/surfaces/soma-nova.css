@@ -1,0 +1,16 @@
+.wg-soma-nova{min-height:100%;padding:clamp(20px,3vw,42px);gap:clamp(22px,3vw,38px);color:#ebf1e9;background:radial-gradient(ellipse at 20% 5%,#3934526e,transparent 58%),#0c1420}
+.wg-soma-head{max-width:68ch}
+.wg-soma-head h1{margin:.12em 0;font:400 clamp(2.8rem,6vw,5rem)/1 Georgia,serif;letter-spacing:-.05em}
+.wg-soma-head p:last-child{color:#c9d9d4;line-height:1.5}
+.wg-soma-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:clamp(22px,4vw,54px);align-items:start}
+.wg-soma-guide,.wg-soma-editor{display:grid;gap:12px;min-width:0}
+.wg-soma-guide h2{margin:0;font:400 1.65rem Georgia,serif}
+.wg-soma-guide p{margin:0 0 10px;color:#c4d4cf;line-height:1.45}
+.wg-soma-nova label{font-size:.86rem;color:#e9d9b9}
+.wg-soma-nova input,.wg-soma-nova select,.wg-soma-nova textarea{width:100%;min-height:44px;padding:11px 13px;border:1px solid #b4cfc780;border-radius:9px;background:#101e2a;color:#f4f2e9;font:inherit}
+.wg-soma-nova textarea{min-height:290px;resize:vertical;font: .86rem/1.5 ui-monospace,Consolas,monospace}
+.wg-soma-nova :is(input,select,textarea,button,summary):focus-visible{outline:3px solid #f4d99b;outline-offset:2px}
+.wg-soma-actions{display:flex;flex-wrap:wrap;gap:9px}.wg-soma-actions button,.wg-soma-guide button{min-height:44px}
+.wg-soma-nova [data-status]{margin:0;color:#cfe5da;line-height:1.4}
+.wg-soma-receipt{border-top:1px solid #b4cfc74a;padding-top:10px}.wg-soma-receipt summary{cursor:pointer;color:#e9d9b9}.wg-soma-receipt pre{max-height:35vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.75rem}
+@media(max-width:760px){.wg-soma-layout{grid-template-columns:minmax(0,1fr)}.wg-soma-nova{padding:20px}}

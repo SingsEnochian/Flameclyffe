@@ -165,6 +165,7 @@ function startServer(configInput) {
     ...process.env,
     PORT: String(PORT),
     FONTFORGE_PORT: String(FONTFORGE_PORT),
+    WAYGLASS_PASSWORDLESS_LOCAL: process.env.WAYGLASS_PASSWORDLESS_LOCAL ?? '1',
     HEARTHGATE_DATA_DIR: DATA_DIR,
   };
 

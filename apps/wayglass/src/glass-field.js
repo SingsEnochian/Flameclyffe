@@ -329,6 +329,21 @@ const FRAGMENT = `
     float doubleFire = semanticEdge * max(0.0, -uCanonState) * (0.04 + uEnergy * 0.12);
     colour += labradorite(strata + 1.6, doubleFire);
 
+    // Atmospheric descendants of the mineral optical field.
+    // Artistic thin-film and ice-scattering approximations, not physical telemetry.
+    vec2 cloudP = p * vec2(1.5, 5.0);
+    cloudP.y += 0.55 * sin(p.x * 3.1 + uTime * 0.018);
+    float cloudDensity = smoothstep(0.42, 0.77, fbm(cloudP + vec2(uTime * 0.012, 0.0)));
+    float cloudDepth = cloudDensity * (0.35 + opticalThickness * 0.65);
+    float transmission = exp(-cloudDepth * 1.6);
+    float phase = strata + angle * 0.65 + cloudDepth * 8.0;
+    vec3 cloudPearl = mix(vec3(0.78, 0.76, 0.69), labradorite(phase, 1.0), 0.42);
+    float cloudNacre = (1.0 - transmission) * (0.025 + uEnergy * 0.12);
+    float iceWave = pow(0.5 + 0.5 * sin(cloudP.y * 13.0 + mineral * 8.0), 7.0);
+    float iceDensity = cloudDensity * iceWave * (0.035 + uEnergy * 0.11);
+    vec3 noctilucent = mix(vec3(0.09, 0.36, 0.75), vec3(0.65, 0.86, 1.0), iceWave);
+    colour += cloudPearl * cloudNacre + noctilucent * iceDensity;
+
     // Stone-black falloff gives the field architectural weight.
     float vignette = (1.0-smoothstep(0.12, 1.12, length(p * vec2(0.78, 1.0))));
     colour *= 0.58 + vignette * 0.42;
@@ -395,7 +410,7 @@ const FRAGMENT = `
   }
 `;
 
-export function installWayglassField({ host = document.body } = {}) {
+export function installWayglassField({ host = document.body, lowPower = false } = {}) {
   if (!host || typeof document === 'undefined') return null;
 
   const canvas = document.createElement('canvas');
@@ -406,9 +421,9 @@ export function installWayglassField({ host = document.body } = {}) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !lowPower,
     alpha: false,
-    powerPreference: 'default',
+    powerPreference: lowPower ? 'low-power' : 'default',
   }); } catch {
     canvas.remove();
     host.dataset.wayglassField = 'css-fallback';
@@ -424,7 +439,7 @@ export function installWayglassField({ host = document.body } = {}) {
     console.error('Wayglass optical shader failed', detail);
     host.dispatchEvent(new CustomEvent('wayglass:optical-error',{bubbles:true,detail:{message:detail}}));
   };
-  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 1.6));
+  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, lowPower ? 1 : 1.6));
 
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
@@ -652,9 +667,10 @@ export function installWayglassField({ host = document.body } = {}) {
   }
   const motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   let reduceMotion = motionPreference?.matches === true;
-  let motionEnabled = true;
-  let featherHeld = false;
-  const still = () => reduceMotion || !motionEnabled || featherHeld || document.hidden;
+  let motionEnabled = document.documentElement.dataset.wgMotion !== 'off';
+  let featherHeld = document.documentElement.dataset.runeHeld === 'true';
+  let contextLost = false;
+  const still = () => reduceMotion || !motionEnabled || featherHeld || document.hidden || contextLost;
   const pointerTarget = new THREE.Vector2(0.68, 0.3);
   let frame = 0;
   let alive = true;
@@ -670,6 +686,7 @@ export function installWayglassField({ host = document.body } = {}) {
   let velocityTarget = 0;
 
   function resize() {
+    if (!alive || contextLost || document.hidden) return;
     const width = Math.max(1, globalThis.innerWidth || 1);
     const height = Math.max(1, globalThis.innerHeight || 1);
     renderer.setSize(width, height, false);
@@ -783,9 +800,10 @@ export function installWayglassField({ host = document.body } = {}) {
     sampleJewel();
   }
 
+  let lastDraw = -Infinity;
   function animate(time) {
     if (!alive || still()) { frame = 0; return; }
-    render(time);
+    if (!lowPower || time-lastDraw >= 1000/30) { lastDraw=time; render(time); }
     frame = requestAnimationFrame(animate);
   }
 
@@ -862,7 +880,7 @@ export function installWayglassField({ host = document.body } = {}) {
   function syncMotion() {
     previousTime = null;
     if (frame) { cancelAnimationFrame(frame); frame = 0; }
-    render();
+    if (alive && !contextLost && !document.hidden) render();
     if (alive && !still()) frame = requestAnimationFrame(animate);
   }
   function onMotionPreference(event) { reduceMotion = event.matches === true; syncMotion(); }
@@ -886,6 +904,10 @@ export function installWayglassField({ host = document.body } = {}) {
   globalThis.addEventListener?.('wayglass:material-wake', wake);
   document.addEventListener('pointerdown',instrumentWake,{passive:true});
   document.addEventListener('focusin',instrumentWake);
+  function onContextLost(event) { event.preventDefault(); contextLost=true; host.dataset.wayglassField='context-lost'; syncMotion(); }
+  function onContextRestored() { if (!alive) return; contextLost=false; opticalFailure=false; resize(); syncMotion(); }
+  canvas.addEventListener('webglcontextlost',onContextLost);
+  canvas.addEventListener('webglcontextrestored',onContextRestored);
   resize();
   if (!still()) frame = requestAnimationFrame(animate);
 
@@ -894,7 +916,10 @@ export function installWayglassField({ host = document.body } = {}) {
       wake({ detail: { strength } });
     },
     destroy() {
+      if (!alive) return;
       alive = false;
+      canvas.removeEventListener('webglcontextlost',onContextLost);
+      canvas.removeEventListener('webglcontextrestored',onContextRestored);
       cancelAnimationFrame(frame);
       motionPreference?.removeEventListener?.('change', onMotionPreference);
       globalThis.removeEventListener?.('wayglass:motion', onMotion);

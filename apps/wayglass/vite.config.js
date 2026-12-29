@@ -6,6 +6,9 @@ export default defineConfig({
   build: {
     outDir: '../../dist/wayglass',
     emptyOutDir: true,
+    rolldownOptions: {
+      input: ['apps/wayglass/index.html', 'apps/wayglass/spatial.html'],
+    },
   },
   server: {
     host: '127.0.0.1',

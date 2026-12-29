@@ -8,8 +8,19 @@ export function resolveWayglassEntry({ available = [], room = null } = {}) {
   if (!ids.includes(WAYGLASS_ENTRY_SURFACE)) {
     throw new Error('Living Watercolor entryway is not registered; refuse to silently open another screen');
   }
-  const rooms={soma:'wayglass:soma-nova',spell:'wayglass:soma-nova',deck:'wayglass:world-continuity',worlds:'wayglass:world-continuity',quad:'wayglass:quad-gestalt',watercolor:WAYGLASS_ENTRY_SURFACE,journey:'wayglass:journey-before-destination',altered:'wayglass:altered-timeline',writing:'wayglass:writing-room',codex:'wayglass:universal-codex',observer:'wayglass:living-observer',library:'wayglass:library',toybox:'wayglass:toybox',organs:'wayglass:systems',acoustic:'wayglass:acoustic-room',video:'wayglass:video-atelier',commons:'wayglass:commons',mythience:'wayglass:mythience-crossing'};
-  // Both the established short aliases and the actual registry IDs are links.
+  const rooms={
+    soma:'wayglass:soma-nova',spell:'wayglass:soma-nova',
+    deck:'wayglass:world-continuity',worlds:'wayglass:world-continuity',
+    nativeDeck:'wayglass:world-deck',cellGarden:'wayglass:cell-garden',legacyDeck:'arcsweep:deck',
+    atelier:'wayglass:wtl-interface-atelier',sandbox:'wayglass:runtime-sandbox',
+    programs:'wayglass:program-workbench',quad:'wayglass:quad-gestalt',
+    watercolor:WAYGLASS_ENTRY_SURFACE,journey:'wayglass:journey-before-destination',
+    altered:'wayglass:altered-timeline',writing:'wayglass:writing-room',codex:'wayglass:universal-codex',
+    observer:'wayglass:living-observer',library:'wayglass:library',toybox:'wayglass:toybox',
+    organs:'wayglass:systems',acoustic:'wayglass:acoustic-room',video:'wayglass:video-atelier',
+    commons:'wayglass:commons',mythience:'wayglass:mythience-crossing',
+  };
+  // Both established short aliases and actual registry IDs are valid links.
   const named=typeof room==='string'?(room.startsWith('wayglass:')?room:'wayglass:'+room):null;
   const requested=typeof room==='string'?((Object.hasOwn(rooms,room)?rooms[room]:null)||(ids.includes(named)?named:null)):null;
   if(requested&&!ids.includes(requested))throw new Error('Requested Wayglass room is not registered: '+room);

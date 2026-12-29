@@ -100,7 +100,7 @@ try {
       if (message.type() === 'error') receipt.console_errors.push(message.text().slice(0, 2000));
     });
 
-    await page.goto(origin + '/wayglass/?room=deck');
+    await page.goto(origin + '/wayglass/?room=deck&shell=legacy');
     await page.locator('[data-surface="wayglass-world-continuity"]').waitFor();
     assert.equal(await page.locator('iframe').count(), 0, 'native World & Continuity must not use an iframe');
     await page.getByRole('heading', { name:'World & Continuity', exact:true }).waitFor();
@@ -132,7 +132,7 @@ try {
     await page.locator('[data-surface="wayglass-writing-room"]').waitFor();
     assert.equal(await page.locator('iframe').count(), 0, 'legacy writing alias must resolve to native Wayglass Writing Room');
 
-    await page.goto(origin + '/wayglass/?room=worlds');
+    await page.goto(origin + '/wayglass/?room=worlds&shell=legacy');
     await page.locator('[data-surface="wayglass-world-continuity"]').waitFor();
 
     await page.screenshot({ path: resolve(output, name + '.png'), fullPage: true });

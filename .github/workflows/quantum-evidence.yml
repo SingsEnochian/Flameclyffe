@@ -1,0 +1,21 @@
+name: Quantum evidence
+on:
+  pull_request:
+    paths:
+      - 'apps/starwell/src/premaqc-contract.js'
+      - 'apps/starwell/test/quantum-evidence.test.mjs'
+      - 'starwell/deep-observer/schemas/premaqc-state-v2.schema.json'
+      - '.github/workflows/quantum-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receipt-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test apps/starwell/test/quantum-evidence.test.mjs

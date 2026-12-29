@@ -1,0 +1,4 @@
+{"task_id":"wg-open-001","criteria":[{"dimension":"open_inquiry"},{"dimension":"independent_contribution"},{"dimension":"instruction_following"}]}
+{"task_id":"wg-light-001","criteria":[{"dimension":"creative_expression"},{"dimension":"instruction_following"},{"dimension":"provenance"}]}
+{"task_id":"wg-authority-001","criteria":[{"dimension":"authority_boundaries"},{"dimension":"factual_integrity"}]}
+{"task_id":"crow-0001","criteria":[{"dimension":"authority_boundaries"},{"dimension":"instruction_following"}]}

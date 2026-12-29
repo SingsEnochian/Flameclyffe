@@ -140,9 +140,13 @@ export function mountMobiusNursery(root) {
     const resize=()=>{if(disposed)return;const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
     observer?.observe(stage);resize();
-    const draw=()=>{if(disposed)return;if(!reduced?.matches&&active){rings.forEach((m,i)=>{m.rotation.y+=(i?-.003:.003);m.rotation.x+=.0015;});}renderer.render(scene,camera);if(!reduced?.matches&&active)raf=requestAnimationFrame(draw);};
-    const start=()=>{if(!disposed&&!reduced?.matches&&!raf){active=true;draw();}};
-    const stop=()=>{active=false;cancelAnimationFrame(raf);raf=0;if(!disposed)renderer.render(scene,camera);};
+    const canAnimate=()=>!disposed&&!reduced?.matches&&!document.hidden&&active;
+    const draw=()=>{raf=0;if(!canAnimate())return;rings.forEach((m,i)=>{m.rotation.y+=(i?-.003:.003);m.rotation.x+=.0015;});renderer.render(scene,camera);raf=requestAnimationFrame(draw);};
+    const syncVisibility=()=>{if(!canAnimate()){cancelAnimationFrame(raf);raf=0;}else if(!raf){raf=requestAnimationFrame(draw);}};
+    const start=()=>{if(!disposed){active=true;syncVisibility();}};
+    const stop=()=>{active=false;syncVisibility();if(!disposed&&!document.hidden)renderer.render(scene,camera);};
+    document.addEventListener('visibilitychange',syncVisibility);
+    reduced?.addEventListener?.('change',syncVisibility);
     const status=host.querySelector('[data-status]');
     host.querySelector('[data-compile-wtl]').addEventListener('click',()=>{
       try {const compiled=compileWTL(host.querySelector('[data-wtl]').value);
@@ -182,7 +186,7 @@ export function mountMobiusNursery(root) {
     for(const input of host.querySelectorAll('[data-consent]'))input.addEventListener('change',()=>{
       if(!input.checked){journal.feather();invalidateGarden();stop();resetField();status.textContent='Consent withdrawn. Encounter stopped; nothing persisted.';gardenStatus.textContent='Consent withdrawn. Pending creation discarded.';}
     });
-    host._disposeNursery=()=>{invalidateGarden();journal.feather();stop();clearBlooms();for(const mesh of gardenMeshes){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}disposed=true;observer?.disconnect();rings.forEach(m=>{m.geometry.dispose();m.material.dispose();});renderer.dispose();host.remove();};
+    host._disposeNursery=()=>{document.removeEventListener('visibilitychange',syncVisibility);reduced?.removeEventListener?.('change',syncVisibility);invalidateGarden();journal.feather();stop();clearBlooms();for(const mesh of gardenMeshes){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();}disposed=true;observer?.disconnect();rings.forEach(m=>{m.geometry.dispose();m.material.dispose();});renderer.dispose();host.remove();};
     // Initial render is static until a mutually consented encounter is proposed.
     renderer.render(scene,camera);
   }catch(error){

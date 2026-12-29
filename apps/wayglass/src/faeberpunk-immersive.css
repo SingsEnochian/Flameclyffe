@@ -506,6 +506,12 @@ html[data-wayglass-surface]:not([data-wayglass-surface="wayglass:living-watercol
     radial-gradient(ellipse at 88% 72%, var(--wg-mat-depth,#17463e) 0%, transparent 46%), var(--wg-mat-stone,#050b14);
   background-attachment: fixed;
 }
+
+/* First Contact remains available as an instrument, without occupying the painting. */
+.wc-surface .wc-contact-drawer{width:100%;padding:10px 14px;border:1px solid rgba(190,224,207,.35);border-radius:12px;background:#0a242bbd}
+.wc-surface .wc-contact-drawer>summary{cursor:pointer;min-height:32px;color:#e8d5ac;font-size:.82rem}
+.wc-surface .wc-contact-drawer>summary:focus-visible{outline:3px solid #f6d39a;outline-offset:3px}
+.wc-surface .wc-workbench .wc-faepunk-touch{position:relative;inset:auto;left:auto;right:auto;bottom:auto;transform:none;width:100%;min-height:0;margin-top:12px;outline:0;box-shadow:none}
 html[data-wayglass-surface]:not([data-wayglass-surface="wayglass:living-watercolor"]) :is(.wg-surface-head,.wg-helm,.wg-shell-nav:not([hidden])) {
   background-image: url('./materials/labradorite-sheen.svg'),
     var(--wg-mat-panel,linear-gradient(132deg,#132c39,#101a30 54%,#233c36));

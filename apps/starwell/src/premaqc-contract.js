@@ -57,3 +57,21 @@ export const PREMAQC_NAMING_LAW = Object.freeze({
   legacy_status: 'compatibility-only',
   rule: 'Current UI, schemas, receipts, package checks and build documentation use PREMAQC. PREMAQ may appear only in explicit legacy aliases while old packets and paths are migrated.',
 });
+
+// Quantum execution evidence is separate from participant axes and firsthand Q.
+export function assessQuantumExecution(receipt, {feather=false, authorised=false}={}) {
+  if (!receipt || !['simulation','hardware'].includes(receipt.mode) ||
+      !['completed','failed','pending'].includes(receipt.status) ||
+      typeof receipt.receipt_id !== 'string' || !receipt.receipt_id.trim() ||
+      typeof receipt.source_ref !== 'string' || !receipt.source_ref.trim())
+    throw new TypeError('Quantum receipt requires mode, status, identity and provenance');
+  if(receipt.mode==='hardware' && (!receipt.backend || !receipt.job_id))
+    throw new TypeError('Hardware receipt requires backend and job ID');
+  if(receipt.status==='completed' && (!Number.isSafeInteger(receipt.shots) || receipt.shots<=0 ||
+      !receipt.counts || Object.entries(receipt.counts).some(([k,v])=>! /^[01]+$/.test(k)||!Number.isSafeInteger(v)||v<0) ||
+      Object.values(receipt.counts).reduce((a,b)=>a+b,0)!==receipt.shots))
+    throw new TypeError('Completed receipt requires consistent shot counts');
+  const next = feather || !authorised ? 'hold' : receipt.status==='failed' ? 'inspect-equivalent-circuit-and-target' : receipt.status==='pending' ? 'await-receipt' : 'evaluate-measurements';
+  return Object.freeze({schema:'wayglass.quantum-execution-assessment/v1',receipt_id:receipt.receipt_id,
+    mode:receipt.mode, status:receipt.status, next, source_verified:false, qualia_inferred:false, axes_modified:false});
+}

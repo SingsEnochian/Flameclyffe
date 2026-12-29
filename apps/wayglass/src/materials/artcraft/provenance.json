@@ -1,0 +1,30 @@
+{
+  "schema": "wayglass.artcraft-material/v0.1",
+  "material": "Wayglass Obsidian",
+  "source_tool": "MaterialCraft",
+  "source_repository": "https://github.com/storytold/materialcraft",
+  "tool_version": "materialcraft-cli 0.4.1 (65f7bfd 2026-11-12)",
+  "release_archive_sha256": "43115f8d3e2fee8f9f29bc07b03c984c2e8f6d04e0e1959439d73ec5cdf6830e",
+  "source_license": [
+    "MIT",
+    "Apache-2.0"
+  ],
+  "source_pattern": "MaterialCraft built-in atomic sample, reshaped and recoloured for Wayglass",
+  "outputs": {
+    "wayglass-obsidian.sbs": "sha256:fb2f3a63e5e3f9711570bcd842fc4ddf5aa57ad644e48b6095e2243e65ec21f1",
+    "obsidian-basecolor.png": "sha256:9f05692f5a4e62dbb703f4136120fdc40f8ee07dd69784cb40737d2f67eba312",
+    "obsidian-roughness.png": "sha256:ada09725055143d8d649c58059bc727ff67faca6646ef9a41ff77545969589ce",
+    "obsidian-metallic.png": "sha256:18ba27b483bc1750c57f76c158e60c2880cb64622ad5d2133a030dc8ed708e85",
+    "obsidian-preview.png": "sha256:32dbb3882cf04f205aab595535fd888ed570208fabccd084cfc98c37a7c5bceb"
+  },
+  "generated_maps": [
+    "basecolor",
+    "roughness",
+    "metallic"
+  ],
+  "not_imported": [
+    "normal",
+    "height",
+    "ambientocclusion"
+  ]
+}

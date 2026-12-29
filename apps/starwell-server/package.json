@@ -15,7 +15,7 @@
     "stage:starwell": "node scripts/stage-starwell.js",
     "stage:project-zero-companion": "node scripts/stage-project-zero-companion.js",
     "prepare:assets": "node scripts/prepare-assets.js",
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/*.test.js wayglass/wyrdrune-preview-outcome.test.cjs",
     "electron:dev": "npm run prepare:wayglass && npm run prepare:assets && electron .",
     "electron:pack:win": "npm run prepare:wayglass && npm run prepare:assets && electron-builder --win dir --x64 --publish never && npm run verify:dual-aspect-package",
     "electron:build": "npm run prepare:wayglass && npm run prepare:assets && electron-builder",
@@ -35,7 +35,7 @@
     "better-sqlite3": "^12.11.1",
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "mammoth": "^1.12.0",
+    "mammoth": "^1.13.0",
     "multer": "^2.5.0",
     "openai": "^6.46.0",
     "pdf-parse": "^2.4.5"

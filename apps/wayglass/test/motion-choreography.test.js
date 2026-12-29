@@ -73,3 +73,28 @@ test('teardown removes listeners, cancels animation, unsubscribes and clears con
  for(const listeners of f.preference.listeners.values())assert.equal(listeners.size,0);
  move(f);assert.equal(f.frames.size,0);
 });
+
+test('desktop transitions share choreography controls and stop under Feather',()=>{
+ const f=fixture();const calls=[];
+ f.scope.CustomEvent=class{constructor(type,init){this.type=type;this.detail=init?.detail;}};
+ f.scope.dispatchEvent=event=>f.scope.emit(event.type,event);
+ const controls=element();f.controller.attachControls(controls);
+ assert.equal(controls.children.length,2);
+ const cancelled=[];
+ const target={animate:(frames,options)=>{
+   const index=calls.push({frames,options})-1;
+   let finish;
+   const finished=new Promise(resolve=>{finish=resolve;});
+   return {finished,cancel(){cancelled.push(index);finish();}};
+ }};
+ for (const kind of ['open','restore','close','workspace']) {
+   f.controller.desktopTransition(target,kind);
+ }
+ assert.deepEqual(calls.map(call=>call.options.duration),[480,480,480,200]);
+ assert.deepEqual(cancelled,[0,1,2],'each transition replaces the previous one');
+ f.scope.emit('wayglass:feather',{detail:{stopped:true}});
+ assert.deepEqual(cancelled,[0,1,2,3],'Feather cancels the in-flight transition');
+ f.controller.desktopTransition(target,'restore');
+ assert.equal(calls.length,4,'Feather prevents further transitions');
+ f.controller.destroy();
+});

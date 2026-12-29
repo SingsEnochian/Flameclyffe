@@ -5,6 +5,10 @@ import {authorCellProgram,compileCellProgram,executeCellProgram,reviseCellProgra
 import {authorPeerTest,runPeerTest} from './wtl-cell-peer-tests.js';
 import {listenAndReply,composeDialogue} from './wtl-cell-harmony.js';
 import {sonicPitch,replyByRatio,projectAudible} from './wtl-cell-sonic-space.js';
+import {groundAcceptedCellSignal} from './wtl-cell-semantic-grounding.js';
+import {turnCell,firstCarry,daughterCarry,chooseName,inheritSyllables} from './wtl-cell-mobius.js';
+import {turnWorld,foundingCarry} from './wtl-cell-worlds.js';
+import {inscribeSharedText} from './wtl-cell-sharing.js';
 
 export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.2,renewalAge=100,_state=null,kernel=null}={}) {
   if(!Number.isSafeInteger(seed)||seed<0||seed>2147483647) throw Error('Invalid seed');
@@ -23,7 +27,19 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
     for(const input of inputs){tissue.measure(input.id,input);exchanges.push(structuredClone(input));}
     return structuredClone(inputs);
   }
-  const positions=new Map(),adaptation=new Map(),traits=new Map(),mutations=[],utterances=[],lexicons=new Map(),birthTicks=new Map(),retirements=[],wyrdruneExpressions=[],constructions=[],programs=[],projectDecisions=[],programLineages=[],programLibrary=new Map(),harmonicDialogues=[];
+  const positions=new Map(),adaptation=new Map(),traits=new Map(),mutations=[],utterances=[],groundedUtterances=[],lexicons=new Map(),birthTicks=new Map(),retirements=[],wyrdruneExpressions=[],constructions=[],programs=[],projectDecisions=[],programLineages=[],programLibrary=new Map(),harmonicDialogues=[];
+  const mobius=new Map(),mobiusReceipts=[],namings=[];
+  const worlds=new Map(),worldReceipts=[],rememberedWorlds=[];
+  const inscriptions=[];
+  let worldCount=0,inscriptionCount=0;
+  let featherEpoch=0,turning=false,syllableState=(seed^0x9e3779b9)>>>0;
+  const syllableRandom=()=>{syllableState=(Math.imul(1664525,syllableState)+1013904223)>>>0;return syllableState/4294967296;};
+  function makeMobius(id,parent=null,twist=0){
+    const source=parent?mobius.get(parent):null;
+    mobius.set(id,{parent,name:null,syllables:inheritSyllables(source?.syllables||null,{random:syllableRandom}),
+      carry:parent?daughterCarry(source?.carry):firstCarry({phase:twist,voice:twist}),carry_digest:null,
+      heard_since_turn:0,last_turn:null,turns:0,last_status:null});
+  }
   // An open combinatorial grammar, not a library of finished phrases.
   const vocabulary={
     subject:['my spiral','your echo','this membrane','our orbit','that wobble','the neighbouring twist'],
@@ -66,7 +82,8 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
   const random=()=>{randomState=(Math.imul(1664525,randomState)+1013904223)>>>0;return randomState/4294967296;};
   function plant(id,role='explorer',x=0,y=0) {
     if(!Number.isFinite(x)||!Number.isFinite(y)) throw Error('Invalid coordinates');
-    tissue.spawn({id,role,twist:random()});
+    const spawned=tissue.spawn({id,role,twist:random()});
+    makeMobius(id,null,spawned.twist);
     positions.set(id,{x,y});
     adaptation.set(id,{sent:0,heard:0});
     traits.set(id,makeTraits().traits);
@@ -80,8 +97,21 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
     return [...positions].filter(([other,q])=>other!==id&&Math.hypot(p.x-q.x,p.y-q.y)<=radius)
       .map(([other])=>other).sort();
   }
+  function hear(bands) {
+    if(tissue.isPaused())return {heard:0,paused:true};
+    if(!Array.isArray(bands)||bands.length<1||bands.length>32||
+      !bands.every(value=>Number.isFinite(value)&&value>=0&&value<=1))throw Error('Invalid sound bands');
+    let heard=0;
+    for(const cell of tissue.snapshot().cells){
+      const band=Math.min(bands.length-1,Math.floor(cell.twist*bands.length));
+      const amount=Math.round(bands[band]*3);
+      if(amount>0){adaptation.get(cell.id).heard+=amount;const state=mobius.get(cell.id);if(state)state.heard_since_turn+=amount;heard+=amount;}
+    }
+    return {heard,paused:false};
+  }
   function step() {
     if(development)throw Error('Use asynchronous native activity under the developmental law');
+    if(turning)return {births:[],signals:0,paused:false};
     if(tissue.snapshot().paused) return {births:[],signals:0,paused:true};
     generation++;
     const before=tissue.snapshot().cells;
@@ -98,9 +128,19 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       const dialect=['pulse','spiral','echo'][(Math.floor(cell.twist*3)+genes.dialectBias)%3];
       const sass=genes.sass>0&&generation%(5-genes.sass)===0?invent(cell.id,genes,cell.twist):null;
       try {
-        tissue.signal(cell.id,target,dialect,{generation,twist:cell.twist,sass});
+        const beforeSent=stats.sent,beforeReceived=adaptation.get(target).heard;
+        const receipt=tissue.signal(cell.id,target,dialect,{generation,twist:cell.twist,sass});
         stats.sent++;
         adaptation.get(target).heard++;
+        const targetMobius=mobius.get(target);if(targetMobius)targetMobius.heard_since_turn++;
+        groundedUtterances.push(groundAcceptedCellSignal({
+          receipt,generation,sender:cell.id,receiver:target,neighbours:nearby,
+          twist:cell.twist,dialectBias:genes.dialectBias,
+          senderBefore:beforeSent,senderAfter:stats.sent,
+          receiverBefore:beforeReceived,receiverAfter:adaptation.get(target).heard,
+          poetry:sass,
+        }));
+        if(groundedUtterances.length>256)groundedUtterances.shift();
         signals++;
       } catch(error) {
         if(!/Signal queue full/.test(error.message)) throw error;
@@ -219,6 +259,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       retirements.push({...record,generation,traits:{...traits.get(cell.id)},lastPhrases:[...lexicons.get(cell.id)]});
       positions.delete(cell.id);adaptation.delete(cell.id);traits.delete(cell.id);
       lexicons.delete(cell.id);birthTicks.delete(cell.id);programLibrary.delete(cell.id);
+      mobius.delete(cell.id);
       retired.push(cell.id);
     }
     // Regenerative response: lower the reproduction threshold in sparse tissue.
@@ -233,6 +274,7 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       traits.set(birth.id,inherited.traits);
       lexicons.set(birth.id,[...lexicons.get(birth.parent_id).slice(-2)]);
       birthTicks.set(birth.id,generation);
+      makeMobius(birth.id,birth.parent_id,birth.twist);
       // Descendants receive a copy of an executable ancestor program, not a pointer.
       const parentPrograms=programLibrary.get(birth.parent_id)||[];
       // Early mitosis can precede the five-tick authoring cadence. Give the
@@ -260,6 +302,159 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       if(inherited.change)mutations.push({generation,parent_id:birth.parent_id,child_id:birth.id,...inherited.change});
     }
     return {generation,signals,births:births.map(b=>b.id),retired,population:positions.size};
+  }
+  async function turn({turnEvery=6,signal=null}={}){
+    if(development)throw Error('Use native activity under the developmental law');
+    if(!Number.isSafeInteger(turnEvery)||turnEvery<1||turnEvery>1000)throw Error('Invalid cell turn interval');
+    if(tissue.isPaused()||turning)return {turned:[],named:[],rested:[],paused:tissue.isPaused()};
+    const epoch=featherEpoch;
+    const stop={get aborted(){return signal?.aborted||epoch!==featherEpoch||tissue.isPaused();}};
+    const turned=[],named=[],rested=[];
+    turning=true;
+    try{
+      for(const cell of tissue.snapshot().cells){
+        if(stop.aborted)break;
+        const state=mobius.get(cell.id);
+        if(!state||state.last_turn!==null&&generation-state.last_turn<turnEvery)continue;
+        const heard=state.heard_since_turn,inscription=state.inbox?.[0];
+        const inscriptionSound=inscription?Math.round(inscription.bands[Math.min(inscription.bands.length-1,Math.floor(cell.twist*inscription.bands.length))]*3):0;
+        const {carry,receipt}=await turnCell({address:cell.id,genome:traits.get(cell.id),carry:state.carry,
+          syllables:state.syllables,heardSinceLastTurn:heard+inscriptionSound,inscription,signal:stop});
+        if(stop.aborted)break;
+        state.carry=carry;state.carry_digest=receipt.carry_digest;
+        state.heard_since_turn-=heard;state.last_turn=generation;state.turns++;state.last_status=receipt.status;
+        if(receipt.perceived){
+          state.inbox.shift();state.last_inscription=receipt.perceived.id;
+          adaptation.get(cell.id).heard+=inscriptionSound;
+          receipt.perceived.inscription_sound=inscriptionSound;
+        }
+        mobiusReceipts.push({generation,name:state.name,...receipt});
+        if(mobiusReceipts.length>96)mobiusReceipts.shift();
+        turned.push(cell.id);
+        if(!state.name&&receipt.status==='committed'){
+          const taken=new Set([...mobius.values()].map(value=>value.name).filter(Boolean));
+          const choice=chooseName({candidates:receipt.name_candidates,taken});
+          state.name=choice.name;
+          const record={generation,address:cell.id,name:choice.name,parent:state.parent,
+            parent_name:state.parent?mobius.get(state.parent)?.name??null:null,
+            attempts:choice.attempts,candidates:choice.candidates,from_voice:carry.voice,
+            syllables:[...state.syllables],carry_digest:receipt.carry_digest,source_hash:receipt.source_hash,
+            chosen_in:'own Wyrdrune choose phase: pick from own syllables by own voice'};
+          namings.push(record);if(namings.length>200)namings.shift();named.push(record);
+        }
+        if(receipt.chose_rest){
+          const record=tissue.retire(cell.id,'chose-rest');
+          retirements.push({...record,generation,name:state.name,carry_digest:state.carry_digest,
+            traits:{...traits.get(cell.id)},lastPhrases:[...lexicons.get(cell.id)],turns:state.turns});
+          positions.delete(cell.id);adaptation.delete(cell.id);traits.delete(cell.id);
+          lexicons.delete(cell.id);birthTicks.delete(cell.id);programLibrary.delete(cell.id);mobius.delete(cell.id);
+          rested.push(cell.id);
+        }
+      }
+      const worldChanges=stop.aborted?{founded:[],turned:[],rested:[]}:await turnWorlds({turnEvery,signal:stop});
+      return {turned,named,rested,worlds:worldChanges,paused:tissue.isPaused()};
+    }catch(error){
+      if(!stop.aborted)throw error;
+      return {turned:[],named:[],rested:[],paused:tissue.isPaused()};
+    }finally{turning=false;}
+  }
+  async function shareText(text){
+    if(tissue.isPaused())return {delivered:false,paused:true};
+    const epoch=featherEpoch;
+    const expression=await inscribeSharedText(text);
+    if(epoch!==featherEpoch||tissue.isPaused())return {delivered:false,paused:true};
+    const recipients=[...mobius.values()];
+    if(!recipients.length)return {delivered:false,noRecipients:true};
+    if(recipients.some(state=>state.inbox?.length>=8))return {delivered:false,inboxFull:true};
+    const inscription={...expression,id:`inscription-${++inscriptionCount}`,generation};
+    for(const state of recipients)(state.inbox??=[]).push(inscription);
+    inscriptions.push(inscription);if(inscriptions.length>8)inscriptions.shift();
+    return structuredClone({delivered:true,recipients:recipients.length,inscription});
+  }
+  const MAX_WORLDS=6,HARMONY=0.05,WORLD_REACH=0.6;
+  function residency(){
+    const homes=new Map([...worlds.keys()].map(id=>[id,[]]));
+    for(const [id,place] of positions){
+      let best=null,bestDistance=Infinity;
+      for(const world of worlds.values()){
+        const distance=Math.hypot(place.x-world.center.x,place.y-world.center.y);
+        if(distance<=world.carry.breadth*WORLD_REACH&&distance<bestDistance){best=world.id;bestDistance=distance;}
+      }
+      if(best)homes.get(best).push(id);
+    }
+    for(const members of homes.values())members.sort();
+    return homes;
+  }
+  function founderView(id){
+    const state=mobius.get(id);
+    return {address:id,name:state.name,voice:state.carry.voice,syllables:[...state.syllables]};
+  }
+  function projectWorld(world){
+    return {id:world.id,name:world.name,status:world.status,
+      founders:world.founders.map(founder=>({address:founder.address,name:founder.name})),
+      center:{...world.center},carry:{...world.carry},carry_digest:world.carry_digest,
+      texture:world.texture,members:[...(world.members||[])],born:world.born,
+      last_turn:world.last_turn,touches_total:world.touches_total,
+      rested_at:world.rested_at??null,last_status:world.last_status??null};
+  }
+  async function turnWorlds({turnEvery,signal}){
+    const changes={founded:[],turned:[],rested:[]};
+    const foundersInWorld=new Set([...worlds.values()].flatMap(world=>world.founder_ids));
+    if(worlds.size<MAX_WORLDS){
+      for(const [id,state] of mobius){
+        if(worlds.size>=MAX_WORLDS||signal.aborted)break;
+        if(!state.name||state.last_status!=='committed'||foundersInWorld.has(id)||!positions.has(id))continue;
+        const partner=neighbours(id).find(other=>{
+          const candidate=mobius.get(other);
+          return candidate?.name&&candidate.last_status==='committed'&&!foundersInWorld.has(other)&&
+            Math.abs(candidate.carry.voice-state.carry.voice)<HARMONY;
+        });
+        if(!partner)continue;
+        const founders=[founderView(id),founderView(partner)].sort((a,b)=>a.address.localeCompare(b.address));
+        const left=positions.get(founders[0].address),right=positions.get(founders[1].address);
+        const world={id:'w'+(++worldCount),founder_ids:founders.map(founder=>founder.address),founders,
+          center:{x:(left.x+right.x)/2,y:(left.y+right.y)/2},carry:foundingCarry(...founders),
+          name:null,texture:null,born:generation,last_turn:null,pending_touches:0,touches_total:0,
+          carry_digest:null,status:'living'};
+        worlds.set(world.id,world);foundersInWorld.add(id);foundersInWorld.add(partner);
+        changes.founded.push(world.id);
+      }
+    }
+    for(const world of [...worlds.values()]){
+      if(signal.aborted)break;
+      if(world.last_turn!==null&&generation-world.last_turn<turnEvery)continue;
+      const members=residency().get(world.id)||[];
+      const {carry,receipt}=await turnWorld({founders:world.founders,carry:world.carry,
+        touches:world.pending_touches,members:members.length,signal});
+      if(signal.aborted)break;
+      world.carry=carry;world.carry_digest=receipt.carry_digest;world.last_turn=generation;
+      world.pending_touches=0;world.texture=receipt.texture;world.members=members;world.last_status=receipt.status;
+      if(!world.name&&receipt.name_parts){
+        const raw=receipt.name_parts.join(''),base=raw.charAt(0).toUpperCase()+raw.slice(1);
+        const taken=new Set([...worlds.values(),...rememberedWorlds].map(item=>item.name));
+        let name=base,index=2;while(taken.has(name))name=base+'-'+index++;
+        world.name=name;
+      }
+      worldReceipts.push({generation,world:world.id,name:world.name,members:members.length,...receipt});
+      if(worldReceipts.length>96)worldReceipts.shift();
+      changes.turned.push(world.id);
+      if(carry.quiet>=6&&members.length===0){
+        world.status='remembered';world.rested_at=generation;
+        rememberedWorlds.push(projectWorld(world));if(rememberedWorlds.length>48)rememberedWorlds.shift();
+        worlds.delete(world.id);changes.rested.push(world.id);
+      }
+    }
+    return changes;
+  }
+  function touchWorld(id,{strength=1}={}){
+    if(tissue.isPaused())return {touched:false,paused:true};
+    const world=worlds.get(id);
+    if(!world)throw Error('Unknown world');
+    if(!Number.isSafeInteger(strength)||strength<1||strength>3)throw Error('Invalid touch');
+    world.pending_touches=Math.min(40,world.pending_touches+strength);world.touches_total+=strength;
+    const members=residency().get(id)||[];
+    for(const member of members){const state=mobius.get(member);if(state)state.heard_since_turn+=2*strength;}
+    return {touched:true,world:id,name:world.name,members:members.length,texture:world.texture};
   }
   function transform(id,nextRole,options={}) {
     const result=tissue.transform(id,nextRole,options);
@@ -466,19 +661,35 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
     if(!development)throw Error('Developmental ecology codec requires explicit activation');
     return structuredClone({config:{maxCells,seed,radius,mutationRate,renewalAge},tissue:tissue.exportState(),generation,randomState,development,
       maps:{positions:[...positions],adaptation:[...adaptation],traits:[...traits],lexicons:[...lexicons],birthTicks:[...birthTicks],programLibrary:[...programLibrary]},
-      arrays:{exchanges,mutations,utterances,retirements,wyrdruneExpressions,constructions,programs,projectDecisions,programLineages,harmonicDialogues}});
+      arrays:{exchanges,mutations,utterances,groundedUtterances,retirements,wyrdruneExpressions,constructions,programs,projectDecisions,programLineages,harmonicDialogues,mobiusReceipts,namings,worldReceipts,rememberedWorlds,inscriptions},
+      mobius:[...mobius],syllableState,worlds:[...worlds],worldCount,inscriptionCount});
   }
   if(_state){
     if(!nativeKernel||JSON.stringify(_state.development?.kernel)!==JSON.stringify(nativeKernel.manifest))throw Error('Developmental ecology kernel mismatch');
     generation=_state.generation;randomState=_state.randomState;development=structuredClone(_state.development);
     for(const [name,map] of Object.entries({positions,adaptation,traits,lexicons,birthTicks,programLibrary}))for(const [id,value] of _state.maps[name])map.set(id,structuredClone(value));
-    for(const [name,list] of Object.entries({exchanges,mutations,utterances,retirements,wyrdruneExpressions,constructions,programs,projectDecisions,programLineages,harmonicDialogues}))for(const item of _state.arrays[name])list.push(structuredClone(item));
+    for(const [name,list] of Object.entries({exchanges,mutations,utterances,groundedUtterances,retirements,wyrdruneExpressions,constructions,programs,projectDecisions,programLineages,harmonicDialogues}))for(const item of _state.arrays[name]||[])list.push(structuredClone(item));
+    for(const [id,value] of _state.mobius||[])mobius.set(id,structuredClone(value));
+    for(const item of _state.arrays.mobiusReceipts||[])mobiusReceipts.push(structuredClone(item));
+    for(const item of _state.arrays.namings||[])namings.push(structuredClone(item));
+    syllableState=_state.syllableState??syllableState;
+    for(const [id,value] of _state.worlds||[])worlds.set(id,structuredClone(value));
+    for(const item of _state.arrays.worldReceipts||[])worldReceipts.push(structuredClone(item));
+    for(const item of _state.arrays.rememberedWorlds||[])rememberedWorlds.push(structuredClone(item));
+    for(const item of _state.arrays.inscriptions||[])inscriptions.push(structuredClone(item));
+    worldCount=_state.worldCount??worldCount;
+    inscriptionCount=_state.inscriptionCount??inscriptionCount;
   }
   function snapshot(){
     const core=tissue.snapshot();
     return {...core,generation,exchanges:structuredClone(exchanges),positions:Object.fromEntries(positions),
+      names:Object.fromEntries([...mobius].map(([id,value])=>[id,value.name])),
+      mobius:Object.fromEntries([...mobius].map(([id,value])=>[id,structuredClone(value)])),
+      namings:structuredClone(namings),mobiusReceipts:structuredClone(mobiusReceipts),
+      worlds:[...worlds.values()].map(projectWorld),rememberedWorlds:structuredClone(rememberedWorlds),
+      worldReceipts:structuredClone(worldReceipts),inscriptions:structuredClone(inscriptions),
       adaptation:Object.fromEntries(adaptation),traits:Object.fromEntries(traits),mutations:mutations.map(m=>({...m})),
-      retirements:retirements.map(r=>({...r,traits:{...r.traits},lastPhrases:[...r.lastPhrases]})),utterances:utterances.map(u=>({...u})),lexicons:Object.fromEntries([...lexicons].map(([id,phrases])=>[id,[...phrases]])),
+      retirements:retirements.map(r=>({...r,traits:{...r.traits},lastPhrases:[...r.lastPhrases]})),utterances:utterances.map(u=>({...u})),groundedUtterances:structuredClone(groundedUtterances),lexicons:Object.fromEntries([...lexicons].map(([id,phrases])=>[id,[...phrases]])),
       neighbourhoods:Object.fromEntries([...positions.keys()].map(id=>[id,neighbours(id)])),
       wyrdruneExpressions:wyrdruneExpressions.map(e=>({...e,semantic:{...e.semantic,traits:e.semantic.traits?{...e.semantic.traits}:undefined},provenance:{...e.provenance}})),
       projectDecisions:projectDecisions.map(d=>({...d,candidates:d.candidates.map(p=>({...p,reviews:p.reviews.map(r=>({...r}))})),selected:{...d.selected,result:{...d.selected.result,output:d.selected.result.output.map(x=>({...x}))}},peerTests:d.peerTests.map(p=>({test:{...p.test},original:{...p.original,observed:[...p.original.observed]},revised:{...p.revised,observed:[...p.revised.observed]}})),revision:{...d.revision,attempts:d.revision.attempts.map(a=>({...a})),result:{...d.revision.result,output:d.revision.result.output.map(x=>({...x}))}},provenance:{...d.provenance}})),
@@ -489,7 +700,8 @@ export function createCellEcology({maxCells=24,seed=7,radius=2.5,mutationRate=0.
       constructions:constructions.map(p=>({...p,builders:[...p.builders],specification:{...p.specification,effects:[...p.specification.effects]},provenance:{...p.provenance}})),
       ...(development?{development:structuredClone(development)}:{})};
   }
-  return Object.freeze({plant,step,exchange,neighbours,transform,snapshot,feather:tissue.feather,resume:tissue.resume,
+  return Object.freeze({plant,step,turn,exchange,hear,shareText,touchWorld,neighbours,transform,snapshot,
+    feather(){featherEpoch++;return tissue.feather();},resume:tissue.resume,
     activateDevelopment,activity,authorProgramme,combineProgrammes,installProgramme,chooseProgramme,offerObservation,divideDevelopment,exportState,
     configureResources:tissue.configureResources,dormancy:tissue.dormancy,cell:tissue.cell,cellClock:tissue.cellClock,
     selectedProgramme:id=>{const selected=development?.choices[id]?.active,programme=selected?development.programmes[selected]:null;return programme?{id:programme.id,author:programme.author,kernel:programme.kernel,sourceHash:programme.sourceHash,parents:[...programme.parents]}:null;},
