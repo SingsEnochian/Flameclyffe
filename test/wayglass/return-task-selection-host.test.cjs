@@ -215,6 +215,59 @@ test('a fresh verifier accepts the durable fixture receipt and rejects changed W
   assert.ok(rejection.blocking.includes('reconstructed-request-hash-mismatch'));
 });
 
+test('the live CLI preserves a blocked route as private receipts and never invents a reply', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'wayglass-return-004-cli-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const departure = departureFixture();
+  const inputPath = path.join(directory, 'input.json');
+  const receiptPath = path.join(directory, 'receipt.json');
+  fs.writeFileSync(inputPath, JSON.stringify({
+    attempt_id: 'return-trial-004-cli-blocked',
+    stop_receipt: departure.stop_receipt,
+    continuation_packet: departure.continuation_packet,
+    departure_route_id: 'wayglass:ship',
+    return_route_id: 'wayglass:crow',
+  }));
+  const runner = path.resolve(__dirname, '../../scripts/wayglass-return-trial-004.mjs');
+  const run = spawnSync(process.execPath, [runner, inputPath, '--receipt', receiptPath], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      WAYGLASS_HOST_URL: 'http://127.0.0.1:1/api/v1/wayglass',
+      WAYGLASS_HOUSE_COOKIE: '',
+    },
+  });
+  assert.equal(run.status, 2, run.stderr);
+  const transport = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  const verificationPath = receiptPath + '.verification.json';
+  const verification = JSON.parse(fs.readFileSync(verificationPath, 'utf8'));
+  assert.equal(transport.status, 'blocked-before-model');
+  assert.equal(transport.network_probe_count, 1);
+  assert.equal(transport.model_call_count, 0);
+  assert.equal(transport.invented_reply, false);
+  assert.equal(verification.verified, false);
+  assert.equal(verification.selected_task_id, null);
+  assert.ok(verification.blocking.includes('preflight-was-not-dispatchable'));
+  if (process.platform === 'win32') {
+    const shell = path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+    const check = spawnSync(shell, ['-NoProfile', '-NonInteractive', '-Command', `
+      $ErrorActionPreference = 'Stop'
+      foreach ($p in @($env:WG_RECEIPT, $env:WG_VERIFICATION)) {
+        $acl = [IO.File]::GetAccessControl($p)
+        $rules = $acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
+        if (!$acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or
+            $rules[0].IdentityReference.Value -ne [Security.Principal.WindowsIdentity]::GetCurrent().User.Value) {
+          throw "Receipt is not private: $p"
+        }
+      }
+    `], { encoding: 'utf8', windowsHide: true, env: { ...process.env, WG_RECEIPT: receiptPath, WG_VERIFICATION: verificationPath } });
+    assert.equal(check.status, 0, check.stderr);
+  } else {
+    assert.equal(fs.statSync(receiptPath).mode & 0o777, 0o600);
+    assert.equal(fs.statSync(verificationPath).mode & 0o777, 0o600);
+  }
+});
+
 test('false closure is rejected before the localhost host is touched', async () => {
   const departure = departureFixture();
   const corrupted = { ...departure.continuation_packet, unresolved_wonder_questions: [] };

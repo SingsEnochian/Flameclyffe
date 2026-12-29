@@ -1918,6 +1918,53 @@
       }
     },
     {
+      "change_id": "return-engine-cli-blocked-receipt-2026-12-29",
+      "changed_paths": [
+        "test/wayglass/return-task-selection-host.test.cjs",
+        "docs/wayglass/current.json"
+      ],
+      "affected_organs": [
+        "Return and universe continuity",
+        "private receipt persistence",
+        "authenticated host route custody",
+        "One Ship evidence train"
+      ],
+      "dependent_checks": [
+        "node --test test/wayglass/return-task-selection.test.cjs test/wayglass/return-task-selection-host.test.cjs test/wayglass/eightfold-cold-return.test.cjs",
+        "node scripts/verify-one-ship-impact.mjs",
+        "Gate 7 cold return",
+        "Gate 8 route custody",
+        "exact-head CI"
+      ],
+      "provenance": [
+        "Issue #583 and PR #701 exact head 76d700a9a2f8876e38ab0e1c891948a55b780d6d",
+        "Extends the existing Return Trial 004 CLI, private receipt writer and fresh-process verifier; no new engine, route, ledger, PR or automation",
+        "Canonical origin/wayglass/current observed at ab22681e1b476734c85258ecbbc340bac223595f",
+        "Local CLI executed against http://127.0.0.1:1 with one network probe, zero model calls, no model reply"
+      ],
+      "rollback": [
+        "Revert this focused executable negative test and checkpoint; no runtime, route, participant state or receipt outside the temporary test directory is mutated"
+      ],
+      "blockers": [
+        "Public route catalogue remains unreachable (HTTP 503 before application headers)",
+        "No authenticated private host session or local listener is available in this executor",
+        "Exact-head CI and attributable live model response remain unobserved",
+        "PR #701 is open and non-mergeable against advanced canonical current"
+      ],
+      "status": "CLI-level blocked-return evidence passes locally: private transport and verification receipts are written, zero model calls are recorded, and invented replies remain false",
+      "focus_router": {
+        "law": "WAYGLASS-LAW-FOCUS-001",
+        "state": "NOW",
+        "mission_issue": 583,
+        "integration_pr": 701,
+        "routing": "successor-train",
+        "duplicate_review": "The evaluator, host runner, private receipt writer and cold verifier already exist on #701. Add only the missing CLI boundary assertion; no duplicate Return engine or route.",
+        "owner_outcome": "A failed route leaves a private, attributable, rejected receipt rather than an invented model reply or silent loss of continuity evidence.",
+        "finish_line": "The real Return Trial 004 CLI against an unreachable host exits nonzero, writes transport and cold-verification receipts with private permissions, records one network probe and zero model calls, and verifies=false without a selected task; focused tests and impact validation pass.",
+        "return_marker": "CLI blocked-route evidence added to PR #701. Next owner: One Ship #701 integration reviewer; live route execution remains held behind authenticated host availability."
+      }
+    },
+    {
       "change_id": "unified-hearthaven-wtl-return-2026-12-27",
       "changed_paths": [
         ".wayglass/preflights/codex-wayglass-integration-bake.json",

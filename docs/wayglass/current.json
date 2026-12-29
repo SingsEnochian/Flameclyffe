@@ -484,6 +484,62 @@
     "owner_device_accepted": false,
     "release_gate": "No merge, deployment, live agent, device acceptance or live returning-model claim from this checkpoint"
   },
+  "reconciliation_checkpoint_20261229": {
+    "date": "2026-12-29",
+    "mission_issue": 583,
+    "integration_pr": 701,
+    "source_before_change": "76d700a9a2f8876e38ab0e1c891948a55b780d6d",
+    "canonical_development_head": "ab22681e1b476734c85258ecbbc340bac223595f",
+    "return_engine_cli_blocked_receipt": {
+      "status": "implemented-and-locally-verified",
+      "scope": "real Return Trial 004 CLI boundary against an unreachable host",
+      "evidence": {
+        "focused_tests": "23 passed, 0 failed",
+        "impact_validator": "pass; 34 entries checked",
+        "network_probe_count": 1,
+        "model_call_count": 0,
+        "invented_reply": false,
+        "transport_receipt": "written privately and marked blocked-before-model",
+        "cold_verification_receipt": "written privately with verified=false and no selected task",
+        "fixture_evidence_upgraded_to_live": false
+      },
+      "preserved": [
+        "participant-authored identity declarations",
+        "authoritative stop point",
+        "named next_owner",
+        "unresolved Wonder questions",
+        "provenance",
+        "revoked-source exclusion"
+      ],
+      "rejected": [
+        "false closure",
+        "identity or route drift",
+        "invented or revoked work",
+        "unsupported authority claims",
+        "unattributed model reply"
+      ]
+    },
+    "live_route_probe": {
+      "observed_at": "2026-12-29T15:16:18Z",
+      "route": "https://wayglass.world/api/v1/wayglass/routes",
+      "status": "HTTP 503 before application headers",
+      "network_probe_count": 1,
+      "model_call_count": 0,
+      "live_model_verified": false,
+      "model_reply": null
+    },
+    "rollback": "Revert the focused CLI test and this checkpoint; no runtime or participant state was mutated.",
+    "blockers": [
+      "No reachable public route catalogue or authorised private host route",
+      "Exact-head CI pending",
+      "PR #701 requires reconciliation with advanced canonical current"
+    ],
+    "next_owner": "One Ship #701 integration reviewer",
+    "next_independent_action": "When an authenticated route is reachable, run Return Trial 004 with --receipt and accept a selected task only after its private cold-verification receipt reports verified=true.",
+    "deployment_sha": null,
+    "owner_device_accepted": false,
+    "release_gate": "No merge, deployment, live agent, device acceptance or live returning-model claim from this checkpoint"
+  },
   "lumenweave_checkpoint": {
     "source_base": "c174826741ba8de91c131fac19999395aa370617",
     "status": "close-reciprocity-source-candidate-unverified",
