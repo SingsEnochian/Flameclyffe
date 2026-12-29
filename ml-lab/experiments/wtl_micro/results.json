@@ -1,0 +1,156 @@
+{
+  "report": {
+    "checkpoint_reload": "passed",
+    "context": 24,
+    "corpus_counts": {
+      "test": 336,
+      "train": 1296,
+      "validation": 312
+    },
+    "corpus_sha256": "d496f2da2f5f8c9224ca0d7a4366f814a93301e57dcedee46c0e9c884dc230f3",
+    "epochs": 5,
+    "framework": "NumPy 2.3.5",
+    "generation_exact": {
+      "bigram": 0,
+      "neural": 48
+    },
+    "initial_weights_sha256": "4d00f455c920e8353ec1633eb612a49f9901138bacd619523a6dca8fb849fd94",
+    "machine": "x86_64",
+    "metrics": {
+      "test": {
+        "bigram": {
+          "accuracy": 0.5226537216828478,
+          "loss_nats": 1.1774927861839763,
+          "perplexity": 3.2462250110777253,
+          "tokens": 17304
+        },
+        "neural": {
+          "accuracy": 0.9281091077207582,
+          "loss_nats": 0.17372481524944305,
+          "perplexity": 1.1897281257316594,
+          "tokens": 17304
+        },
+        "unigram": {
+          "accuracy": 0.17475728155339806,
+          "loss_nats": 3.01182441460346,
+          "perplexity": 20.324446337662973,
+          "tokens": 17304
+        }
+      },
+      "validation": {
+        "bigram": {
+          "accuracy": 0.5226537216828478,
+          "loss_nats": 1.1770272665192836,
+          "perplexity": 3.2447141811868474,
+          "tokens": 16068
+        },
+        "neural": {
+          "accuracy": 0.9239482200647249,
+          "loss_nats": 0.1737738996744156,
+          "perplexity": 1.1897865242858026,
+          "tokens": 16068
+        },
+        "unigram": {
+          "accuracy": 0.17475728155339806,
+          "loss_nats": 3.010588705858593,
+          "perplexity": 20.299346752671152,
+          "tokens": 16068
+        }
+      }
+    },
+    "pair_counts": {
+      "test": 14,
+      "train": 54,
+      "validation": 13
+    },
+    "parameters": 15345,
+    "precision": "float32 weights",
+    "python": "3.12.16",
+    "seed": 20261229,
+    "steps": 1305,
+    "train_tokens": 66744,
+    "training_seconds": 2.4075870570000006,
+    "validation_before": {
+      "accuracy": 0.0031117749564351506,
+      "loss_nats": 3.7348828315734863,
+      "perplexity": 41.88311789657513,
+      "tokens": 16068
+    },
+    "validation_epochs": [
+      {
+        "accuracy": 0.9249439880507841,
+        "loss_nats": 0.16929708421230316,
+        "perplexity": 1.1844719745825358,
+        "tokens": 16068
+      },
+      {
+        "accuracy": 0.9254418720438138,
+        "loss_nats": 0.16393329203128815,
+        "perplexity": 1.178135721430496,
+        "tokens": 16068
+      },
+      {
+        "accuracy": 0.9239482200647249,
+        "loss_nats": 0.1688321977853775,
+        "perplexity": 1.1839214576123271,
+        "tokens": 16068
+      },
+      {
+        "accuracy": 0.9269355240229027,
+        "loss_nats": 0.16788308322429657,
+        "perplexity": 1.1827983135982125,
+        "tokens": 16068
+      },
+      {
+        "accuracy": 0.9239482200647249,
+        "loss_nats": 0.1737738996744156,
+        "perplexity": 1.1897865242858026,
+        "tokens": 16068
+      }
+    ],
+    "vocab_size": 41,
+    "weight_change_l2": {
+      "E": 4.647720813751221,
+      "U": 10.804230690002441,
+      "W": 19.029407501220703,
+      "b": 0.6163057684898376,
+      "c": 0.5345859527587891
+    },
+    "weights_sha256": "8d4ddafb50bb07580557aaa417200ce3a0839fd3f5bddc422a6033e354a80516"
+  },
+  "wtl_verification": {
+    "corpus": {
+      "test": {
+        "total": 336,
+        "valid": 336,
+        "correct": 336
+      },
+      "train": {
+        "total": 1296,
+        "valid": 1296,
+        "correct": 1296
+      },
+      "validation": {
+        "total": 312,
+        "valid": 312,
+        "correct": 312
+      }
+    },
+    "generation": {
+      "bigram": {
+        "total": 48,
+        "valid": 0,
+        "correct": 0,
+        "ended": 48,
+        "exact": 0
+      },
+      "neural": {
+        "total": 48,
+        "valid": 48,
+        "correct": 48,
+        "ended": 48,
+        "exact": 48
+      }
+    }
+  }
+}
