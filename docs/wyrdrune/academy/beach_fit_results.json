@@ -1,0 +1,76 @@
+{
+  "dataset_sha256": "b9535634ef87b7e58dec973e25147fc1ed5b0ccc1c2aef8be44d2d47496b7e99",
+  "rows": 365,
+  "split": {
+    "train": [
+      1,
+      120
+    ],
+    "validation": [
+      121,
+      180
+    ],
+    "final": [
+      181,
+      365
+    ]
+  },
+  "parameters": {
+    "train_mean": 80.069225,
+    "single_moon": {
+      "weight": 0.49773964715927355,
+      "intercept": 50.9818882727759
+    },
+    "phase_calibrated": {
+      "weight": 0.9023036661671463,
+      "intercept": 14.312544126274389
+    }
+  },
+  "source_integrity_max_cm": 0.0004993601806546621,
+  "validation": {
+    "mean": {
+      "mae_cm": 26.393385,
+      "max_abs_error_cm": 58.407225000000004
+    },
+    "single_moon": {
+      "mae_cm": 24.71926676982252,
+      "max_abs_error_cm": 54.536504553095696
+    },
+    "phase_fixed": {
+      "mae_cm": 7.566065120729847,
+      "max_abs_error_cm": 17.002577654674333
+    },
+    "phase_calibrated": {
+      "mae_cm": 3.6511859350992704,
+      "max_abs_error_cm": 8.396092366762801
+    }
+  },
+  "final": {
+    "mean": {
+      "mae_cm": 28.29384256756757,
+      "max_abs_error_cm": 58.394225000000006
+    },
+    "single_moon": {
+      "mae_cm": 24.59452157062778,
+      "max_abs_error_cm": 56.440924324831016
+    },
+    "phase_fixed": {
+      "mae_cm": 7.165465577924731,
+      "max_abs_error_cm": 17.014949185256988
+    },
+    "phase_calibrated": {
+      "mae_cm": 3.705503072819284,
+      "max_abs_error_cm": 11.633154463326669
+    }
+  },
+  "known_example": {
+    "day": 153,
+    "actual_cm": 21.662,
+    "predicted_cm": {
+      "mean": 80.069225,
+      "single_moon": 75.8036667369617,
+      "phase_fixed": 7.512423390866721,
+      "phase_calibrated": 21.091031293653256
+    }
+  }
+}
