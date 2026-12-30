@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "total": 370,
+    "valid": 370,
+    "correct": 370
+  },
+  "context24": {
+    "total": 370,
+    "valid": 370,
+    "correct": 185
+  },
+  "context64": {
+    "total": 370,
+    "valid": 370,
+    "correct": 370
+  }
+}
