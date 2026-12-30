@@ -1,0 +1,72 @@
+{
+  "seed": 20261230,
+  "visible_tokens": [
+    24,
+    64
+  ],
+  "epochs": 40,
+  "world": "public simulated tide table",
+  "split_by_day": {
+    "train": [
+      1,
+      120
+    ],
+    "validation": [
+      121,
+      180
+    ],
+    "test": [
+      181,
+      365
+    ]
+  },
+  "task": "next-token candidate among two known WTL identifiers; not full program generation",
+  "24": {
+    "validation": {
+      "accuracy": 0.5,
+      "correct": 60,
+      "total": 120,
+      "loss": 0.6931598782539368
+    },
+    "test": {
+      "accuracy": 0.5,
+      "correct": 185,
+      "total": 370,
+      "loss": 0.6931598782539368
+    },
+    "parameters": 16690,
+    "updates": 320,
+    "weight_deltas": [
+      0.628612756729126,
+      1.5998872518539429,
+      0.025451036170125008,
+      0.6922011971473694,
+      0.00453958148136735
+    ],
+    "weights_sha256": "1b897617a002e3437de23797183f75f021effad1b3fed2ce2e0ca259a84b801c"
+  },
+  "64": {
+    "validation": {
+      "accuracy": 1.0,
+      "correct": 120,
+      "total": 120,
+      "loss": 0.000142465258250013
+    },
+    "test": {
+      "accuracy": 1.0,
+      "correct": 370,
+      "total": 370,
+      "loss": 0.00014246524369809777
+    },
+    "parameters": 16690,
+    "updates": 320,
+    "weight_deltas": [
+      1.1009231805801392,
+      4.017877101898193,
+      0.023107755929231644,
+      1.4336484670639038,
+      0.0002812083694152534
+    ],
+    "weights_sha256": "e79c5ecb96f07ccdc865d9716ce9f99a603b30251b0bd67daa09660b722412d6"
+  }
+}
