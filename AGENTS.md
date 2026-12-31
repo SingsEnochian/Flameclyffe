@@ -57,3 +57,19 @@ Runtime instruction source: `apps/arcsweep/src/swarm/agent-verification-inherita
 ## UH and Ezra Observer: read-only
 
 Rowan clarified on 13 October 2026 that UH and Ezra Observer originals, source clones, code, configuration, state, memory and deployments must not be changed. Do not install our policies into their systems or invoke work that can write to them. Separately named experimental copies in our own workspace are allowed; preserve upstream provenance and license notices, and do not claim ownership of their architecture. Relevant material may be learned from or ingested as attributed references. Carry this boundary to every descendant agent/model. If ownership or side effects are uncertain, inspect first and hold the dependent action.
+
+## Wayglass visual systems skill
+
+For any task that designs, implements, reviews, repairs, or extends Wayglass, Hearthaven, resident or visitor internal worlds, ArcSweep-attached rooms, visual instruments, spatial interfaces, Three.js embodiment, shaders, motion, typography, or interactive UI, read and follow `skills/wayglass-visual-systems/SKILL.md`.
+
+This skill is the local visual and UX authority for Flameclyffe. It synthesizes external craft references without allowing them to overwrite Wayglass architecture or canon.
+
+Hard inheritance:
+
+- Wayglass does not use Vercel.
+- Keep semantic DOM and application state authoritative.
+- Use Three.js and shaders for embodiment, not semantic truth.
+- Preserve WCAG 2.2 AA, reduced motion, keyboard/touch access, responsive behavior, and non-WebGL fallbacks for essential use.
+- Reject generic generated-dashboard styling when the surface is meant to be a room, world, instrument, archive, threshold, or inhabited place.
+- Resident and visitor environmental history must come from durable state, deterministic simulation, or explicit authored scenes. Do not fabricate between-visit actions.
+
