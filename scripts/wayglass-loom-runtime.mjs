@@ -5,8 +5,9 @@ import {fileURLToPath} from 'node:url';
 import {openLoomRuntime} from '../lib/wayglass-loom-runtime.mjs';
 import {createQuantumHeartbeat} from '../lib/wayglass-loom-heartbeat.mjs';
 import {recoverCheckpoint} from '../experiments/wtl-bio-001/loom-return.mjs';
+import {runGenesisExperiment} from '../lib/wayglass-genesis-bridge.mjs';
 const [action,directory,argument]=process.argv.slice(2);
-if(!directory||!['adopt','status','develop','hold','resume','replay','simulate','serve'].includes(action))throw Error('Usage: wayglass:loom adopt|status|develop|hold|resume|replay|simulate|serve OWNER_DIRECTORY [checkpoint|jobId|steps]');
+if(!directory||!['adopt','status','develop','hold','resume','replay','simulate','serve','genesis'].includes(action))throw Error('Usage: wayglass:loom adopt|status|develop|hold|resume|replay|simulate|serve|genesis OWNER_DIRECTORY [checkpoint|jobId|steps]');
 let ancestor,configuration={};
 if(action==='adopt'){
  try{await access(resolve(directory,'origin.json'));throw Error('Existing developmental origin must be resumed, never replaced');}catch(error){if(error.code!=='ENOENT')throw error;}
@@ -29,6 +30,12 @@ if(action==='adopt'){
 const runtime=await openLoomRuntime({directory:resolve(directory),ancestor,configuration});
 let receipt;
 try{
+ if(action==='genesis'){
+  const result=await runGenesisExperiment(runtime,{steps:Number(argument||8)});
+  const target=resolve(directory,'genesis-'+result.world.receipts.at(-1).digest+'.json');
+  await writeFile(target,JSON.stringify(result),{flag:'wx',mode:0o600});
+  receipt={experiment:target,ancestor:result.ancestor,head:result.world.receipts.at(-1).digest};
+ }
  if(action==='replay')receipt=await runtime.command({kind:'replay',jobId:argument});
  if(['hold','resume'].includes(action))receipt=await runtime.command({kind:action});
  if(action==='develop'){

@@ -57,6 +57,18 @@ function createLoomRouter({authorise=async()=>false,directory=process.env.WAYGLA
    res.json({schema:'wayglass.loom-lawsmith-host/v1',...await(await owner()).reviewProgramme(value)});
   }catch(error){fail(res,error);}
  });
+ router.post('/genesis',createRequestGate({maxRequests:8,maxConcurrent:1}),async(req,res)=>{
+  try{
+   const value=req.body||{};if(Object.keys(value).some(k=>k!=='steps'))throw Error('Unsupported Genesis option');
+   const root=path.resolve(__dirname,'../wayglass-runtime/loom/lib');
+   await loadInstalledRuntime();
+   const {runGenesisExperiment}=await import(pathToFileURL(path.join(root,'wayglass-genesis-bridge.mjs')).href);
+   const result=await runGenesisExperiment(await owner(),{steps:value.steps??8});
+   const target=path.join(directory,'genesis-'+result.world.receipts.at(-1).digest+'.json');
+   try{await fs.promises.writeFile(target,JSON.stringify(result),{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;const old=JSON.parse(await fs.promises.readFile(target,'utf8'));if(JSON.stringify(old)!==JSON.stringify(result))throw Error('Genesis receipt collision');}
+   res.json(result);
+  }catch(error){fail(res,error);}
+ });
  return router;
 }
 module.exports={createLoomRouter,loadInstalledRuntime};

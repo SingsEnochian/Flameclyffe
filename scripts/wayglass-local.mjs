@@ -119,7 +119,7 @@ async function main() {
     throw new Error('Port 5186 is serving an outdated or unrelated UI. Stop that process and relaunch Wayglass.');
   if(hostIsUp&&soundscape.host!=='current')
     throw new Error('Port 3000 is serving a host without the verified Wyrdrune route. Stop that host and relaunch Wayglass.');
-  const env = { ...process.env, ...(model ? { WAYGLASS_LOCAL_MODEL: model } : {}) };
+  const env = { ...process.env, WAYGLASS_PASSWORDLESS_LOCAL: '1', ...(model ? { WAYGLASS_LOCAL_MODEL: model } : {}) };
   if (!hostIsUp) {
     launch(process.execPath, [hostEntry], hostDir, env);
     if (!(await ready(hasWayglassAPI))) throw new Error('Wayglass host healthz did not become ready on 3000. Check its output and port conflicts.');
