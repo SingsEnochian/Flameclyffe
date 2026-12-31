@@ -1,0 +1,39 @@
+{
+  "basis_gates": [
+    "cx",
+    "h"
+  ],
+  "boundary_selection": {
+    "00": {
+      "000000": 0.25
+    },
+    "01": {
+      "000111": 0.25
+    },
+    "10": {
+      "111000": 0.25
+    },
+    "11": {
+      "111111": 0.25
+    }
+  },
+  "compiled_probabilities": {
+    "000000": 0.25,
+    "000111": 0.25,
+    "111000": 0.25,
+    "111111": 0.25
+  },
+  "hardware_jobs": 0,
+  "id": "AEON-FLIGHT-004",
+  "model": "uniform coherent superposition of the four F001 finite histories",
+  "qasm_sha256": "db84f564d8f55f44e8f113bf44bb2710f9451d84b35d7c7fdd6e9722cc0022b9",
+  "source_circuit_sha256": "0e8ded5aa2ea3612fa97fb085a4391ddc38150b47d99f89fce4f1ec3212b6b1e",
+  "source_probabilities": {
+    "000000": 0.25,
+    "000111": 0.25,
+    "111000": 0.25,
+    "111111": 0.25
+  },
+  "status": "passed",
+  "verification_class": "exact statevector computational emulation; no physical inference"
+}

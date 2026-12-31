@@ -33,7 +33,7 @@ const receipt={schema:'wayglass.cypher-browser/v1',source_sha:process.env.GITHUB
   live_model_inference:false,production_deployment:false,status:'running',scenarios:[],page_errors:[]};
 let browser,activePage;
 async function shipRoom(page,id){
- const ship=page.locator('.wg-ship-switch');
+ const ship=page.locator('.wg-helm-nav');
  await ship.click();
  const target=page.locator('[data-surface-id="'+id+'"]');
  await target.scrollIntoViewIfNeeded();
@@ -215,7 +215,7 @@ async function checkCodex(page,profile){
  if(profile==='mobile'){
   const overlap=await page.evaluate(()=>{
     const a=document.querySelector('.wg-codex-toolbar').getBoundingClientRect();
-    const items=[...document.querySelectorAll('.wg-ship-switch,.wg-voyage-inbox')];
+    const items=[...document.querySelectorAll('.wg-helm-nav,.wg-voyage-inbox')];
     return items.filter(node=>{
       const b=node.getBoundingClientRect();
       return b.left<a.right&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top;
@@ -251,9 +251,9 @@ async function checkWriting(page,profile){
  const motionToggle=page.locator('[data-motion-toggle]');
  await page.waitForFunction(()=>document.querySelector('[data-motion-toggle]')?.disabled===false);
  assert.equal(await motionToggle.getAttribute('aria-pressed'),'false','Removing the OS lock must preserve the motion-off choice');
- await page.locator('.wg-ship-switch').click();
+ await page.locator('.wg-helm-nav').click();
  await motionToggle.click();
- await page.locator('.wg-ship-switch').click();
+ await page.locator('.wg-helm-nav').click();
  await page.waitForFunction(()=>document.documentElement.dataset.wgMotion==='on'&&document.querySelector('#wg-shell-nav')?.hidden===true);
  await pauseAnimationClock(page);
  await page.locator('#wg-wtl-cypher').click();

@@ -158,7 +158,9 @@ class Execution:
     def tick(self):
         self.operations += 1
         if self.operations > self.max_operations:
-            raise HardStop("WTL operation budget exceeded")
+            error = HardStop("WTL operation budget exceeded")
+            error.code = "WTL_OPERATION_BUDGET"
+            raise error
 
     @staticmethod
     def _truth(v, what):
@@ -377,7 +379,16 @@ class Execution:
                         "names": sorted(self.register),
                     })
                 self.completed += 1
-            except HardStop:
+            except HardStop as error:
+                if getattr(error, "code", None) == "WTL_OPERATION_BUDGET":
+                    rows = [{"status": "completed", "phase": row["phase"],
+                             "emitted": row["emitted"], "operations": row["operations"]}
+                            for row in self.receipts]
+                    rows.append({"status": "stopped", "unit": unit_index, "phase": phase_now,
+                                 "reason": "operation-budget", "operations": self.operations - 1,
+                                 "limit": self.max_operations,
+                                 "stagedOutputDiscarded": carried and not committed})
+                    error.trace = {"schema": "wyrdrune.stop-trace/v0.1", "rows": rows}
                 raise
             except Exception as error:
                 if not carried:
@@ -428,4 +439,6 @@ if __name__ == "__main__":
         main()
     except Exception as error:
         sys.stderr.write(type(error).__name__ + ": " + str(error) + "\n")
+        if isinstance(error, HardStop) and getattr(error, "code", None) == "WTL_OPERATION_BUDGET" and hasattr(error, "trace"):
+            sys.stderr.write(json.dumps(error.trace, separators=(",", ":")) + "\n")
         sys.exit(1)

@@ -81,7 +81,9 @@
     "slot-text": "0.2.2",
     "spessasynth_core": "^4.3.17",
     "spessasynth_lib": "^4.3.13",
-    "three": "latest",
-    "vite": "8.3.6"
+    "three": "latest"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
   }
 }

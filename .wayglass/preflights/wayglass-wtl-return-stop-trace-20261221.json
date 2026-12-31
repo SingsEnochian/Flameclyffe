@@ -1,0 +1,81 @@
+{
+  "schema": "wayglass.build-preflight/v0.1",
+  "head_ref": "wayglass/wtl-return-stop-trace-20261221",
+  "decision": "extend",
+  "existing_systems": "The canonical WTL parser and evaluator execute scoped Möbius phases. The Python pure backend verifies parity.",
+  "root_problem": "A scoped Verify refusal records rollback, but a hard operation-budget stop previously hid the completed phase history.",
+  "reuse_decision": "Retain existing receipt counts and fail-closed exceptions; attach a minimal diagnostic projection only for a budget stop.",
+  "integration_impact": "JavaScript attaches a typed stop trace to the thrown error. Python adds the same diagnostics to stderr while exiting nonzero.",
+  "complete_operation": "Reject early staged changes at Verify without state crossing, and report two completed phases followed by a stopped release on budget exhaustion.",
+  "verification_plan": "Run the existing Wyrdrune JS/Python parity suite including the two Return regressions, then inspect the exact GitHub workflow.",
+  "return_continuity": "The trace distinguishes a stopped computation from one that never ran. It does not create a checkpoint or a persisted Return record.",
+  "remaining_boundaries": "Browser rendering, durable Return storage, and other hard-stop causes are not changed or claimed verified.",
+  "withness_wholeness": "Keep evidence about where execution stopped separate from successful output and authority; report no staged values or principal identifiers.",
+  "existing_evidence": [
+    "lib/wyrdrune/runtime.mjs",
+    "lib/wyrdrune/pure-backend.py",
+    "lib/wyrdrune/cross-backend.parity.cjs"
+  ],
+  "changed_systems": [
+    "lib/wyrdrune/",
+    "continuity/"
+  ],
+  "verification_commands": [
+    "node --test lib/wyrdrune/cross-backend.parity.cjs"
+  ],
+  "live_verified": false,
+  "faeberpunk": {
+    "materials_interactions": {
+      "status": "unchanged",
+      "evidence": "No material or rendering implementation is changed."
+    },
+    "watercolour_entry": {
+      "status": "unchanged",
+      "evidence": "No Hearthaven or Watercolour UI path is changed."
+    },
+    "eightfold_mobius": {
+      "status": "changed",
+      "evidence": "Tests prove that completed phases are distinct from the stopped release, with no later phase or committed output."
+    },
+    "harmony_chaos": {
+      "status": "unchanged",
+      "evidence": "No harmony or chaos control surfaces are changed."
+    },
+    "codex_rich_text": {
+      "status": "unchanged",
+      "evidence": "No rich-text editor or Codex entry point is changed."
+    },
+    "real_route_presence": {
+      "status": "unchanged",
+      "evidence": "No deployment, live presence or external service is involved."
+    },
+    "sensory_accessibility": {
+      "status": "unchanged",
+      "evidence": "There are no sensory or presentation changes."
+    },
+    "feather_return": {
+      "status": "changed",
+      "evidence": "Verify rollback is tested; the added early-stop diagnostic is budget-only and does not change Feather."
+    },
+    "before_after": {
+      "status": "not_applicable",
+      "evidence": "No visible layout or art-direction change is made."
+    },
+    "browser_ipad": {
+      "status": "blocked",
+      "evidence": "No browser view, physical iPad or durable UI Return exercised."
+    },
+    "accessibility": {
+      "status": "unchanged",
+      "evidence": "No UI controls or input modality changed."
+    },
+    "ci": {
+      "status": "blocked",
+      "evidence": "Local JS/Python tests passed; pending GitHub exact-head verification."
+    },
+    "blocked": {
+      "status": "blocked",
+      "evidence": "Durable UI Return retrieval is intentionally outside this draft."
+    }
+  }
+}

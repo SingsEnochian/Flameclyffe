@@ -1,0 +1,2 @@
+# Reuse the repository's existing pinned quantum compiler/simulator version.
+qiskit==2.6.2

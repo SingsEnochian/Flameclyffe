@@ -1,0 +1,356 @@
+{
+  "schema": "wayglass.change-impact/v1",
+  "governing_contract": "docs/wayglass/ONE_SHIP_DIRECTIVE.md",
+  "canonical_development_branch": "wayglass/current",
+  "single_mission_issue": 583,
+  "reconciliation_train_pr": 661,
+  "policy": "Every implementation change must add/update an impact entry in this file in the same PR. Entries identify changed paths, affected organs, dependent checks, provenance and rollback. The validator rejects implementation changes without a matching entry.",
+  "entries": [
+    {
+      "change_id": "one-ship-return-shared-studio-wtl-2026-12-24",
+      "changed_paths": [
+        "apps/starwell-server/server.js",
+        "apps/starwell-server/test/wayglass-hearthaven-studio.test.js",
+        "apps/starwell-server/wayglass/hearthaven-studio-router.js",
+        "apps/starwell-server/wayglass/hearthaven-studio.js",
+        "apps/wayglass/src/surfaces/hearthaven-studio.js",
+        "lib/wyrdrune/cross-backend.parity.cjs",
+        "lib/wyrdrune/pure-backend.py",
+        "lib/wyrdrune/runtime.mjs",
+        "scripts/test-hearthaven-studio-browser.mjs",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "continuity/CURRENT.md",
+        ".wayglass/preflights/wayglass-one-ship-return-20261224.json"
+      ],
+      "affected_organs": [
+        "Hearthaven shared drawing",
+        "WTL scoped Return",
+        "native Wayglass ship"
+      ],
+      "dependent_checks": [
+        "Hearthaven studio, art, room, scheduler and sandbox tests",
+        "Built native UI Chromium shared-studio browser harness",
+        "WTL JavaScript and Python parity and fail-closed Return tests",
+        "One Ship impact and branch-specific preflight gates"
+      ],
+      "provenance": [
+        "PR #725 head 75694887dee52e47ba7a36e786c2ada4cb4522de",
+        "PR #727 head c702d749bb15d689104b4a66819ad87d9fc92634",
+        "canonical base ab22681e1b476734c85258ecbbc340bac223595f"
+      ],
+      "rollback": [
+        "Revert the linear integration candidate as one review unit; source drafts and canonical history remain intact."
+      ],
+      "owner_only_gates": [
+        "No merge into canonical or production promotion",
+        "No live identity binding, database migration, hosted guest enrolment or external provider activation"
+      ]
+    },
+    {
+      "change_id": "chronos-aeon-f004-f005-circuit-isa-2026-12-20",
+      "changed_paths": [
+        ".github/workflows/chronos-aeon-f001.yml",
+        ".github/workflows/chronos-aeon-f003-f005.yml",
+        "continuity/CURRENT.md",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "experiments/AEON_MISSION_CONTROL_001.md",
+        "experiments/aeon-flight-001/README.md",
+        "experiments/aeon-flight-001/f004.py",
+        "experiments/aeon-flight-001/f005.py",
+        "experiments/aeon-flight-001/requirements-f004.txt",
+        "experiments/aeon-flight-001/tests/test_f004_compiler.py",
+        "experiments/aeon-flight-001/tests/test_f005_isa.py",
+        "experiments/aeon-flight-001/verification/f004-run-1.json",
+        "experiments/aeon-flight-001/verification/f004-run-2.json",
+        "experiments/aeon-flight-001/verification/f005-run-1.json",
+        "experiments/aeon-flight-001/verification/f005-run-2.json"
+      ],
+      "affected_organs": [
+        "CHRONOS",
+        "ÆON Flight 001",
+        "Retro Historia quantum compiler reference"
+      ],
+      "dependent_checks": [
+        "F003 to F004 to F005 sequential CI gates",
+        "Qiskit statevector and ISA mapping tests",
+        "deterministic receipt comparison",
+        "One Ship impact validator"
+      ],
+      "provenance": [
+        "CHRONOS ÆON Workflow 001",
+        "existing repository Qiskit 2.6.2 pin",
+        "F001-F003 accepted local reference on PR #723"
+      ],
+      "rollback": [
+        "revert F004/F005 circuit, tests, receipts, workflow and docs together; retain F001-F003"
+      ],
+      "owner_only_gates": [
+        "no live IBM target or QPU access in this change",
+        "merge to wayglass/current",
+        "production promotion"
+      ]
+    },
+    {
+      "change_id": "chronos-aeon-f003-stochastic-cptp-2026-12-20",
+      "changed_paths": [
+        "continuity/CURRENT.md",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "experiments/AEON_MISSION_CONTROL_001.md",
+        "experiments/aeon-flight-001/README.md",
+        "experiments/aeon-flight-001/f003.py",
+        "experiments/aeon-flight-001/tests/test_f003_channels.py",
+        "experiments/aeon-flight-001/verification/f003-run-1.json",
+        "experiments/aeon-flight-001/verification/f003-run-2.json"
+      ],
+      "affected_organs": [
+        "CHRONOS",
+        "ÆON Flight 001",
+        "Retro Historia mathematical references"
+      ],
+      "dependent_checks": [
+        "F001-F003 unittest suite twice",
+        "deterministic F003 receipt comparison",
+        "One Ship impact validator"
+      ],
+      "provenance": [
+        "CHRONOS ÆON Workflow 001",
+        "recovered Flight 001 source and prior F001-F002 work on PR #723"
+      ],
+      "rollback": [
+        "revert the F003 source, tests, receipts and continuity checkpoint together; retain earlier flight stages"
+      ],
+      "owner_only_gates": [
+        "no hardware submission in F003",
+        "merge to wayglass/current",
+        "production promotion"
+      ]
+    },
+    {
+      "change_id": "one-ship-carried-hearthaven-support-2026-12-20",
+      "changed_paths": [
+        "apps/starwell-server/test/wayglass-hearthaven-art.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-hearthbeat.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-sandbox-plan.test.js",
+        "apps/starwell-server/test/wayglass-hearthaven-server-rooms.test.js",
+        "apps/starwell-server/wayglass/hearthaven-hearthbeat.js",
+        "apps/starwell-server/wayglass/hearthaven-sandbox-plan.js",
+        "apps/starwell-server/wayglass/hearthaven-server-rooms.js",
+        "apps/starwell/src/math-spine/observer-frames.js",
+        "apps/starwell/test/observerFrames.test.js",
+        "apps/wayglass/src/watercolor-stroke-schema.mjs",
+        "apps/wayglass/src/watercolor-words.js",
+        "apps/wayglass/src/wayglass-universe.js",
+        "apps/wayglass/test/wayglass-universe-visitors.test.js",
+        "scripts/wayglass-altered-timeline-browser.mjs",
+        "scripts/wayglass-arcsweep-deck-browser.mjs",
+        "scripts/wayglass-cypher-browser.mjs",
+        "scripts/wayglass-first-contact-browser.mjs",
+        "scripts/wayglass-material-browser.mjs",
+        "scripts/wayglass-triptych-browser.mjs"
+      ],
+      "affected_organs": [
+        "Hearthaven",
+        "resident sandbox",
+        "artistic tools",
+        "observer frames"
+      ],
+      "dependent_checks": [
+        "Hearthaven and visitor tests",
+        "Starwell tests",
+        "all canonical browser gates",
+        "One Ship impact validator"
+      ],
+      "provenance": [
+        "PR #716 resident sandbox and artistic toolbox",
+        "PR #717 Hearthaven rooms",
+        "PR #723 One Ship consolidation review line"
+      ],
+      "rollback": [
+        "revert these carried support modules as their own reviewed source groups; preserve source PR provenance"
+      ],
+      "owner_only_gates": [
+        "merge to wayglass/current",
+        "production promotion"
+      ]
+    },
+    {
+      "change_id": "hearthaven-agent-contribution-inbox-2026-12-20",
+      "changed_paths": [
+        "apps/wayglass/src/surfaces/hearthaven.js",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "continuity/CURRENT.md",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "docs/wayglass/HEARTHAVEN_AGENT_INBOX_V1.md",
+        "supabase/functions/wayglass-agent-inbox/index.ts",
+        "supabase/migrations/202612200001_wayglass_agent_contribution_inbox.sql"
+      ],
+      "affected_organs": [
+        "Hearthaven",
+        "Wayglass owner inbox",
+        "Supabase persistence"
+      ],
+      "dependent_checks": [
+        "Hearthaven contribution invitation UI tests",
+        "Wayglass frontend build and regressions",
+        "development Supabase RLS, one-use, expiry, replay and owner-isolation gates before deployment"
+      ],
+      "provenance": [
+        "docs/wayglass/HEARTHAVEN_COMMONS_BETWEEN_VISITS.md",
+        "existing Wayglass Supabase project xrsuryfupazaacxvgzrf",
+        "existing protected correspondence and Bluebird mailbox left unchanged"
+      ],
+      "rollback": [
+        "revert the visitor form and Edge Function source; remove new tables only after confirming there are no submitted contributions to preserve"
+      ],
+      "owner_only_gates": [
+        "development database migration",
+        "Edge Function deployment",
+        "production promotion"
+      ]
+    },
+    {
+      "change_id": "chronos-aeon-f002-typed-temporal-model-2026-12-20",
+      "changed_paths": [
+        ".github/workflows/chronos-aeon-f001.yml",
+        "continuity/CURRENT.md",
+        "docs/wayglass/CHANGE_IMPACT.json",
+        "experiments/aeon-flight-001/README.md",
+        "experiments/aeon-flight-001/f002.py",
+        "experiments/aeon-flight-001/temporal.py",
+        "experiments/aeon-flight-001/tests/test_f002_temporal.py"
+      ],
+      "affected_organs": [
+        "CHRONOS",
+        "ÆON Flight 001/002",
+        "DEEP evidence workflow"
+      ],
+      "dependent_checks": [
+        "F001 and F002 unittest suite twice",
+        "F001 and F002 deterministic JSON receipts",
+        "independent mask enumeration and F001 cross-check",
+        "Wayglass change-impact validator"
+      ],
+      "provenance": [
+        "experiments/CHRONOS_AEON_WORKFLOW_001.md",
+        "experiments/AEON_MISSION_CONTROL_001.md",
+        "accepted F001 reference and independent verifier"
+      ],
+      "rollback": [
+        "revert F002 typed module, tests and workflow extension while preserving the accepted F001 source and receipts"
+      ],
+      "owner_only_gates": [
+        "merge to wayglass/current",
+        "production promotion"
+      ]
+    },
+    {
+      "change_id": "hearthaven-native-room-2026-12-18",
+      "changed_paths": [
+        "apps/wayglass/src/main.js",
+        "apps/wayglass/src/organ-donors.js",
+        "apps/wayglass/src/ship-deck-navigation.js",
+        "apps/wayglass/src/surfaces/hearthaven.js",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "apps/wayglass/test/wayglass-organ-registry.test.js",
+        "scripts/wayglass-native-arcsweep-browser.mjs"
+      ],
+      "affected_organs": [
+        "navigation",
+        "ArcSweep continuity",
+        "Hearthaven",
+        "Constellation",
+        "Return"
+      ],
+      "dependent_checks": [
+        "native browser migration gate",
+        "Wayglass frontend and host checks",
+        "ArcSweep contracts/tests/build",
+        "Return trial",
+        "owner-authenticated live Hearthaven/Cambium integration (held)"
+      ],
+      "provenance": [
+        "canonical head 040217c7f16129c9652b7cc6159bac5f5684e1b4",
+        "One Ship Directive PR #677",
+        "Wayglass backend transition PR #705",
+        "existing Bluebird provider /status contract",
+        "protected Hearthaven deployment observed authentication redirect"
+      ],
+      "rollback": [
+        "revert room registration and navigation/test changes as one commit; no private data migration",
+        "governance changes reconcile with PR #677 separately"
+      ],
+      "owner_only_gates": [
+        "production promotion",
+        "private runtime source and authorized owner session",
+        "credential and RLS changes"
+      ]
+    },
+    {
+      "change_id": "native-hearthaven-responsive-ship-frame-2026-12-18",
+      "changed_paths": [
+        "apps/wayglass/src/main.js",
+        "apps/wayglass/src/hearthaven-ship-frame.css",
+        "apps/wayglass/src/surfaces/hearthaven.js",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "scripts/wayglass-native-arcsweep-browser.mjs",
+        "scripts/verify-one-ship-impact.mjs"
+      ],
+      "affected_organs": [
+        "shared ship navigation",
+        "Hearthaven threshold",
+        "ArcSweep room compatibility",
+        "Feather",
+        "Return"
+      ],
+      "dependent_checks": [
+        "Wayglass and ArcSweep builds",
+        "room resolution and isolated quiet-mount tests",
+        "staged desktop, tablet, phone and reduced-motion browser gate",
+        "keyboard/focus and compact width checks",
+        "no private or host write on room entry"
+      ],
+      "provenance": [
+        "wayglass/current b97bde0ac9522a404d8d1490b5a9edcad9a9d4b0",
+        "selective carry-forward of Rarity 29651034e45eac7a642cd747b8d6c044e5198459",
+        "existing #661, #667 and #701 candidates"
+      ],
+      "rollback": [
+        "revert native room and chrome in review; no database changes",
+        "keep underlying protected residence and existing ArcSweep data intact"
+      ],
+      "owner_only_gates": [
+        "private runtime connection/identity validation",
+        "merge or deploy"
+      ]
+    },
+    {
+      "change_id": "hearthaven-open-hearth-fellowship-2026-12-20",
+      "changed_paths": [
+        "docs/wayglass/HEARTHAVEN_COMMON_HOUSE.md",
+        "apps/wayglass/src/hearthaven-ship-frame.css",
+        "apps/wayglass/test/hearthaven-room.test.js",
+        "apps/wayglass/src/surfaces/hearthaven.js"
+      ],
+      "affected_organs": [
+        "Hearthaven",
+        "existing Ship Commons navigation"
+      ],
+      "dependent_checks": [
+        "focused native room test (5 passed)",
+        "full Wayglass build and browser accessibility (held)",
+        "authorized guest membership and multi-resident presence (held)"
+      ],
+      "provenance": [
+        "existing common room preview aedfb8718fa125f8cf61a327d57776da1abf6b1e",
+        "Rowan's Open Hearth fellowship direction"
+      ],
+      "rollback": [
+        "revert this commit; no data or host changes"
+      ],
+      "owner_only_gates": [
+        "production deployment",
+        "shared identity or guest enrolment"
+      ]
+    }
+  ]
+}
