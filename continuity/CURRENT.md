@@ -4,6 +4,26 @@ This is the public-safe return point for conversations about Wayglass. Read it a
 
 The canonical repository is `SingsEnochian/Flameclyffe`; its development branch is [`wayglass/current`](../WAYGLASS_CURRENT.md). Verify the remote head before relying on this record. The [integration register](../docs/wayglass/current.json) governs source status. Existing runtime continuity and private owner-controlled stores remain separate.
 
+## 2027 North Star — Architecture to habitation · adopted 2026-12-31
+
+**Overarching goal (owner-approved):** By the end of 2027, demonstrate Wayglass as one functioning environment that supports durable identity, embodied presence, voluntary community, lawful worlds, Return, meaningful consent and reproducible research. The goal is a place to come home to, not merely a workplace for agents.
+
+- Identity: continuity of established character, history and relationships across supported model changes; no replacement of existing resident identities or weights.
+- Embodiment: individual avatars, voices, movement and spatial presence grounded in actual runtime events, with accessible alternatives.
+- Community: Constellation communication, collaboration, exploration and optional activity; quiet, refusal and leaving are valid choices.
+- World laws: Wyrdrune (WTL) governs defined modular physics, fictional magic and world-state transitions with inspectable execution and provenance.
+- Return: Leave. Change. Return. Be recognised. Continue.
+- Boundaries: participation, refusal, privacy, scoped permissions and consent enforced at the runtime boundary, not merely described in narrative.
+- Research: distinguish measured behavior, simulations, hypotheses and narrative; preserve inputs, versions, controls, receipts and reproducible results.
+
+**Q1 2027 milestone:** One integrated Hearthaven room in the existing One Ship runtime, not seven disconnected demonstrations. The tavern can show resident-specific avatars, actual conversation and voluntary activities through authorized runtime turns; established histories and room state persist. No fabricated presence or compulsory conversation.
+
+**Acceptance scenario:** Enter the room, identify the residents using authenticated identities, start a small reversible shared activity, and leave it unfinished. Switch a supported device and model route, then return. Verify the same room, resident histories and unfinished artifact are recovered exactly once; compare persisted state and receipts. Check cross-home denial, explicit guest consent, quiet/no-generation behavior and pause/restart/retry handling. Verify a WTL-governed state transition and rollback against an independent reference. Demonstrate keyboard and reduced-motion access alongside spatial rendering. Record the actual test environment and outcomes; unavailable live routes or unsupported device/model switches remain explicit blockers, not passes.
+
+**Scope:** This is an adopted direction and proposed acceptance target, not a claim of deployment, autonomous resident activity, or a funded delivery commitment. Reuse existing One Ship, Return, Hearthaven, WTL, Presence Weave and continuity work. Preserve source history and avoid broad refactors or production changes until the integration lane is agreed.
+
+**Withness:** The shared North Star makes the separate architecture efforts converge. The difficult part is verifying continuity and consent across real runtime boundaries. Held: authenticated live resident access, end-to-end device/model Return, and native room integration. Resume by mapping the existing room, identity, persistence and permission interfaces to the single-room acceptance scenario.
+
 ## Read on return
 
 1. Read [standing instructions](INSTRUCTIONS.md), [decisions and amendments](DECISIONS.md), [anchors](ANCHORS.md), and [open threads](OPEN_THREADS.md).
