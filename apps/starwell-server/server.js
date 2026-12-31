@@ -610,6 +610,7 @@ app.use('/api/v1/chat', groveChatRouter);
 // local browser CORS boundary. This alias remains available to local clients.
 app.use('/api/v1/wayglass/mcp', wayglassMcpRouter);
 app.use('/api/v1/wayglass/workspaces', createWorkspaceRouter());
+app.use('/api/v1/wayglass/hearthaven/studio', require('./wayglass/hearthaven-studio-router').createStudioRouter());
 const bluebirdProvider = createBluebirdProvider();
 app.use('/api/v1/wayglass/bluebird', bluebirdProvider.router);
 app.post('/api/v1/wayglass/respond', (req, res, next) => {

@@ -3,12 +3,46 @@
   "version": "1.8.0",
   "status": "canonical",
   "canonical_document": "docs/HEARTHGATE_BRAIDED_SPINE_V1.8.md",
-  "premaq_wire_order": ["P", "C", "R", "E", "M", "A", "Q"],
-  "state_address": ["omega", "phi", "rhythm", "tau", "chi", "relation", "consciousness", "stratum"],
+  "premaq_wire_order": [
+    "P",
+    "C",
+    "R",
+    "E",
+    "M",
+    "A",
+    "Q"
+  ],
+  "state_address": [
+    "omega",
+    "phi",
+    "rhythm",
+    "tau",
+    "chi",
+    "relation",
+    "consciousness",
+    "stratum"
+  ],
   "relational_state": "X_US",
-  "geometries": ["jacobian", "observation_coupling", "crossing_manifold", "relational_possibility_lattice"],
-  "temporal_clocks": [3, 6, 9],
-  "strata": ["geologic", "language", "culture", "sound", "music", "thought", "form"],
+  "geometries": [
+    "jacobian",
+    "observation_coupling",
+    "crossing_manifold",
+    "relational_possibility_lattice"
+  ],
+  "temporal_clocks": [
+    3,
+    6,
+    9
+  ],
+  "strata": [
+    "geologic",
+    "language",
+    "culture",
+    "sound",
+    "music",
+    "thought",
+    "form"
+  ],
   "audio_braid": {
     "compiler": "Runa",
     "orchestrator": "Wardenclyffe",
@@ -24,5 +58,32 @@
     "lineage",
     "stratum"
   ],
-  "archive_root": "docs/archive/mathematics/pre-v1.8"
+  "archive_root": "docs/archive/mathematics/pre-v1.8",
+  "observer_frames": {
+    "schema": "hearthgate.observer-frame/v1",
+    "default_policy": "use_when_physical_quantity_depends_on_observer_state",
+    "preserve_baselines": [
+      "geocentric",
+      "barycentric",
+      "inertial",
+      "body_fixed"
+    ],
+    "initial_implementation": "apps/starwell/src/math-spine/observer-frames.js",
+    "specification": "docs/observer-situated-reference-frames.md",
+    "required_receipt_fields": [
+      "frame",
+      "origin",
+      "axes",
+      "epoch",
+      "time_scale",
+      "observer_state",
+      "target_state",
+      "transformation",
+      "uncertainty",
+      "source_receipt",
+      "assumptions"
+    ],
+    "precision_model": "WGS84 + GMST/UT1 low-order; not precision astrometry",
+    "math_spine": "hearthgate.math-spine/v1.8"
+  }
 }

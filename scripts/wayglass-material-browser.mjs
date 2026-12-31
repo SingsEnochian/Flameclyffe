@@ -34,6 +34,8 @@ try{
   const initial=await view(page);
   assert.equal(initial.architecture,'faeberpunk');assert.equal(initial.theme,'mythogenesis');
   if(fallback)assert.equal(initial.renderer,'css-fallback');
+  await page.locator('.wg-helm-nav').click();
+  await page.locator('.wg-ship-preferences > summary').click();
   const select=page.getByRole('combobox',{name:'Wayglass living material theme',exact:true});
   const backgrounds=new Set();
   for(const theme of ['mythogenesis','obsidian-weave','stonewood','aetherglass','living-pigment','starweather']){
@@ -49,8 +51,11 @@ try{
   assert.equal((await view(page)).theme,'starweather','A real room crossing preserves the material choice');
   await page.locator('.wg-helm-feather').click();
   assert.equal(await page.locator('.wg-helm-feather').getAttribute('aria-pressed'),'true');
+  await page.locator('.wg-helm-nav').click();
+  await page.locator('.wg-ship-preferences > summary').click();
   await select.selectOption('mythogenesis');
   assert.equal((await view(page)).theme,'mythogenesis','Material choice remains visible under Feather/reduced motion');
+  await page.locator('.wg-helm-nav').click();
   assert.deepEqual(writes,[],'Material or room choices must not submit provider/model work');
   assert.deepEqual(errors,[]);
   await page.screenshot({path:resolve(output,engine+(fallback?'-fallback':'-native')+'.png'),animations:'disabled'});

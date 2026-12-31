@@ -31,7 +31,7 @@ const receipt={schema:'wayglass.triptych-browser/v1',source_sha:process.env.GITH
 let browser;
 async function mountLift(page,profile){
  await page.goto(origin,{waitUntil:'networkidle'});
- const ship=page.locator('.wg-ship-switch');
+ const ship=page.locator('.wg-helm-nav');
  await ship.waitFor({state:'visible'});
  if(profile==='desktop'){
   // Reproduce the historical First Contact failure while Watercolour is still mounted.
@@ -85,7 +85,7 @@ async function layout(page,profile){
   return {stage:{left:stage.left,right:stage.right,width:stage.width,bottom:stage.bottom},
    control:{left:control.left,right:control.right,bottom:control.bottom},
    viewport:{width:innerWidth,height:innerHeight},
-   utilityOverlaps:[...document.querySelectorAll('.wg-ship-switch,.wg-voyage-inbox')].filter(node=>{
+   utilityOverlaps:[...document.querySelectorAll('.wg-helm-nav,.wg-voyage-inbox')].filter(node=>{
      const box=node.getBoundingClientRect();
      return box.left<control.right && box.right>control.left && box.top<control.bottom && box.bottom>control.top;
    }).map(node=>node.className),
@@ -118,7 +118,7 @@ try{
   const scene=await mountLift(page,profile);
   if(profile==='desktop'){
    await page.emulateMedia({reducedMotion:'reduce'});
-   await page.locator('.wg-ship-switch').click();
+   await page.locator('.wg-helm-nav').click();
    const motionToggle=page.locator('[data-motion-toggle]');
    assert.equal(await motionToggle.isDisabled(),true,'System motion lock should disable toggle');
    await page.emulateMedia({reducedMotion:'no-preference'});
@@ -133,7 +133,7 @@ try{
    }));
    receipt.motion_state=motionState;
    assert.equal(motionState.disabled,false,'Media preference unlock: '+JSON.stringify(motionState));
-   await page.locator('.wg-ship-switch').click();
+   await page.locator('.wg-helm-nav').click();
   }
   const bounds=await layout(page,profile);
   await page.screenshot({path:resolve(output,profile+'-monolith.png'),fullPage:true});
