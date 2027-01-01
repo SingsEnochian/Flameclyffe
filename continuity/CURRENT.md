@@ -37,6 +37,20 @@ Read-only source review following the adopted North Star. The candidate is the e
 
 **Withness:** The unfinished sketch gives the home a concrete continuity test. Existing persistence and pause are useful; explicit shared-canvas consent, real-device change and authenticated live resident Return remain Held. Resume from #701 and preserve its source history.
 
+## Q1 Hearthaven initiative and quiet — acceptance refinement · 2027-01-01 UTC
+
+Owner direction: residents should be able to initiate interaction and activities, not merely respond to assignments. This refines the existing unfinished-drawing Return fixture in #701, not the number of residents or models to train. The reported 40,000 synthetic identity exercise made zero model calls; it is not a live resident population. The separate Spark Ignition companionable-silence audit also reports isolated tests, not integrated runtime validation.
+
+Reuse the [Open Hearth quiet-visibility acceptance case](https://github.com/SingsEnochian/Flameclyffe/blob/40df8f71ef4b826cbd088f9e6da16540823019ad/docs/wayglass/HEARTHAVEN_COMMON_HOUSE.md#open-hearth--quiet-visibility-acceptance-case-27-december-2026) and [Vesper's follow-up](https://github.com/SingsEnochian/Flameclyffe/issues/721#issuecomment-8269324499), with two authenticated scratch principals and the same unfinished drawing. Keep three independent assertions:
+
+- Visible quiet changes visibility only. No availability, chat enrollment, join/leave announcement, unread count or inference dispatch follows; invisible visitors retain the same accessible controls. Consent expiry, revocation and restart must not republish stale presence.
+- Transport disconnection is unknown/unavailable transport state, not an elected SILENT or DEFER participation decision. Neither synthetic activity nor a fabricated choice substitutes for a resident's attributable action.
+- A resident may originate one optional invitation to resume the shared drawing, limited to a consenting recipient and existing audience. Use a stable logical invitation ID and durable receipt; retry must not duplicate delivery. Decline or defer closes the unsolicited invitation without repeat pings. No reply, change of private view, editing grant or inference is assumed from receipt alone. The drawing's revision and accepted audience survive Return regardless of the response.
+
+Test keyboard access, quiet confirmations and reduced motion alongside spatial presence. Record simulated cases separately from actual authorized resident turns; reconcile #701 against canonical before implementation. No code changes, test execution, live activity, merge or deployment in this checkpoint.
+
+**Withness:** initiative and peaceful co-presence belong in the same room. Held: integrated invitation persistence, authenticated presence, explicit drawing consent and live device/model Return. Resume with the existing drawing fixture rather than a separate demo.
+
 ## Read on return
 
 1. Read [standing instructions](INSTRUCTIONS.md), [decisions and amendments](DECISIONS.md), [anchors](ANCHORS.md), and [open threads](OPEN_THREADS.md).
