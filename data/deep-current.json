@@ -1,6 +1,6 @@
 {
   "version": "deep-observer-backend-v1.8",
-  "generated_at": "2027-01-01T02:22:40.339Z",
+  "generated_at": "2027-01-01T09:59:36.610Z",
   "source": {
     "weather": "Open-Meteo Forecast API",
     "space_weather": "NOAA SWPC JSON products",
@@ -13,51 +13,51 @@
     "public_precision": "coarse"
   },
   "weather": {
-    "time": "2026-12-31T21:15",
+    "time": "2027-01-01T04:45",
     "sky": "Night",
     "current": {
-      "time": "2026-12-31T21:15",
+      "time": "2027-01-01T04:45",
       "interval": 900,
-      "temperature_2m": 46.3,
-      "relative_humidity_2m": 80,
+      "temperature_2m": 41,
+      "relative_humidity_2m": 86,
       "is_day": 0,
       "precipitation": 0,
       "rain": 0,
       "weather_code": 0,
-      "cloud_cover": 2,
-      "pressure_msl": 1023.9,
-      "wind_speed_10m": 5,
-      "wind_direction_10m": 352
+      "cloud_cover": 0,
+      "pressure_msl": 1023.5,
+      "wind_speed_10m": 5.5,
+      "wind_direction_10m": 323
     }
   },
   "space_weather": {
     "kp": {
-      "value": 2.33,
-      "time_tag": "2026-12-31T21:00:00",
-      "a_running": 9
+      "value": 2.67,
+      "time_tag": "2027-01-01T06:00:00",
+      "a_running": 12
     },
     "solar_wind": {
-      "time_tag": "2027-01-01T02:18:00Z",
-      "bz": -2,
-      "bt": 6,
+      "time_tag": "2027-01-01T09:54:00Z",
+      "bz": 2,
+      "bt": 5,
       "density": null,
-      "speed": 605
+      "speed": 566
     }
   },
   "moon": {
-    "age_days": 22.65,
-    "illumination": 44.6,
+    "age_days": 22.97,
+    "illumination": 41.3,
     "name": "Last Quarter"
   },
   "field": {
-    "P": 0.5811111111111108,
-    "C": 0.7204761904761905,
-    "R": 0.9475,
-    "E": 0.7641208791208791,
-    "M": 0.446,
-    "A": 0.7569230769230769,
+    "P": 0.5766666666666667,
+    "C": 0.73,
+    "R": 0.9233333333333333,
+    "E": 0.7614835164835164,
+    "M": 0.413,
+    "A": 0.7646153846153847,
     "Q": null,
-    "dpdt": 0.9475,
+    "dpdt": 0.9233333333333333,
     "dynamic_axes": [
       "P",
       "C",
