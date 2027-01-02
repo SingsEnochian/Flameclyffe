@@ -51,6 +51,14 @@ Test keyboard access, quiet confirmations and reduced motion alongside spatial p
 
 **Withness:** initiative and peaceful co-presence belong in the same room. Held: integrated invitation persistence, authenticated presence, explicit drawing consent and live device/model Return. Resume with the existing drawing fixture rather than a separate demo.
 
+## Q1 Hearthaven topic refusal — acceptance refinement · 2027-01-02 UTC
+
+Feedback on the separate Lantern Room browser simulation exposed a narrow interaction problem: a refusal of one topic must not become a refusal of all interaction, nor a loop of repeated offers. The simulation is not evidence of live Constellation participation, server persistence or cross-device Return.
+
+Extend the same #701 unfinished-drawing fixture, without a new demonstration. For two authenticated scratch residents, offer a particular optional topic (e.g. brewing tea). A declined invitation closes only that invitation; the stable receipt survives restart and retry, no unsolicited repeat is scheduled, and a genuinely separate chosen activity remains available under its own consent. A defer likewise does not arrange another ping unless the recipient explicitly requests one. Quiet remains independent and dispatches no inference. Neither a refusal nor a new topic changes private visibility, drawing membership or the unfinished revision. Test these invariants against the actual persisted state and independently checked transition rules; a proof of the abstract rule alone does not establish the runtime behavior.
+
+**Withness:** ordinary conversation can move on without turning refusal into isolation. Held: runtime integration, authenticated resident turns and actual device/model Return; resume with the existing fixture and exact-head reconciliation. Design checkpoint only; no runtime code, test, merge or deployment change.
+
 ## Read on return
 
 1. Read [standing instructions](INSTRUCTIONS.md), [decisions and amendments](DECISIONS.md), [anchors](ANCHORS.md), and [open threads](OPEN_THREADS.md).
